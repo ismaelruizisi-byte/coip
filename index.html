@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CALIP — COIP (CNFPC) | Mathématiques &amp; Calcul</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #f1f5f9;
+      color: #0f172a;
+    }
+
+    /* Styles d'impression propres */
+    @media print {
+      body {
+        background: #ffffff !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      #main-scroll {
+        overflow: visible !important;
+        height: auto !important;
+        padding: 0 !important;
+      }
+      .print-card {
+        box-shadow: none !important;
+        border: 1px solid #cbd5e1 !important;
+        break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col lg:flex-row">
+
+  <!-- Overlay mobile pour le menu burger -->
+  <div id="mobile-overlay" class="no-print fixed inset-0 bg-slate-900/50 z-30 hidden lg:hidden"></div>
+
+  <!-- =====================================================================
+       BARRE LATÉRALE COMMUNE (Navigation <ul><li> + Progression)
+       ===================================================================== -->
+  <aside id="sidebar" class="no-print fixed lg:static inset-y-0 left-0 z-40 w-80 bg-white border-r border-slate-200 flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-in-out h-screen">
+    <!-- En-tête Sidebar -->
+    <div class="p-4 border-b border-slate-200 bg-slate-900 text-white">
+      <div class="flex items-center justify-between">
+        <a href="index.html" class="block">
+          <p class="text-[11px] font-bold uppercase tracking-wider text-blue-300">CNFPC | COIP</p>
+          <h1 class="text-lg font-extrabold leading-tight">CALIP — Maths</h1>
+        </a>
+        <button type="button" id="close-sidebar-btn" class="lg:hidden p-2 rounded-lg text-slate-300 hover:bg-slate-800 hover:text-white" aria-label="Fermer le menu">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <!-- Statut de réussite BA & Progression globale -->
+      <div class="mt-3 p-3 rounded-xl bg-slate-800/90 border border-slate-700 space-y-2">
+        <div class="flex items-center justify-between text-xs">
+          <span class="font-semibold text-slate-300">Réussite du cours (BA)</span>
+          <span id="ba-status-badge" class="px-2 py-0.5 rounded-full font-bold bg-blue-600/30 text-blue-200">0 / 8 BA</span>
+        </div>
+        <div class="w-full h-2 bg-slate-700 rounded-full overflow-hidden">
+          <div id="ba-progress-bar" class="h-full bg-blue-500 transition-all duration-300" style="width: 0%"></div>
+        </div>
+        <div class="flex items-center justify-between text-[11px] text-slate-400 pt-0.5">
+          <span>Progression globale</span>
+          <span id="global-progress-text" class="font-bold text-slate-200">0 / 20</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Filtres par niveau -->
+    <div class="p-3 border-b border-slate-200 bg-slate-50">
+      <div class="grid grid-cols-4 gap-1.5" id="level-filters">
+        <button type="button" data-filter="ALL" class="filter-btn px-2 py-1.5 rounded-lg text-xs font-bold bg-slate-900 text-white transition">Tous</button>
+        <button type="button" data-filter="BA" class="filter-btn px-2 py-1.5 rounded-lg text-xs font-bold bg-white border border-slate-200 text-blue-700 hover:bg-blue-50 transition">BA</button>
+        <button type="button" data-filter="EL" class="filter-btn px-2 py-1.5 rounded-lg text-xs font-bold bg-white border border-slate-200 text-amber-700 hover:bg-amber-50 transition">EL</button>
+        <button type="button" data-filter="AV" class="filter-btn px-2 py-1.5 rounded-lg text-xs font-bold bg-white border border-slate-200 text-red-700 hover:bg-red-50 transition">AV</button>
+      </div>
+    </div>
+
+    <!-- Navigation sémantique en <ul> <li> -->
+    <nav id="comp-list" class="flex-1 overflow-y-auto p-3 space-y-4" aria-label="Navigation par compétences">
+      <ul class="space-y-1">
+        <li>
+          <a href="index.html" aria-current="page" class="nav-link w-full text-left px-2.5 py-2 rounded-xl text-xs flex items-center gap-2.5 transition bg-slate-900 text-white font-bold shadow-sm">
+            <span class="px-1.5 py-0.5 rounded-md text-[10px] font-extrabold shrink-0 bg-white/20 text-white">HOME</span>
+            <span class="flex-1 truncate">Accueil — Vue d'ensemble</span>
+          </a>
+        </li>
+      </ul>
+
+      <!-- Groupe BA -->
+      <div class="nav-group" data-level="BA">
+        <p class="px-2 mb-1.5 text-[11px] font-extrabold uppercase tracking-wider text-slate-400">BA — Base (Obligatoire)</p>
+        <ul class="space-y-1">
+          <li><a href="ba1.html" data-comp="BA1" class="nav-link w-full text-left px-2.5 py-2 rounded-xl text-xs flex items-center gap-2.5 transition hover:bg-slate-100 text-slate-700 font-medium"><span class="px-1.5 py-0.5 rounded-md text-[10px] font-extrabold shrink-0 bg-blue-100 text-blue-800">BA1</span><span class="flex-1 truncate">Utiliser les opérations fondamentales</span><span class="nav-check hidden w-4 h-4 rounded-full bg-emerald-500 text-white items-center justify-center text-[10px] shrink-0">✓</span></a></li>
+          <li><a href="ba2.html" data-comp="BA2" class="nav-link w-full text-left px-2.5 py-2 rounded-xl text-xs flex items-center gap-2.5 transition hover:bg-slate-100 text-slate-700 font-medium"><span class="px-1.5 py-0.5 rounded-md text-[10px] font-extrabold shrink-0 bg-blue-100 text-blue-800">BA2</span><span class="flex-1 truncate">Se situer dans le temps</span><span class="nav-check hidden w-4 h-4 rounded-full bg-emerald-500 text-white items-center justify-center text-[10px] shrink-0">✓</span></a></li>
+          <li><a href="ba3.html" data-comp="BA3" class="nav-link w-full text-left px-2.5 py-2 rounded-xl text-xs flex items-center gap-2.5 transition hover:bg-slate-100 text-slate-700 font-medium"><span class="px-1.5 py-0.5 rounded-md text-[10px] font-extrabold shrink-0 bg-blue-100 text-blue-800">BA3</span><span class="flex-1 truncate">Utiliser des unités appropriées pour représenter des grandeurs</span><span class="nav-check hidden w-4 h-4 rounded-full bg-emerald-500 text-white items-center justify-center text-[10px] shrink-0">✓</span></a></li>
+          <li><a href="ba4.html" data-comp="BA4" class="nav-link w-full text-left px-2.5 py-2 rounded-xl text-xs flex items-center gap-2.5 transition hover:bg-slate-100 text-slate-700 font-medium"><span class="px-1.5 py-0.5 rounded-md text-[10px] font-extrabold shrink-0 bg-blue-100 text-blue-800">BA4</span><span class="flex-1 truncate">Dessiner un plan, des manipulations géométriques simples</span><span class="nav-check hidden w-4 h-4 rounded-full bg-emerald-500 text-white items-center justify-center text-[10px] shrink-0">✓</span></a></li>
+          <li><a href="ba5.html" data-comp="BA5" class="nav-link w-full text-left px-2.5 py-2 rounded-xl text-xs flex items-center gap-2.5 transition hover:bg-slate-100 text-slate-700 font-medium"><span class="px-1.5 py-0.5 rounded-md text-[10px] font-extrabold shrink-0 bg-blue-100 text-blue-800">BA5</span><span class="flex-1 truncate">Calculer le périmètre et l'aire (carré, rectangle)</span><span class="nav-check hidden w-4 h-4 rounded-full bg-emerald-500 text-white items-center justify-center text-[10px] shrink-0">✓</span></a></li>
+          <li><a href="ba6.html" data-comp="BA6" class="nav-link w-full text-left px-2.5 py-2 rounded-xl text-xs flex items-center gap-2.5 transition hover:bg-slate-100 text-slate-700 font-medium"><span class="px-1.5 py-0.5 rounded-md text-[10px] font-extrabold shrink-0 bg-blue-100 text-blue-800">BA6</span><span class="flex-1 truncate">Lire des représentations graphiques</span><span class="nav-check hidden w-4 h-4 rounded-full bg-emerald-500 text-white items-center justify-center text-[10px] shrink-0">✓</span></a></li>
+          <li><a href="ba7.html" data-comp="BA7" class="nav-link w-full text-left px-2.5 py-2 rounded-xl text-xs flex items-center gap-2.5 transition hover:bg-slate-100 text-slate-700 font-medium"><span class="px-1.5 py-0.5 rounded-md text-[10px] font-extrabold shrink-0 bg-blue-100 text-blue-800">BA7</span><span class="flex-1 truncate">Résoudre des problèmes simples</span><span class="nav-check hidden w-4 h-4 rounded-full bg-emerald-500 text-white items-center justify-center text-[10px] shrink-0">✓</span></a></li>
+          <li><a href="ba8.html" data-comp="BA8" class="nav-link w-full text-left px-2.5 py-2 rounded-xl text-xs flex items-center gap-2.5 transition hover:bg-slate-100 text-slate-700 font-medium"><span class="px-1.5 py-0.5 rounded-md text-[10px] font-extrabold shrink-0 bg-blue-100 text-blue-800">BA8</span><span class="flex-1 truncate">Concevoir et utiliser la notion de fraction simple</span><span class="nav-check hidden w-4 h-4 rounded-full bg-emerald-500 text-white items-center justify-center text-[10px] shrink-0">✓</span></a></li>
+        </ul>
+      </div>
+
+      <!-- Groupe EL -->
+      <div class="nav-group" data-level="EL">
+        <p class="px-2 mb-1.5 text-[11px] font-extrabold uppercase tracking-wider text-slate-400">EL — Élémentaire</p>
+        <ul class="space-y-1">
+          <li><a href="el1.html" data-comp="EL1" class="nav-link w-full text-left px-2.5 py-2 rounded-xl text-xs flex items-center gap-2.5 transition hover:bg-slate-100 text-slate-700 font-medium"><span class="px-1.5 py-0.5 rounded-md text-[10px] font-extrabold shrink-0 bg-amber-100 text-amber-800">EL1</span><span class="flex-1 truncate">Comparer les nombres (entiers, décimaux)</span><span class="nav-check hidden w-4 h-4 rounded-full bg-emerald-500 text-white items-center justify-center text-[10px] shrink-0">✓</span></a></li>
+          <li><a href="el2.html" data-comp="EL2" class="nav-link w-full text-left px-2.5 py-2 rounded-xl text-xs flex items-center gap-2.5 transition hover:bg-slate-100 text-slate-700 font-medium"><span class="px-1.5 py-0.5 rounded-md text-[10px] font-extrabold shrink-0 bg-amber-100 text-amber-800">EL2</span><span class="flex-1 truncate">Calculer mentalement (+, −, ×)</span><span class="nav-check hidden w-4 h-4 rounded-full bg-emerald-500 text-white items-center justify-center text-[10px] shrink-0">✓</span></a></li>
+          <li><a href="el3.html" data-comp="EL3" class="nav-link w-full text-left px-2.5 py-2 rounded-xl text-xs flex items-center gap-2.5 transition hover:bg-slate-100 text-slate-700 font-medium"><span class="px-1.5 py-0.5 rounded-md text-[10px] font-extrabold shrink-0 bg-amber-100 text-amber-800">EL3</span><span class="flex-1 truncate">Représenter ou comparer des grandeurs</span><span class="nav-check hidden w-4 h-4 rounded-full bg-emerald-500 text-white items-center justify-center text-[10px] shrink-0">✓</span></a></li>
+          <li><a href="el4.html" data-comp="EL4" class="nav-link w-full text-left px-2.5 py-2 rounded-xl text-xs flex items-center gap-2.5 transition hover:bg-slate-100 text-slate-700 font-medium"><span class="px-1.5 py-0.5 rounded-md text-[10px] font-extrabold shrink-0 bg-amber-100 text-amber-800">EL4</span><span class="flex-1 truncate">Transformer une fraction en décimal</span><span class="nav-check hidden w-4 h-4 rounded-full bg-emerald-500 text-white items-center justify-center text-[10px] shrink-0">✓</span></a></li>
+          <li><a href="el5.html" data-comp="EL5" class="nav-link w-full text-left px-2.5 py-2 rounded-xl text-xs flex items-center gap-2.5 transition hover:bg-slate-100 text-slate-700 font-medium"><span class="px-1.5 py-0.5 rounded-md text-[10px] font-extrabold shrink-0 bg-amber-100 text-amber-800">EL5</span><span class="flex-1 truncate">Appliquer les règles de proportionnalité</span><span class="nav-check hidden w-4 h-4 rounded-full bg-emerald-500 text-white items-center justify-center text-[10px] shrink-0">✓</span></a></li>
+          <li><a href="el6.html" data-comp="EL6" class="nav-link w-full text-left px-2.5 py-2 rounded-xl text-xs flex items-center gap-2.5 transition hover:bg-slate-100 text-slate-700 font-medium"><span class="px-1.5 py-0.5 rounded-md text-[10px] font-extrabold shrink-0 bg-amber-100 text-amber-800">EL6</span><span class="flex-1 truncate">Résoudre une équation à une inconnue</span><span class="nav-check hidden w-4 h-4 rounded-full bg-emerald-500 text-white items-center justify-center text-[10px] shrink-0">✓</span></a></li>
+          <li><a href="el7.html" data-comp="EL7" class="nav-link w-full text-left px-2.5 py-2 rounded-xl text-xs flex items-center gap-2.5 transition hover:bg-slate-100 text-slate-700 font-medium"><span class="px-1.5 py-0.5 rounded-md text-[10px] font-extrabold shrink-0 bg-amber-100 text-amber-800">EL7</span><span class="flex-1 truncate">Connaître les angles</span><span class="nav-check hidden w-4 h-4 rounded-full bg-emerald-500 text-white items-center justify-center text-[10px] shrink-0">✓</span></a></li>
+          <li><a href="el8.html" data-comp="EL8" class="nav-link w-full text-left px-2.5 py-2 rounded-xl text-xs flex items-center gap-2.5 transition hover:bg-slate-100 text-slate-700 font-medium"><span class="px-1.5 py-0.5 rounded-md text-[10px] font-extrabold shrink-0 bg-amber-100 text-amber-800">EL8</span><span class="flex-1 truncate">Construire des figures planes (équerre, compas)</span><span class="nav-check hidden w-4 h-4 rounded-full bg-emerald-500 text-white items-center justify-center text-[10px] shrink-0">✓</span></a></li>
+          <li><a href="el9.html" data-comp="EL9" class="nav-link w-full text-left px-2.5 py-2 rounded-xl text-xs flex items-center gap-2.5 transition hover:bg-slate-100 text-slate-700 font-medium"><span class="px-1.5 py-0.5 rounded-md text-[10px] font-extrabold shrink-0 bg-amber-100 text-amber-800">EL9</span><span class="flex-1 truncate">Calculer le volume des solides simples</span><span class="nav-check hidden w-4 h-4 rounded-full bg-emerald-500 text-white items-center justify-center text-[10px] shrink-0">✓</span></a></li>
+          <li><a href="el10.html" data-comp="EL10" class="nav-link w-full text-left px-2.5 py-2 rounded-xl text-xs flex items-center gap-2.5 transition hover:bg-slate-100 text-slate-700 font-medium"><span class="px-1.5 py-0.5 rounded-md text-[10px] font-extrabold shrink-0 bg-amber-100 text-amber-800">EL10</span><span class="flex-1 truncate">Interpréter des représentations graphiques</span><span class="nav-check hidden w-4 h-4 rounded-full bg-emerald-500 text-white items-center justify-center text-[10px] shrink-0">✓</span></a></li>
+        </ul>
+      </div>
+
+      <!-- Groupe AV -->
+      <div class="nav-group" data-level="AV">
+        <p class="px-2 mb-1.5 text-[11px] font-extrabold uppercase tracking-wider text-slate-400">AV — Avancé</p>
+        <ul class="space-y-1">
+          <li><a href="av1.html" data-comp="AV1" class="nav-link w-full text-left px-2.5 py-2 rounded-xl text-xs flex items-center gap-2.5 transition hover:bg-slate-100 text-slate-700 font-medium"><span class="px-1.5 py-0.5 rounded-md text-[10px] font-extrabold shrink-0 bg-red-100 text-red-800">AV1</span><span class="flex-1 truncate">Construire des représentations graphiques</span><span class="nav-check hidden w-4 h-4 rounded-full bg-emerald-500 text-white items-center justify-center text-[10px] shrink-0">✓</span></a></li>
+          <li><a href="av2.html" data-comp="AV2" class="nav-link w-full text-left px-2.5 py-2 rounded-xl text-xs flex items-center gap-2.5 transition hover:bg-slate-100 text-slate-700 font-medium"><span class="px-1.5 py-0.5 rounded-md text-[10px] font-extrabold shrink-0 bg-red-100 text-red-800">AV2</span><span class="flex-1 truncate">Résoudre des problèmes complexes</span><span class="nav-check hidden w-4 h-4 rounded-full bg-emerald-500 text-white items-center justify-center text-[10px] shrink-0">✓</span></a></li>
+        </ul>
+      </div>
+    </nav>
+
+    <!-- Pied de sidebar -->
+    <div class="p-3 border-t border-slate-200 bg-slate-50 text-[11px] text-slate-500 flex items-center justify-between">
+      <span>Sauvegarde auto active</span>
+      <button type="button" id="reset-progress-btn" class="text-slate-600 hover:text-red-600 font-semibold underline">Réinitialiser</button>
+    </div>
+  </aside>
+
+  <!-- =====================================================================
+       ZONE PRINCIPALE (Page d'accueil index.html)
+       ===================================================================== -->
+  <div class="flex-1 flex flex-col min-w-0 h-screen">
+    <!-- Barre supérieure -->
+    <header class="no-print bg-white border-b border-slate-200 px-4 sm:px-6 py-3 flex items-center justify-between gap-3 sticky top-0 z-20">
+      <div class="flex items-center gap-3 min-w-0">
+        <button type="button" id="open-sidebar-btn" class="lg:hidden p-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700" aria-label="Ouvrir le menu">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+        <div class="min-w-0">
+          <p class="text-xs font-semibold text-slate-500 truncate">CNFPC | COIP — Évaluation CALIP</p>
+          <p class="text-sm sm:text-base font-extrabold text-slate-900 truncate">Accueil — Référentiel Mathématiques &amp; Calcul</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <button type="button" id="print-btn" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs sm:text-sm font-bold flex items-center gap-1.5 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+          <span class="hidden sm:inline">Imprimer</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Contenu défilant -->
+    <main id="main-scroll" class="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8">
+      <div class="max-w-4xl mx-auto space-y-6 pb-12">
+
+        <!-- Carte de présentation -->
+        <section class="print-card bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-4">
+          <div>
+            <span class="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-blue-100 text-blue-800">CNFPC | COIP</span>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-2">Référentiel CALIP — Mathématiques &amp; Calcul</h2>
+            <p class="text-sm text-slate-600 mt-1 leading-relaxed">
+              Choisissez une compétence dans la navigation à gauche ou dans les cartes ci-dessous pour ouvrir sa fiche explicative, ses outils interactifs et ses exercices auto-corrigés.
+            </p>
+          </div>
+
+          <div class="grid sm:grid-cols-3 gap-3 text-xs">
+            <div class="p-3.5 rounded-xl bg-blue-50 border border-blue-200">
+              <p class="font-extrabold text-blue-900 mb-1">BA — Base (8 fiches)</p>
+              <p class="text-slate-700">Obligatoire : toutes les compétences <strong>BA1 à BA8</strong> doivent être validées pour réussir le cours.</p>
+            </div>
+            <div class="p-3.5 rounded-xl bg-amber-50 border border-amber-200">
+              <p class="font-extrabold text-amber-900 mb-1">EL — Base + (10 fiches)</p>
+              <p class="text-slate-700">Niveau élargi : calcul mental, proportionnalité, équations, angles, volumes et graphiques.</p>
+            </div>
+            <div class="p-3.5 rounded-xl bg-red-50 border border-red-200">
+              <p class="font-extrabold text-red-900 mb-1">AV — Avancé (2 fiches)</p>
+              <p class="text-slate-700">Niveau avancé : construction de représentations graphiques et problèmes complexes.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Cartes Niveau BA -->
+        <section class="print-card bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-3" data-home-level="BA">
+          <div class="flex items-center justify-between">
+            <h3 class="text-base font-extrabold text-blue-900">Niveau BA — Base (Obligatoire)</h3>
+            <a href="ba1.html" class="no-print text-xs font-bold text-blue-600 hover:underline">Commencer par BA1 →</a>
+          </div>
+          <div class="grid sm:grid-cols-2 gap-3">
+            <a href="ba1.html" data-card="BA1" class="comp-card p-3.5 rounded-xl border border-slate-200 hover:border-blue-400 hover:bg-blue-50/40 transition flex items-start justify-between gap-3">
+              <div><span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-blue-100 text-blue-800">BA1</span><p class="text-sm font-bold text-slate-900 mt-1">Utiliser les opérations fondamentales</p><p class="text-xs text-slate-500 mt-0.5">Calcul posé, ascenseur, priorités, table 10×10</p></div>
+              <span class="card-status px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-500 shrink-0">À faire</span>
+            </a>
+            <a href="ba2.html" data-card="BA2" class="comp-card p-3.5 rounded-xl border border-slate-200 hover:border-blue-400 hover:bg-blue-50/40 transition flex items-start justify-between gap-3">
+              <div><span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-blue-100 text-blue-800">BA2</span><p class="text-sm font-bold text-slate-900 mt-1">Se situer dans le temps</p><p class="text-xs text-slate-500 mt-0.5">Durées, montres &amp; calendrier annuel ISO</p></div>
+              <span class="card-status px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-500 shrink-0">À faire</span>
+            </a>
+            <a href="ba3.html" data-card="BA3" class="comp-card p-3.5 rounded-xl border border-slate-200 hover:border-blue-400 hover:bg-blue-50/40 transition flex items-start justify-between gap-3">
+              <div><span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-blue-100 text-blue-800">BA3</span><p class="text-sm font-bold text-slate-900 mt-1">Unités appropriées pour les grandeurs</p><p class="text-xs text-slate-500 mt-0.5">Longueur, masse, capacité, température</p></div>
+              <span class="card-status px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-500 shrink-0">À faire</span>
+            </a>
+            <a href="ba4.html" data-card="BA4" class="comp-card p-3.5 rounded-xl border border-slate-200 hover:border-blue-400 hover:bg-blue-50/40 transition flex items-start justify-between gap-3">
+              <div><span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-blue-100 text-blue-800">BA4</span><p class="text-sm font-bold text-slate-900 mt-1">Dessiner un plan, géométrie simple</p><p class="text-xs text-slate-500 mt-0.5">Règle, équerre, perpendiculaires et parallèles</p></div>
+              <span class="card-status px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-500 shrink-0">À faire</span>
+            </a>
+            <a href="ba5.html" data-card="BA5" class="comp-card p-3.5 rounded-xl border border-slate-200 hover:border-blue-400 hover:bg-blue-50/40 transition flex items-start justify-between gap-3">
+              <div><span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-blue-100 text-blue-800">BA5</span><p class="text-sm font-bold text-slate-900 mt-1">Périmètre et aire (carré, rectangle)</p><p class="text-xs text-slate-500 mt-0.5">Formules et applications pratiques</p></div>
+              <span class="card-status px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-500 shrink-0">À faire</span>
+            </a>
+            <a href="ba6.html" data-card="BA6" class="comp-card p-3.5 rounded-xl border border-slate-200 hover:border-blue-400 hover:bg-blue-50/40 transition flex items-start justify-between gap-3">
+              <div><span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-blue-100 text-blue-800">BA6</span><p class="text-sm font-bold text-slate-900 mt-1">Lire des représentations graphiques</p><p class="text-xs text-slate-500 mt-0.5">Axes et lecture d'un diagramme en bâtons</p></div>
+              <span class="card-status px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-500 shrink-0">À faire</span>
+            </a>
+            <a href="ba7.html" data-card="BA7" class="comp-card p-3.5 rounded-xl border border-slate-200 hover:border-blue-400 hover:bg-blue-50/40 transition flex items-start justify-between gap-3">
+              <div><span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-blue-100 text-blue-800">BA7</span><p class="text-sm font-bold text-slate-900 mt-1">Résoudre des problèmes simples</p><p class="text-xs text-slate-500 mt-0.5">Méthode en 4 étapes</p></div>
+              <span class="card-status px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-500 shrink-0">À faire</span>
+            </a>
+            <a href="ba8.html" data-card="BA8" class="comp-card p-3.5 rounded-xl border border-slate-200 hover:border-blue-400 hover:bg-blue-50/40 transition flex items-start justify-between gap-3">
+              <div><span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-blue-100 text-blue-800">BA8</span><p class="text-sm font-bold text-slate-900 mt-1">Notion de fraction simple</p><p class="text-xs text-slate-500 mt-0.5">Parts égales et fraction d'une quantité</p></div>
+              <span class="card-status px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-500 shrink-0">À faire</span>
+            </a>
+          </div>
+        </section>
+
+        <!-- Cartes Niveau EL -->
+        <section class="print-card bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-3" data-home-level="EL">
+          <h3 class="text-base font-extrabold text-amber-800">Niveau EL — Base + (Élémentaire)</h3>
+          <div class="grid sm:grid-cols-2 gap-3">
+            <a href="el1.html" data-card="EL1" class="comp-card p-3.5 rounded-xl border border-slate-200 hover:border-amber-400 hover:bg-amber-50/40 transition flex items-start justify-between gap-3">
+              <div><span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-amber-100 text-amber-800">EL1</span><p class="text-sm font-bold text-slate-900 mt-1">Comparer les nombres (entiers, décimaux)</p></div>
+              <span class="card-status px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-500 shrink-0">À faire</span>
+            </a>
+            <a href="el2.html" data-card="EL2" class="comp-card p-3.5 rounded-xl border border-slate-200 hover:border-amber-400 hover:bg-amber-50/40 transition flex items-start justify-between gap-3">
+              <div><span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-amber-100 text-amber-800">EL2</span><p class="text-sm font-bold text-slate-900 mt-1">Calculer mentalement (+, −, ×)</p></div>
+              <span class="card-status px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-500 shrink-0">À faire</span>
+            </a>
+            <a href="el3.html" data-card="EL3" class="comp-card p-3.5 rounded-xl border border-slate-200 hover:border-amber-400 hover:bg-amber-50/40 transition flex items-start justify-between gap-3">
+              <div><span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-amber-100 text-amber-800">EL3</span><p class="text-sm font-bold text-slate-900 mt-1">Représenter ou comparer des grandeurs</p></div>
+              <span class="card-status px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-500 shrink-0">À faire</span>
+            </a>
+            <a href="el4.html" data-card="EL4" class="comp-card p-3.5 rounded-xl border border-slate-200 hover:border-amber-400 hover:bg-amber-50/40 transition flex items-start justify-between gap-3">
+              <div><span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-amber-100 text-amber-800">EL4</span><p class="text-sm font-bold text-slate-900 mt-1">Fraction simple ↔ Nombre décimal</p></div>
+              <span class="card-status px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-500 shrink-0">À faire</span>
+            </a>
+            <a href="el5.html" data-card="EL5" class="comp-card p-3.5 rounded-xl border border-slate-200 hover:border-amber-400 hover:bg-amber-50/40 transition flex items-start justify-between gap-3">
+              <div><span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-amber-100 text-amber-800">EL5</span><p class="text-sm font-bold text-slate-900 mt-1">Règles de proportionnalité</p></div>
+              <span class="card-status px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-500 shrink-0">À faire</span>
+            </a>
+            <a href="el6.html" data-card="EL6" class="comp-card p-3.5 rounded-xl border border-slate-200 hover:border-amber-400 hover:bg-amber-50/40 transition flex items-start justify-between gap-3">
+              <div><span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-amber-100 text-amber-800">EL6</span><p class="text-sm font-bold text-slate-900 mt-1">Résoudre une équation à une inconnue</p></div>
+              <span class="card-status px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-500 shrink-0">À faire</span>
+            </a>
+            <a href="el7.html" data-card="EL7" class="comp-card p-3.5 rounded-xl border border-slate-200 hover:border-amber-400 hover:bg-amber-50/40 transition flex items-start justify-between gap-3">
+              <div><span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-amber-100 text-amber-800">EL7</span><p class="text-sm font-bold text-slate-900 mt-1">Connaître les angles</p></div>
+              <span class="card-status px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-500 shrink-0">À faire</span>
+            </a>
+            <a href="el8.html" data-card="EL8" class="comp-card p-3.5 rounded-xl border border-slate-200 hover:border-amber-400 hover:bg-amber-50/40 transition flex items-start justify-between gap-3">
+              <div><span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-amber-100 text-amber-800">EL8</span><p class="text-sm font-bold text-slate-900 mt-1">Construire des figures planes (équerre, compas)</p></div>
+              <span class="card-status px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-500 shrink-0">À faire</span>
+            </a>
+            <a href="el9.html" data-card="EL9" class="comp-card p-3.5 rounded-xl border border-slate-200 hover:border-amber-400 hover:bg-amber-50/40 transition flex items-start justify-between gap-3">
+              <div><span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-amber-100 text-amber-800">EL9</span><p class="text-sm font-bold text-slate-900 mt-1">Calculer le volume des solides simples</p></div>
+              <span class="card-status px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-500 shrink-0">À faire</span>
+            </a>
+            <a href="el10.html" data-card="EL10" class="comp-card p-3.5 rounded-xl border border-slate-200 hover:border-amber-400 hover:bg-amber-50/40 transition flex items-start justify-between gap-3">
+              <div><span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-amber-100 text-amber-800">EL10</span><p class="text-sm font-bold text-slate-900 mt-1">Interpréter des représentations graphiques</p></div>
+              <span class="card-status px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-500 shrink-0">À faire</span>
+            </a>
+          </div>
+        </section>
+
+        <!-- Cartes Niveau AV -->
+        <section class="print-card bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-3" data-home-level="AV">
+          <h3 class="text-base font-extrabold text-red-800">Niveau AV — Avancé</h3>
+          <div class="grid sm:grid-cols-2 gap-3">
+            <a href="av1.html" data-card="AV1" class="comp-card p-3.5 rounded-xl border border-slate-200 hover:border-red-400 hover:bg-red-50/40 transition flex items-start justify-between gap-3">
+              <div><span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-red-100 text-red-800">AV1</span><p class="text-sm font-bold text-slate-900 mt-1">Construire des représentations graphiques</p></div>
+              <span class="card-status px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-500 shrink-0">À faire</span>
+            </a>
+            <a href="av2.html" data-card="AV2" class="comp-card p-3.5 rounded-xl border border-slate-200 hover:border-red-400 hover:bg-red-50/40 transition flex items-start justify-between gap-3">
+              <div><span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-red-100 text-red-800">AV2</span><p class="text-sm font-bold text-slate-900 mt-1">Résoudre des problèmes complexes</p></div>
+              <span class="card-status px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-500 shrink-0">À faire</span>
+            </a>
+          </div>
+        </section>
+
+      </div>
+    </main>
+  </div>
+
+  <!-- Boîte de message discrète (remplace alert/confirm) -->
+  <div id="toast-box" class="no-print fixed bottom-5 right-5 z-50 hidden max-w-sm bg-slate-900 text-white px-4 py-3 rounded-xl shadow-lg border border-slate-700 text-sm font-medium flex items-center gap-3">
+    <span id="toast-msg"></span>
+    <button type="button" id="toast-confirm-btn" class="hidden px-2.5 py-1 rounded-lg bg-red-600 hover:bg-red-700 text-xs font-bold">Confirmer</button>
+    <button type="button" id="toast-close-btn" class="text-slate-400 hover:text-white text-xs font-bold">✕</button>
+  </div>
+
+  <!-- =====================================================================
+       SCRIPT COMMUN (Navigation, filtres, progression localStorage & Toast)
+       ===================================================================== -->
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const STORAGE_KEY = 'calip_coip_validated_v2';
+      const BA_IDS = ['BA1', 'BA2', 'BA3', 'BA4', 'BA5', 'BA6', 'BA7', 'BA8'];
+
+      let validatedIds = new Set();
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+        if (Array.isArray(saved)) validatedIds = new Set(saved);
+      } catch (e) {
+        validatedIds = new Set();
+      }
+
+      function saveProgress() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(Array.from(validatedIds)));
+        } catch (e) {}
+      }
+
+      // --- Toast non-bloquant ---
+      let toastTimer = null;
+      const toastBox = document.getElementById('toast-box');
+      const toastMsg = document.getElementById('toast-msg');
+      const toastConfirmBtn = document.getElementById('toast-confirm-btn');
+      const toastCloseBtn = document.getElementById('toast-close-btn');
+
+      function showToast(message, onConfirm = null) {
+        clearTimeout(toastTimer);
+        toastMsg.textContent = message;
+        if (onConfirm) {
+          toastConfirmBtn.classList.remove('hidden');
+          toastConfirmBtn.onclick = () => {
+            onConfirm();
+            toastBox.classList.add('hidden');
+          };
+        } else {
+          toastConfirmBtn.classList.add('hidden');
+          toastTimer = setTimeout(() => toastBox.classList.add('hidden'), 3500);
+        }
+        toastBox.classList.remove('hidden');
+      }
+      toastCloseBtn.addEventListener('click', () => toastBox.classList.add('hidden'));
+
+      // --- Menu mobile & Impression ---
+      const sidebar = document.getElementById('sidebar');
+      const mobileOverlay = document.getElementById('mobile-overlay');
+      function toggleSidebar(open) {
+        sidebar.classList.toggle('-translate-x-full', !open);
+        mobileOverlay.classList.toggle('hidden', !open);
+      }
+      document.getElementById('open-sidebar-btn').addEventListener('click', () => toggleSidebar(true));
+      document.getElementById('close-sidebar-btn').addEventListener('click', () => toggleSidebar(false));
+      mobileOverlay.addEventListener('click', () => toggleSidebar(false));
+      document.getElementById('print-btn').addEventListener('click', () => window.print());
+
+      // --- Filtres par niveau (sidebar + cartes d'accueil) ---
+      document.querySelectorAll('.filter-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const filter = btn.dataset.filter;
+          document.querySelectorAll('.filter-btn').forEach(b => {
+            b.className = 'filter-btn px-2 py-1.5 rounded-lg text-xs font-bold bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 transition';
+          });
+          btn.className = 'filter-btn px-2 py-1.5 rounded-lg text-xs font-bold bg-slate-900 text-white transition';
+
+          document.querySelectorAll('.nav-group').forEach(group => {
+            group.classList.toggle('hidden', filter !== 'ALL' && group.dataset.level !== filter);
+          });
+          document.querySelectorAll('[data-home-level]').forEach(sec => {
+            sec.classList.toggle('hidden', filter !== 'ALL' && sec.dataset.homeLevel !== filter);
+          });
+        });
+      });
+
+      // --- Mise à jour de la progression (barre + badges + nav + cartes) ---
+      function updateProgressUI() {
+        const baCount = BA_IDS.filter(id => validatedIds.has(id)).length;
+        const totalCount = validatedIds.size;
+
+        const badge = document.getElementById('ba-status-badge');
+        const bar = document.getElementById('ba-progress-bar');
+        const globalText = document.getElementById('global-progress-text');
+
+        bar.style.width = `${(baCount / 8) * 100}%`;
+        globalText.textContent = `${totalCount} / 20`;
+
+        if (baCount === 8) {
+          badge.textContent = 'Cours réussi ! (8/8)';
+          badge.className = 'px-2 py-0.5 rounded-full font-bold bg-emerald-500 text-white';
+          bar.className = 'h-full bg-emerald-500 transition-all duration-300';
+        } else {
+          badge.textContent = `${baCount} / 8 BA validées`;
+          badge.className = 'px-2 py-0.5 rounded-full font-bold bg-blue-600/30 text-blue-200';
+          bar.className = 'h-full bg-blue-500 transition-all duration-300';
+        }
+
+        // Pastilles ✓ dans la nav <ul><li>
+        document.querySelectorAll('.nav-link[data-comp]').forEach(link => {
+          const id = link.dataset.comp;
+          const check = link.querySelector('.nav-check');
+          if (!check) return;
+          if (validatedIds.has(id)) {
+            check.classList.remove('hidden');
+            check.classList.add('flex');
+          } else {
+            check.classList.add('hidden');
+            check.classList.remove('flex');
+          }
+        });
+
+        // Statut sur les cartes de la page d'accueil
+        document.querySelectorAll('.comp-card[data-card]').forEach(card => {
+          const id = card.dataset.card;
+          const pill = card.querySelector('.card-status');
+          if (!pill) return;
+          if (validatedIds.has(id)) {
+            pill.textContent = '✓ Validée';
+            pill.className = 'card-status px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-700 shrink-0';
+          } else {
+            pill.textContent = 'À faire';
+            pill.className = 'card-status px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-500 shrink-0';
+          }
+        });
+      }
+
+      // --- Réinitialisation ---
+      document.getElementById('reset-progress-btn').addEventListener('click', () => {
+        showToast('Réinitialiser toutes les compétences validées ?', () => {
+          validatedIds.clear();
+          saveProgress();
+          updateProgressUI();
+          showToast('Progression réinitialisée.');
+        });
+      });
+
+      updateProgressUI();
+    });
+  </script>
+</body>
+</html>

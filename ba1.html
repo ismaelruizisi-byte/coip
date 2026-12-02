@@ -1,0 +1,1059 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BA1 — Utiliser les opérations fondamentales | CALIP — COIP (CNFPC)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #f1f5f9;
+      color: #0f172a;
+    }
+
+    /* Transition fluide pour la cabine de l'ascenseur */
+    .elevator-cabin {
+      transition: top 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    /* Grilles de cahier à carreaux pour le calcul posé (BA1) */
+    .calc-grid {
+      border-collapse: collapse;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      background: #ffffff;
+      display: inline-table;
+    }
+    .calc-grid td {
+      width: 2rem;
+      height: 2rem;
+      text-align: center;
+      vertical-align: middle;
+      border: 1px dotted #94a3b8;
+      font-size: 1rem;
+      color: #0f172a;
+      padding: 0;
+    }
+    .calc-grid td.comma-col {
+      background-color: #fef08a;
+      font-weight: 700;
+    }
+    .calc-grid td.carry {
+      font-style: italic;
+      color: #475569;
+      font-size: 0.875rem;
+    }
+    .calc-grid td.bar-bottom {
+      border-bottom: 2.5px solid #0f172a !important;
+    }
+    .calc-grid td.result-cell {
+      font-weight: 800;
+      color: #0f172a;
+    }
+
+    /* Table de multiplication interactive */
+    .mult-ref-cell {
+      transition: background-color 0.12s ease, color 0.12s ease;
+    }
+
+    /* Styles d'impression propres */
+    @media print {
+      body {
+        background: #ffffff !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      #main-scroll {
+        overflow: visible !important;
+        height: auto !important;
+        padding: 0 !important;
+      }
+      .print-card {
+        box-shadow: none !important;
+        border: 1px solid #cbd5e1 !important;
+        break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col lg:flex-row">
+
+  <!-- Overlay mobile pour le menu burger -->
+  <div id="mobile-overlay" class="no-print fixed inset-0 bg-slate-900/50 z-30 hidden lg:hidden"></div>
+
+  <!-- =====================================================================
+       BARRE LATÉRALE COMMUNE (Navigation <ul><li> + Progression)
+       ===================================================================== -->
+  <aside id="sidebar" class="no-print fixed lg:static inset-y-0 left-0 z-40 w-80 bg-white border-r border-slate-200 flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-in-out h-screen">
+    <!-- En-tête Sidebar -->
+    <div class="p-4 border-b border-slate-200 bg-slate-900 text-white">
+      <div class="flex items-center justify-between">
+        <a href="index.html" class="block">
+          <p class="text-[11px] font-bold uppercase tracking-wider text-blue-300">CNFPC | COIP</p>
+          <h1 class="text-lg font-extrabold leading-tight">CALIP — Maths</h1>
+        </a>
+        <button type="button" id="close-sidebar-btn" class="lg:hidden p-2 rounded-lg text-slate-300 hover:bg-slate-800 hover:text-white" aria-label="Fermer le menu">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <!-- Statut de réussite BA & Progression globale -->
+      <div class="mt-3 p-3 rounded-xl bg-slate-800/90 border border-slate-700 space-y-2">
+        <div class="flex items-center justify-between text-xs">
+          <span class="font-semibold text-slate-300">Réussite du cours (BA)</span>
+          <span id="ba-status-badge" class="px-2 py-0.5 rounded-full font-bold bg-blue-600/30 text-blue-200">0 / 8 BA</span>
+        </div>
+        <div class="w-full h-2 bg-slate-700 rounded-full overflow-hidden">
+          <div id="ba-progress-bar" class="h-full bg-blue-500 transition-all duration-300" style="width: 0%"></div>
+        </div>
+        <div class="flex items-center justify-between text-[11px] text-slate-400 pt-0.5">
+          <span>Progression globale</span>
+          <span id="global-progress-text" class="font-bold text-slate-200">0 / 20</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Filtres par niveau -->
+    <div class="p-3 border-b border-slate-200 bg-slate-50">
+      <div class="grid grid-cols-4 gap-1.5" id="level-filters">
+        <button type="button" data-filter="ALL" class="filter-btn px-2 py-1.5 rounded-lg text-xs font-bold bg-slate-900 text-white transition">Tous</button>
+        <button type="button" data-filter="BA" class="filter-btn px-2 py-1.5 rounded-lg text-xs font-bold bg-white border border-slate-200 text-blue-700 hover:bg-blue-50 transition">BA</button>
+        <button type="button" data-filter="EL" class="filter-btn px-2 py-1.5 rounded-lg text-xs font-bold bg-white border border-slate-200 text-amber-700 hover:bg-amber-50 transition">EL</button>
+        <button type="button" data-filter="AV" class="filter-btn px-2 py-1.5 rounded-lg text-xs font-bold bg-white border border-slate-200 text-red-700 hover:bg-red-50 transition">AV</button>
+      </div>
+    </div>
+
+    <!-- Navigation sémantique en <ul> <li> -->
+    <nav id="comp-list" class="flex-1 overflow-y-auto p-3 space-y-4" aria-label="Navigation par compétences">
+      <ul class="space-y-1">
+        <li>
+          <a href="index.html" class="nav-link w-full text-left px-2.5 py-2 rounded-xl text-xs flex items-center gap-2.5 transition hover:bg-slate-100 text-slate-700 font-medium">
+            <span class="px-1.5 py-0.5 rounded-md text-[10px] font-extrabold shrink-0 bg-slate-200 text-slate-700">HOME</span>
+            <span class="flex-1 truncate">Accueil — Vue d'ensemble</span>
+          </a>
+        </li>
+      </ul>
+
+      <!-- Groupe BA -->
+      <div class="nav-group" data-level="BA">
+        <p class="px-2 mb-1.5 text-[11px] font-extrabold uppercase tracking-wider text-slate-400">BA — Base (Obligatoire)</p>
+        <ul class="space-y-1">
+          <li><a href="ba1.html" data-comp="BA1" aria-current="page" class="nav-link w-full text-left px-2.5 py-2 rounded-xl text-xs flex items-center gap-2.5 transition bg-slate-900 text-white font-bold shadow-sm"><span class="px-1.5 py-0.5 rounded-md text-[10px] font-extrabold shrink-0 bg-white/20 text-white">BA1</span><span class="flex-1 truncate">Utiliser les opérations fondamentales</span><span class="nav-check hidden w-4 h-4 rounded-full bg-emerald-500 text-white items-center justify-center text-[10px] shrink-0">✓</span></a></li>
+          <li><a href="ba2.html" data-comp="BA2" class="nav-link w-full text-left px-2.5 py-2 rounded-xl text-xs flex items-center gap-2.5 transition hover:bg-slate-100 text-slate-700 font-medium"><span class="px-1.5 py-0.5 rounded-md text-[10px] font-extrabold shrink-0 bg-blue-100 text-blue-800">BA2</span><span class="flex-1 truncate">Se situer dans le temps</span><span class="nav-check hidden w-4 h-4 rounded-full bg-emerald-500 text-white items-center justify-center text-[10px] shrink-0">✓</span></a></li>
+          <li><a href="ba3.html" data-comp="BA3" class="nav-link w-full text-left px-2.5 py-2 rounded-xl text-xs flex items-center gap-2.5 transition hover:bg-slate-100 text-slate-700 font-medium"><span class="px-1.5 py-0.5 rounded-md text-[10px] font-extrabold shrink-0 bg-blue-100 text-blue-800">BA3</span><span class="flex-1 truncate">Utiliser des unités appropriées pour représenter des grandeurs</span><span class="nav-check hidden w-4 h-4 rounded-full bg-emerald-500 text-white items-center justify-center text-[10px] shrink-0">✓</span></a></li>
+          <li><a href="ba4.html" data-comp="BA4" class="nav-link w-full text-left px-2.5 py-2 rounded-xl text-xs flex items-center gap-2.5 transition hover:bg-slate-100 text-slate-700 font-medium"><span class="px-1.5 py-0.5 rounded-md text-[10px] font-extrabold shrink-0 bg-blue-100 text-blue-800">BA4</span><span class="flex-1 truncate">Dessiner un plan, des manipulations géométriques simples</span><span class="nav-check hidden w-4 h-4 rounded-full bg-emerald-500 text-white items-center justify-center text-[10px] shrink-0">✓</span></a></li>
+          <li><a href="ba5.html" data-comp="BA5" class="nav-link w-full text-left px-2.5 py-2 rounded-xl text-xs flex items-center gap-2.5 transition hover:bg-slate-100 text-slate-700 font-medium"><span class="px-1.5 py-0.5 rounded-md text-[10px] font-extrabold shrink-0 bg-blue-100 text-blue-800">BA5</span><span class="flex-1 truncate">Calculer le périmètre et l'aire (carré, rectangle)</span><span class="nav-check hidden w-4 h-4 rounded-full bg-emerald-500 text-white items-center justify-center text-[10px] shrink-0">✓</span></a></li>
+          <li><a href="ba6.html" data-comp="BA6" class="nav-link w-full text-left px-2.5 py-2 rounded-xl text-xs flex items-center gap-2.5 transition hover:bg-slate-100 text-slate-700 font-medium"><span class="px-1.5 py-0.5 rounded-md text-[10px] font-extrabold shrink-0 bg-blue-100 text-blue-800">BA6</span><span class="flex-1 truncate">Lire des représentations graphiques</span><span class="nav-check hidden w-4 h-4 rounded-full bg-emerald-500 text-white items-center justify-center text-[10px] shrink-0">✓</span></a></li>
+          <li><a href="ba7.html" data-comp="BA7" class="nav-link w-full text-left px-2.5 py-2 rounded-xl text-xs flex items-center gap-2.5 transition hover:bg-slate-100 text-slate-700 font-medium"><span class="px-1.5 py-0.5 rounded-md text-[10px] font-extrabold shrink-0 bg-blue-100 text-blue-800">BA7</span><span class="flex-1 truncate">Résoudre des problèmes simples</span><span class="nav-check hidden w-4 h-4 rounded-full bg-emerald-500 text-white items-center justify-center text-[10px] shrink-0">✓</span></a></li>
+          <li><a href="ba8.html" data-comp="BA8" class="nav-link w-full text-left px-2.5 py-2 rounded-xl text-xs flex items-center gap-2.5 transition hover:bg-slate-100 text-slate-700 font-medium"><span class="px-1.5 py-0.5 rounded-md text-[10px] font-extrabold shrink-0 bg-blue-100 text-blue-800">BA8</span><span class="flex-1 truncate">Concevoir et utiliser la notion de fraction simple</span><span class="nav-check hidden w-4 h-4 rounded-full bg-emerald-500 text-white items-center justify-center text-[10px] shrink-0">✓</span></a></li>
+        </ul>
+      </div>
+
+      <!-- Groupe EL -->
+      <div class="nav-group" data-level="EL">
+        <p class="px-2 mb-1.5 text-[11px] font-extrabold uppercase tracking-wider text-slate-400">EL — Élémentaire</p>
+        <ul class="space-y-1">
+          <li><a href="el1.html" data-comp="EL1" class="nav-link w-full text-left px-2.5 py-2 rounded-xl text-xs flex items-center gap-2.5 transition hover:bg-slate-100 text-slate-700 font-medium"><span class="px-1.5 py-0.5 rounded-md text-[10px] font-extrabold shrink-0 bg-amber-100 text-amber-800">EL1</span><span class="flex-1 truncate">Comparer les nombres (entiers, décimaux)</span><span class="nav-check hidden w-4 h-4 rounded-full bg-emerald-500 text-white items-center justify-center text-[10px] shrink-0">✓</span></a></li>
+          <li><a href="el2.html" data-comp="EL2" class="nav-link w-full text-left px-2.5 py-2 rounded-xl text-xs flex items-center gap-2.5 transition hover:bg-slate-100 text-slate-700 font-medium"><span class="px-1.5 py-0.5 rounded-md text-[10px] font-extrabold shrink-0 bg-amber-100 text-amber-800">EL2</span><span class="flex-1 truncate">Calculer mentalement (+, −, ×)</span><span class="nav-check hidden w-4 h-4 rounded-full bg-emerald-500 text-white items-center justify-center text-[10px] shrink-0">✓</span></a></li>
+          <li><a href="el3.html" data-comp="EL3" class="nav-link w-full text-left px-2.5 py-2 rounded-xl text-xs flex items-center gap-2.5 transition hover:bg-slate-100 text-slate-700 font-medium"><span class="px-1.5 py-0.5 rounded-md text-[10px] font-extrabold shrink-0 bg-amber-100 text-amber-800">EL3</span><span class="flex-1 truncate">Représenter ou comparer des grandeurs</span><span class="nav-check hidden w-4 h-4 rounded-full bg-emerald-500 text-white items-center justify-center text-[10px] shrink-0">✓</span></a></li>
+          <li><a href="el4.html" data-comp="EL4" class="nav-link w-full text-left px-2.5 py-2 rounded-xl text-xs flex items-center gap-2.5 transition hover:bg-slate-100 text-slate-700 font-medium"><span class="px-1.5 py-0.5 rounded-md text-[10px] font-extrabold shrink-0 bg-amber-100 text-amber-800">EL4</span><span class="flex-1 truncate">Transformer une fraction en décimal</span><span class="nav-check hidden w-4 h-4 rounded-full bg-emerald-500 text-white items-center justify-center text-[10px] shrink-0">✓</span></a></li>
+          <li><a href="el5.html" data-comp="EL5" class="nav-link w-full text-left px-2.5 py-2 rounded-xl text-xs flex items-center gap-2.5 transition hover:bg-slate-100 text-slate-700 font-medium"><span class="px-1.5 py-0.5 rounded-md text-[10px] font-extrabold shrink-0 bg-amber-100 text-amber-800">EL5</span><span class="flex-1 truncate">Appliquer les règles de proportionnalité</span><span class="nav-check hidden w-4 h-4 rounded-full bg-emerald-500 text-white items-center justify-center text-[10px] shrink-0">✓</span></a></li>
+          <li><a href="el6.html" data-comp="EL6" class="nav-link w-full text-left px-2.5 py-2 rounded-xl text-xs flex items-center gap-2.5 transition hover:bg-slate-100 text-slate-700 font-medium"><span class="px-1.5 py-0.5 rounded-md text-[10px] font-extrabold shrink-0 bg-amber-100 text-amber-800">EL6</span><span class="flex-1 truncate">Résoudre une équation à une inconnue</span><span class="nav-check hidden w-4 h-4 rounded-full bg-emerald-500 text-white items-center justify-center text-[10px] shrink-0">✓</span></a></li>
+          <li><a href="el7.html" data-comp="EL7" class="nav-link w-full text-left px-2.5 py-2 rounded-xl text-xs flex items-center gap-2.5 transition hover:bg-slate-100 text-slate-700 font-medium"><span class="px-1.5 py-0.5 rounded-md text-[10px] font-extrabold shrink-0 bg-amber-100 text-amber-800">EL7</span><span class="flex-1 truncate">Connaître les angles</span><span class="nav-check hidden w-4 h-4 rounded-full bg-emerald-500 text-white items-center justify-center text-[10px] shrink-0">✓</span></a></li>
+          <li><a href="el8.html" data-comp="EL8" class="nav-link w-full text-left px-2.5 py-2 rounded-xl text-xs flex items-center gap-2.5 transition hover:bg-slate-100 text-slate-700 font-medium"><span class="px-1.5 py-0.5 rounded-md text-[10px] font-extrabold shrink-0 bg-amber-100 text-amber-800">EL8</span><span class="flex-1 truncate">Construire des figures planes (équerre, compas)</span><span class="nav-check hidden w-4 h-4 rounded-full bg-emerald-500 text-white items-center justify-center text-[10px] shrink-0">✓</span></a></li>
+          <li><a href="el9.html" data-comp="EL9" class="nav-link w-full text-left px-2.5 py-2 rounded-xl text-xs flex items-center gap-2.5 transition hover:bg-slate-100 text-slate-700 font-medium"><span class="px-1.5 py-0.5 rounded-md text-[10px] font-extrabold shrink-0 bg-amber-100 text-amber-800">EL9</span><span class="flex-1 truncate">Calculer le volume des solides simples</span><span class="nav-check hidden w-4 h-4 rounded-full bg-emerald-500 text-white items-center justify-center text-[10px] shrink-0">✓</span></a></li>
+          <li><a href="el10.html" data-comp="EL10" class="nav-link w-full text-left px-2.5 py-2 rounded-xl text-xs flex items-center gap-2.5 transition hover:bg-slate-100 text-slate-700 font-medium"><span class="px-1.5 py-0.5 rounded-md text-[10px] font-extrabold shrink-0 bg-amber-100 text-amber-800">EL10</span><span class="flex-1 truncate">Interpréter des représentations graphiques</span><span class="nav-check hidden w-4 h-4 rounded-full bg-emerald-500 text-white items-center justify-center text-[10px] shrink-0">✓</span></a></li>
+        </ul>
+      </div>
+
+      <!-- Groupe AV -->
+      <div class="nav-group" data-level="AV">
+        <p class="px-2 mb-1.5 text-[11px] font-extrabold uppercase tracking-wider text-slate-400">AV — Avancé</p>
+        <ul class="space-y-1">
+          <li><a href="av1.html" data-comp="AV1" class="nav-link w-full text-left px-2.5 py-2 rounded-xl text-xs flex items-center gap-2.5 transition hover:bg-slate-100 text-slate-700 font-medium"><span class="px-1.5 py-0.5 rounded-md text-[10px] font-extrabold shrink-0 bg-red-100 text-red-800">AV1</span><span class="flex-1 truncate">Construire des représentations graphiques</span><span class="nav-check hidden w-4 h-4 rounded-full bg-emerald-500 text-white items-center justify-center text-[10px] shrink-0">✓</span></a></li>
+          <li><a href="av2.html" data-comp="AV2" class="nav-link w-full text-left px-2.5 py-2 rounded-xl text-xs flex items-center gap-2.5 transition hover:bg-slate-100 text-slate-700 font-medium"><span class="px-1.5 py-0.5 rounded-md text-[10px] font-extrabold shrink-0 bg-red-100 text-red-800">AV2</span><span class="flex-1 truncate">Résoudre des problèmes complexes</span><span class="nav-check hidden w-4 h-4 rounded-full bg-emerald-500 text-white items-center justify-center text-[10px] shrink-0">✓</span></a></li>
+        </ul>
+      </div>
+    </nav>
+
+    <!-- Pied de sidebar -->
+    <div class="p-3 border-t border-slate-200 bg-slate-50 text-[11px] text-slate-500 flex items-center justify-between">
+      <span>Sauvegarde auto active</span>
+      <button type="button" id="reset-progress-btn" class="text-slate-600 hover:text-red-600 font-semibold underline">Réinitialiser</button>
+    </div>
+  </aside>
+
+  <!-- =====================================================================
+       ZONE PRINCIPALE — FICHE BA1
+       ===================================================================== -->
+  <div class="flex-1 flex flex-col min-w-0 h-screen">
+    <!-- Barre supérieure -->
+    <header class="no-print bg-white border-b border-slate-200 px-4 sm:px-6 py-3 flex items-center justify-between gap-3 sticky top-0 z-20">
+      <div class="flex items-center gap-3 min-w-0">
+        <button type="button" id="open-sidebar-btn" class="lg:hidden p-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700" aria-label="Ouvrir le menu">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+        <div class="min-w-0">
+          <p class="text-xs font-semibold text-slate-500 truncate">CNFPC | COIP — Évaluation CALIP</p>
+          <p class="text-sm sm:text-base font-extrabold text-slate-900 truncate">BA1 — Utiliser les opérations fondamentales</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <button type="button" id="print-btn" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs sm:text-sm font-bold flex items-center gap-1.5 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+          <span class="hidden sm:inline">Imprimer la fiche</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Contenu défilant BA1 -->
+    <main id="main-scroll" class="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8">
+      <div class="max-w-4xl mx-auto space-y-6 pb-12">
+
+        <!-- En-tête de la compétence + actions + onglets (Fiche explicative / Exercices interactifs) -->
+        <div class="print-card bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <span class="inline-block px-3 py-1 rounded-full text-xs font-extrabold bg-blue-50 text-blue-700 border border-blue-200 mb-2">BA1 — Base</span>
+              <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 leading-tight">Utiliser les opérations fondamentales</h2>
+            </div>
+            <div class="no-print flex flex-wrap items-center gap-2.5 shrink-0">
+              <button type="button" id="card-print-btn" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs sm:text-sm font-bold flex items-center gap-2 transition">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+                <span>Imprimer cette fiche</span>
+              </button>
+              <button type="button" id="toggle-validate-btn" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 transition bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm">
+                <span>✓ Valider la compétence</span>
+              </button>
+            </div>
+          </div>
+
+          <hr class="no-print border-slate-200 my-4" />
+
+          <!-- Onglets Contenu / Exercices -->
+          <div class="no-print flex flex-wrap items-center gap-2.5" role="tablist" aria-label="Sections de la compétence BA1">
+            <button type="button" id="tab-btn-fiche" role="tab" aria-selected="true" aria-controls="panel-fiche" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 transition bg-blue-600 text-white shadow-sm">
+              <span aria-hidden="true">📖</span>
+              <span>Fiche explicative</span>
+            </button>
+            <button type="button" id="tab-btn-exos" role="tab" aria-selected="false" aria-controls="panel-exercices" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 transition bg-slate-100 hover:bg-slate-200 text-slate-700">
+              <span aria-hidden="true">✏️</span>
+              <span>Exercices interactifs</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- ONGLET 1 : FICHE EXPLICATIVE -->
+        <div id="panel-fiche" role="tabpanel" aria-labelledby="tab-btn-fiche" class="space-y-6">
+
+          <!-- 1. Les 4 opérations -->
+          <section class="print-card bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6">
+            <h3 class="text-base font-extrabold text-slate-900 mb-3">1. Les quatre opérations fondamentales</h3>
+            <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-3 text-sm">
+              <div class="p-3.5 rounded-xl bg-blue-50 border border-blue-200">
+                <p class="font-extrabold text-blue-900">Addition (+)</p>
+                <p class="text-xs text-slate-700 mt-1">Réunir, ajouter.<br/>Terme + Terme = <strong>Somme</strong>.</p>
+              </div>
+              <div class="p-3.5 rounded-xl bg-rose-50 border border-rose-200">
+                <p class="font-extrabold text-rose-900">Soustraction (−)</p>
+                <p class="text-xs text-slate-700 mt-1">Enlever, calculer un écart.<br/>Terme − Terme = <strong>Différence</strong>.</p>
+              </div>
+              <div class="p-3.5 rounded-xl bg-amber-50 border border-amber-200">
+                <p class="font-extrabold text-amber-900">Multiplication (×)</p>
+                <p class="text-xs text-slate-700 mt-1">Répéter une quantité.<br/>Facteur × Facteur = <strong>Produit</strong>.</p>
+              </div>
+              <div class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200">
+                <p class="font-extrabold text-emerald-900">Division (÷)</p>
+                <p class="text-xs text-slate-700 mt-1">Partager en parts égales.<br/>Dividende : Diviseur = <strong>Quotient</strong>.</p>
+              </div>
+            </div>
+          </section>
+
+          <!-- 2. Le calcul posé des 4 opérations avec nombres décimaux -->
+          <section class="print-card bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+              <div>
+                <h3 class="text-base font-extrabold text-slate-900">2. Le calcul posé des 4 opérations (avec nombres décimaux)</h3>
+                <p class="text-xs text-slate-600 mt-0.5">Méthodes de calcul écrit sur cahier à carreaux</p>
+              </div>
+              <div class="no-print flex flex-wrap gap-1.5" id="calc-pose-tabs">
+                <button type="button" data-op="all" class="calc-tab-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-blue-600 text-white transition">Tout voir</button>
+                <button type="button" data-op="add" class="calc-tab-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 transition">Addition</button>
+                <button type="button" data-op="sub" class="calc-tab-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 transition">Soustraction</button>
+                <button type="button" data-op="mul" class="calc-tab-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 transition">Multiplication</button>
+                <button type="button" data-op="div" class="calc-tab-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 transition">Division</button>
+              </div>
+            </div>
+
+            <div class="grid md:grid-cols-2 gap-4">
+              <!-- Addition -->
+              <div data-calc-card="add" class="calc-card p-4 rounded-xl bg-blue-50/50 border border-blue-200 space-y-3">
+                <div class="flex items-center gap-2">
+                  <span class="w-6 h-6 rounded-md bg-blue-600 text-white font-extrabold text-xs flex items-center justify-center">+</span>
+                  <h4 class="font-extrabold text-sm text-blue-950">Addition</h4>
+                </div>
+                <p class="text-xs text-slate-700 leading-relaxed">Il faut bien faire attention de <strong>superposer la virgule dans la même colonne</strong>. Ensuite l'addition se fait normalement.</p>
+                <div class="flex justify-center py-2 overflow-x-auto">
+                  <table class="calc-grid">
+                    <tr><td>5</td><td>3</td><td>6</td><td class="comma-col">,</td><td>4</td><td>+</td></tr>
+                    <tr><td></td><td>6</td><td>4</td><td class="comma-col">,</td><td>9</td><td></td></tr>
+                    <tr><td class="carry bar-bottom">1</td><td class="carry bar-bottom">1</td><td class="carry bar-bottom">1</td><td class="comma-col bar-bottom"></td><td class="bar-bottom"></td><td></td></tr>
+                    <tr><td class="result-cell">6</td><td class="result-cell">0</td><td class="result-cell">1</td><td class="comma-col result-cell">,</td><td class="result-cell">3</td><td></td></tr>
+                  </table>
+                </div>
+              </div>
+
+              <!-- Soustraction -->
+              <div data-calc-card="sub" class="calc-card p-4 rounded-xl bg-rose-50/50 border border-rose-200 space-y-3">
+                <div class="flex items-center gap-2">
+                  <span class="w-6 h-6 rounded-md bg-rose-600 text-white font-extrabold text-xs flex items-center justify-center">−</span>
+                  <h4 class="font-extrabold text-sm text-rose-950">Soustraction</h4>
+                </div>
+                <p class="text-xs text-slate-700 leading-relaxed">Même procédé que pour l'addition. <strong>La virgule doit être placée dans la même colonne.</strong> Ensuite la soustraction se fait normalement.</p>
+                <div class="flex justify-center py-2 overflow-x-auto">
+                  <table class="calc-grid">
+                    <tr><td>2</td><td>5</td><td>8</td><td class="comma-col">,</td><td>2</td><td>-</td></tr>
+                    <tr><td></td><td>7</td><td>2</td><td class="comma-col">,</td><td>6</td><td></td></tr>
+                    <tr><td class="carry bar-bottom">1</td><td class="bar-bottom"></td><td class="carry bar-bottom">1</td><td class="comma-col bar-bottom"></td><td class="bar-bottom"></td><td></td></tr>
+                    <tr><td class="result-cell">1</td><td class="result-cell">8</td><td class="result-cell">5</td><td class="comma-col result-cell">,</td><td class="result-cell">6</td><td></td></tr>
+                  </table>
+                </div>
+              </div>
+
+              <!-- Multiplication -->
+              <div data-calc-card="mul" class="calc-card p-4 rounded-xl bg-amber-50/50 border border-amber-200 space-y-3">
+                <div class="flex items-center gap-2">
+                  <span class="w-6 h-6 rounded-md bg-amber-600 text-white font-extrabold text-xs flex items-center justify-center">·</span>
+                  <h4 class="font-extrabold text-sm text-amber-950">Multiplication</h4>
+                </div>
+                <p class="text-xs text-slate-700 leading-relaxed">Dans un premier temps, il faut effectuer la multiplication <strong>comme s'il n'y avait pas de virgules</strong>.</p>
+                <div class="flex justify-center py-1 overflow-x-auto">
+                  <table class="calc-grid">
+                    <tr><td></td><td></td><td>6</td><td>,</td><td>3</td><td>9</td><td>·</td></tr>
+                    <tr><td class="bar-bottom"></td><td class="bar-bottom"></td><td class="bar-bottom"></td><td class="bar-bottom">2</td><td class="bar-bottom">,</td><td class="bar-bottom">3</td><td></td></tr>
+                    <tr><td></td><td></td><td>1</td><td>9</td><td>1</td><td>7</td><td></td></tr>
+                    <tr><td></td><td>1</td><td>2</td><td>7</td><td>8</td><td></td><td></td></tr>
+                    <tr><td class="bar-bottom"></td><td class="bar-bottom"></td><td class="carry bar-bottom">1</td><td class="bar-bottom"></td><td class="bar-bottom"></td><td class="bar-bottom"></td><td></td></tr>
+                    <tr><td></td><td class="result-cell">1</td><td class="result-cell">4</td><td class="result-cell">6</td><td class="result-cell">9</td><td class="result-cell">7</td><td></td></tr>
+                  </table>
+                </div>
+                <div class="p-3 rounded-lg bg-white border border-amber-200 text-xs text-slate-700 space-y-1">
+                  <p>Comptage des chiffres derrière la virgule :</p>
+                  <p class="font-mono font-semibold text-slate-900 pl-2">6,39 → 2 &nbsp;|&nbsp; 2,3 → 1 &nbsp;|&nbsp; Somme : 2 + 1 = 3</p>
+                  <p class="font-mono font-semibold text-slate-900 pl-2">14697 → <strong>14,697</strong></p>
+                </div>
+              </div>
+
+              <!-- Division -->
+              <div data-calc-card="div" class="calc-card p-4 rounded-xl bg-emerald-50/50 border border-emerald-200 space-y-3">
+                <div class="flex items-center gap-2">
+                  <span class="w-6 h-6 rounded-md bg-emerald-600 text-white font-extrabold text-xs flex items-center justify-center">:</span>
+                  <h4 class="font-extrabold text-sm text-emerald-950">Division</h4>
+                </div>
+                <p class="text-xs text-slate-700 leading-relaxed">Il faut convertir la division pour que le <strong>diviseur devienne un nombre entier</strong> (ici × 100 sur le dividende et le diviseur) :</p>
+                <div class="flex flex-wrap items-center justify-center gap-2 overflow-x-auto">
+                  <table class="calc-grid">
+                    <tr><td>3</td><td>2</td><td>5</td><td>:</td><td>6</td><td class="comma-col">,</td><td>2</td><td>5</td><td>=</td></tr>
+                  </table>
+                  <span class="font-extrabold text-emerald-800">→</span>
+                  <table class="calc-grid">
+                    <tr><td>3</td><td>2</td><td>5</td><td>0</td><td>0</td><td>:</td><td>6</td><td>2</td><td>5</td><td>=</td></tr>
+                  </table>
+                </div>
+                <div class="flex justify-center overflow-x-auto">
+                  <table class="calc-grid">
+                    <tr><td>3</td><td>2</td><td>5</td><td>0</td><td>0</td><td>:</td><td>6</td><td>2</td><td>5</td><td>=</td><td class="result-cell">5</td><td class="result-cell">2</td></tr>
+                    <tr><td class="bar-bottom">3</td><td class="bar-bottom">1</td><td class="bar-bottom">2</td><td class="bar-bottom">5</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+                    <tr><td>“</td><td>1</td><td>2</td><td>5</td><td>0</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+                    <tr><td></td><td class="bar-bottom">1</td><td class="bar-bottom">2</td><td class="bar-bottom">5</td><td class="bar-bottom">0</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+                    <tr><td></td><td>“</td><td>“</td><td>“</td><td>“</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+                  </table>
+                </div>
+                <p class="text-xs text-slate-700">Transposition : <strong>325 : 6,25 = 52</strong></p>
+              </div>
+            </div>
+          </section>
+
+          <!-- 3. Nombres négatifs : l'ascenseur interactif -->
+          <section class="print-card bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6">
+            <h3 class="text-base font-extrabold text-slate-900 mb-2">3. Nombres négatifs : la méthode de l'ascenseur</h3>
+            <p class="text-sm text-slate-700 mb-4">Le <strong>0</strong> est le rez-de-chaussée, les <strong>positifs</strong> sont les étages, les <strong>négatifs</strong> sont les sous-sols. <strong>Additionner (+) = monter ↑</strong>, <strong>Soustraire (−) = descendre ↓</strong>.</p>
+            <div class="grid md:grid-cols-2 gap-6 items-center">
+              <!-- Contrôles -->
+              <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-4">
+                <div class="grid grid-cols-3 gap-2">
+                  <div>
+                    <label for="elev-start" class="block text-[11px] font-bold text-slate-600 mb-1">Départ</label>
+                    <select id="elev-start" class="w-full px-2.5 py-2 rounded-lg border border-slate-300 bg-white text-sm font-bold">
+                      <option value="4">+4</option><option value="3">+3</option><option value="2" selected>+2</option><option value="1">+1</option><option value="0">0 (RDC)</option>
+                      <option value="-1">-1</option><option value="-2">-2</option><option value="-3">-3</option><option value="-4">-4</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label for="elev-op" class="block text-[11px] font-bold text-slate-600 mb-1">Opération</label>
+                    <select id="elev-op" class="w-full px-2.5 py-2 rounded-lg border border-slate-300 bg-white text-sm font-bold">
+                      <option value="-">− (Descendre)</option>
+                      <option value="+">+ (Monter)</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label for="elev-step" class="block text-[11px] font-bold text-slate-600 mb-1">Étages</label>
+                    <select id="elev-step" class="w-full px-2.5 py-2 rounded-lg border border-slate-300 bg-white text-sm font-bold">
+                      <option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5" selected>5</option><option value="6">6</option>
+                    </select>
+                  </div>
+                </div>
+                <button type="button" id="elev-go-btn" class="no-print w-full py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold transition">Déplacer l'ascenseur</button>
+                <div id="elev-result-box" class="p-3 rounded-xl bg-white border border-blue-200 text-center">
+                  <p class="text-xs text-slate-500 font-semibold">Calcul effectué</p>
+                  <p id="elev-formula" class="text-xl font-extrabold text-blue-700 font-mono mt-0.5">2 − 5 = −3</p>
+                  <p id="elev-explain" class="text-xs text-slate-600 mt-1">Je pars de +2 et je descends de 5 étages → j'arrive au sous-sol −3.</p>
+                </div>
+              </div>
+
+              <!-- Cage d'ascenseur visuelle (-5 à +5) -->
+              <div class="flex justify-center">
+                <div class="relative w-44 h-72 bg-slate-100 rounded-xl border-2 border-slate-300 p-2 flex">
+                  <div id="elev-floors" class="w-16 flex flex-col justify-between text-right pr-2 text-xs font-mono font-bold text-slate-600"></div>
+                  <div class="relative flex-1 bg-slate-200 rounded-lg border border-slate-300 overflow-hidden">
+                    <div id="elev-cabin" class="elevator-cabin absolute left-1 right-1 h-5 bg-blue-600 rounded shadow flex items-center justify-center text-[10px] font-extrabold text-white" style="top: 72%;">CABINE</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- 4. Règles de priorité et parenthèses -->
+          <section class="print-card bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6">
+            <h3 class="text-base font-extrabold text-slate-900 mb-3">4. Les règles de priorité et les parenthèses</h3>
+            <div class="grid md:grid-cols-2 gap-4 text-sm">
+              <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+                <p class="font-extrabold text-slate-900">Ordre de priorité strict</p>
+                <ol class="list-decimal pl-5 text-slate-700 space-y-1 text-xs sm:text-sm">
+                  <li><strong>Parenthèses ( … )</strong> en premier.</li>
+                  <li><strong>Multiplications (×) et divisions (÷)</strong> de gauche à droite.</li>
+                  <li><strong>Additions (+) et soustractions (−)</strong> de gauche à droite.</li>
+                </ol>
+                <div class="pt-1 font-mono text-xs space-y-1 text-slate-800">
+                  <p>3 + 4 × 5 = 3 + 20 = <strong>23</strong></p>
+                  <p>(3 + 4) × 5 = 7 × 5 = <strong>35</strong></p>
+                  <p>20 − (2 + 3) × 3 = 20 − 15 = <strong>5</strong></p>
+                </div>
+              </div>
+              <div class="p-4 rounded-xl bg-blue-50/60 border border-blue-200 space-y-2">
+                <p class="font-extrabold text-blue-950">Règles des signes avec parenthèses</p>
+                <ul class="space-y-1.5 text-xs sm:text-sm text-slate-700">
+                  <li><strong>Signes identiques → +</strong>
+                    <div class="font-mono text-blue-900 pl-2">5 + (+2) = 5 + 2 = 7 &nbsp;|&nbsp; 5 − (−2) = 5 + 2 = 7</div>
+                  </li>
+                  <li><strong>Signes différents → −</strong>
+                    <div class="font-mono text-blue-900 pl-2">5 + (−2) = 5 − 2 = 3 &nbsp;|&nbsp; 5 − (+2) = 5 − 2 = 3</div>
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </section>
+
+          <!-- 5. Table de multiplication 10x10 (Référence) -->
+          <section class="print-card bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-5">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div>
+                <h3 class="text-base font-extrabold text-slate-900">5. Table de multiplication 10 × 10 (Référence)</h3>
+                <p class="text-xs text-slate-600">Survolez une case pour lire le calcul et son résultat.</p>
+              </div>
+              <span id="mult-hover-display" class="px-3 py-1 rounded-lg bg-blue-100 text-blue-900 font-mono text-sm font-extrabold">Survolez une case</span>
+            </div>
+
+            <!-- Table de référence 10x10 -->
+            <div class="overflow-x-auto">
+              <table id="mult-ref-table" class="w-full text-center text-xs sm:text-sm border-collapse font-mono"></table>
+            </div>
+          </section>
+
+        </div>
+
+        <!-- ONGLET 2 : EXERCICES INTERACTIFS -->
+        <div id="panel-exercices" role="tabpanel" aria-labelledby="tab-btn-exos" class="hidden space-y-6">
+
+          <!-- Exercice 1 : Mini-entraînement calcul posé -->
+          <section class="print-card bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6">
+            <h3 class="text-base font-extrabold text-slate-900 mb-1">1. Entraînement rapide — Calcul posé avec décimaux</h3>
+            <p class="text-xs text-slate-600 mb-4">Calculez sur feuille puis vérifiez votre résultat étape par étape.</p>
+            <div id="calc-pose-exos" class="grid sm:grid-cols-2 gap-3"></div>
+          </section>
+
+          <!-- Exercice 2 : Table de multiplication 10x10 interactive -->
+          <section class="print-card bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <h3 class="text-base font-extrabold text-slate-900">2. Table de multiplication 10 × 10 interactive</h3>
+              <div class="no-print flex gap-1.5 bg-slate-100 p-1 rounded-xl">
+                <button type="button" id="tab-grid-mode" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-blue-700 shadow-sm transition">Grille 10 × 10 à compléter</button>
+                <button type="button" id="tab-speed-mode" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition">Défi Rapide</button>
+              </div>
+            </div>
+
+            <!-- Mode 1: Grille 10x10 à compléter -->
+            <div id="mult-grid-panel" class="space-y-3">
+              <div class="flex flex-wrap items-center gap-2 text-xs">
+                <label for="mult-difficulty" class="font-bold text-slate-700">Mode :</label>
+                <select id="mult-difficulty" class="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white font-semibold">
+                  <option value="easy">Facile (20 cases vides)</option>
+                  <option value="medium">Moyen (50 cases vides)</option>
+                  <option value="hard">Difficile (100 cases vides)</option>
+                  <option value="t2">Table de 2</option>
+                  <option value="t3">Table de 3</option>
+                  <option value="t4">Table de 4</option>
+                  <option value="t5">Table de 5</option>
+                  <option value="t6">Table de 6</option>
+                  <option value="t7">Table de 7</option>
+                  <option value="t8">Table de 8</option>
+                  <option value="t9">Table de 9</option>
+                  <option value="t10">Table de 10</option>
+                </select>
+                <button type="button" id="mult-new-grid-btn" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-900 text-white font-bold transition">Nouvelle grille</button>
+                <button type="button" id="mult-check-grid-btn" class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-bold transition">Vérifier</button>
+                <button type="button" id="mult-solve-grid-btn" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold transition">Afficher la correction</button>
+                <span id="mult-grid-score" class="ml-auto font-extrabold text-blue-700"></span>
+              </div>
+              <div class="overflow-x-auto">
+                <table id="mult-practice-table" class="w-full text-center text-xs border-collapse font-mono"></table>
+              </div>
+            </div>
+
+            <!-- Mode 2: Défi Rapide -->
+            <div id="mult-speed-panel" class="hidden p-5 rounded-xl bg-slate-50 border border-slate-200 text-center space-y-4">
+              <div class="flex justify-center gap-6 text-xs font-bold">
+                <span class="px-3 py-1 rounded-full bg-blue-100 text-blue-800">Score : <span id="speed-score">0</span></span>
+                <span class="px-3 py-1 rounded-full bg-amber-100 text-amber-800">Série (Streak) : <span id="speed-streak">0</span> 🔥</span>
+              </div>
+              <p id="speed-question" class="text-3xl font-extrabold text-slate-900 font-mono">7 × 8 = ?</p>
+              <div class="flex justify-center items-center gap-2">
+                <input id="speed-input" type="number" placeholder="?" class="w-28 px-3 py-2 rounded-xl border-2 border-slate-300 text-center text-xl font-extrabold focus:outline-none focus:border-blue-500" />
+                <button type="button" id="speed-submit-btn" class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold transition">Valider</button>
+              </div>
+              <p id="speed-feedback" class="text-sm font-bold min-h-[1.25rem]"></p>
+            </div>
+          </section>
+
+          <!-- Exercice 3 : Exercices auto-corrigés BA1 -->
+          <section id="ba1-exercises-section" class="print-card bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <h3 class="text-base font-extrabold text-slate-900">3. Exercices auto-corrigés — BA1</h3>
+              <span id="exo-score" class="text-xs font-bold text-slate-500"></span>
+            </div>
+            <div id="exo-list" class="space-y-3"></div>
+            <div class="no-print flex flex-wrap gap-2 pt-2">
+              <button type="button" id="check-all-btn" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold transition">Vérifier mes réponses</button>
+              <button type="button" id="show-sol-btn" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-sm font-bold transition">Voir le corrigé</button>
+            </div>
+          </section>
+
+        </div>
+
+        <!-- Navigation Précédent / Suivant -->
+        <div class="no-print flex items-center justify-between gap-3 pt-2">
+          <a href="index.html" class="px-4 py-2.5 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-bold transition">← Retour à l'accueil</a>
+          <a href="ba2.html" class="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-bold transition">Compétence suivante : BA2 →</a>
+        </div>
+
+      </div>
+    </main>
+  </div>
+
+  <!-- Boîte de message discrète (remplace alert/confirm) -->
+  <div id="toast-box" class="no-print fixed bottom-5 right-5 z-50 hidden max-w-sm bg-slate-900 text-white px-4 py-3 rounded-xl shadow-lg border border-slate-700 text-sm font-medium flex items-center gap-3">
+    <span id="toast-msg"></span>
+    <button type="button" id="toast-confirm-btn" class="hidden px-2.5 py-1 rounded-lg bg-red-600 hover:bg-red-700 text-xs font-bold">Confirmer</button>
+    <button type="button" id="toast-close-btn" class="text-slate-400 hover:text-white text-xs font-bold">✕</button>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      // =========================================================================
+      // 1. LOGIQUE COMMUNE : NAVIGATION, PROGRESSION & TOAST
+      // =========================================================================
+      const PAGE_COMP_ID = 'BA1';
+      const STORAGE_KEY = 'calip_coip_validated_v2';
+      const BA_IDS = ['BA1', 'BA2', 'BA3', 'BA4', 'BA5', 'BA6', 'BA7', 'BA8'];
+
+      let validatedIds = new Set();
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+        if (Array.isArray(saved)) validatedIds = new Set(saved);
+      } catch (e) {
+        validatedIds = new Set();
+      }
+
+      function saveProgress() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(Array.from(validatedIds)));
+        } catch (e) {}
+      }
+
+      function normalizeAns(str) {
+        return String(str || '').trim().replace(/\s+/g, '').replace(',', '.').toLowerCase();
+      }
+
+      // Toast non-bloquant
+      let toastTimer = null;
+      const toastBox = document.getElementById('toast-box');
+      const toastMsg = document.getElementById('toast-msg');
+      const toastConfirmBtn = document.getElementById('toast-confirm-btn');
+      const toastCloseBtn = document.getElementById('toast-close-btn');
+
+      function showToast(message, onConfirm = null) {
+        clearTimeout(toastTimer);
+        toastMsg.textContent = message;
+        if (onConfirm) {
+          toastConfirmBtn.classList.remove('hidden');
+          toastConfirmBtn.onclick = () => {
+            onConfirm();
+            toastBox.classList.add('hidden');
+          };
+        } else {
+          toastConfirmBtn.classList.add('hidden');
+          toastTimer = setTimeout(() => toastBox.classList.add('hidden'), 3500);
+        }
+        toastBox.classList.remove('hidden');
+      }
+      toastCloseBtn.addEventListener('click', () => toastBox.classList.add('hidden'));
+
+      // Menu mobile & Impression
+      const sidebar = document.getElementById('sidebar');
+      const mobileOverlay = document.getElementById('mobile-overlay');
+      function toggleSidebar(open) {
+        sidebar.classList.toggle('-translate-x-full', !open);
+        mobileOverlay.classList.toggle('hidden', !open);
+      }
+      document.getElementById('open-sidebar-btn').addEventListener('click', () => toggleSidebar(true));
+      document.getElementById('close-sidebar-btn').addEventListener('click', () => toggleSidebar(false));
+      mobileOverlay.addEventListener('click', () => toggleSidebar(false));
+      document.getElementById('print-btn').addEventListener('click', () => window.print());
+      document.getElementById('card-print-btn').addEventListener('click', () => window.print());
+
+      // Onglets Fiche explicative / Exercices interactifs
+      const tabBtnFiche = document.getElementById('tab-btn-fiche');
+      const tabBtnExos = document.getElementById('tab-btn-exos');
+      const panelFiche = document.getElementById('panel-fiche');
+      const panelExos = document.getElementById('panel-exercices');
+
+      function switchMainTab(target) {
+        const isFiche = target === 'fiche';
+        panelFiche.classList.toggle('hidden', !isFiche);
+        panelExos.classList.toggle('hidden', isFiche);
+        tabBtnFiche.setAttribute('aria-selected', String(isFiche));
+        tabBtnExos.setAttribute('aria-selected', String(!isFiche));
+        tabBtnFiche.className = isFiche
+          ? 'px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 transition bg-blue-600 text-white shadow-sm'
+          : 'px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 transition bg-slate-100 hover:bg-slate-200 text-slate-700';
+        tabBtnExos.className = !isFiche
+          ? 'px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 transition bg-blue-600 text-white shadow-sm'
+          : 'px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 transition bg-slate-100 hover:bg-slate-200 text-slate-700';
+      }
+      tabBtnFiche.addEventListener('click', () => switchMainTab('fiche'));
+      tabBtnExos.addEventListener('click', () => switchMainTab('exos'));
+
+      // Filtres par niveau dans la sidebar
+      document.querySelectorAll('.filter-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const filter = btn.dataset.filter;
+          document.querySelectorAll('.filter-btn').forEach(b => {
+            b.className = 'filter-btn px-2 py-1.5 rounded-lg text-xs font-bold bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 transition';
+          });
+          btn.className = 'filter-btn px-2 py-1.5 rounded-lg text-xs font-bold bg-slate-900 text-white transition';
+          document.querySelectorAll('.nav-group').forEach(group => {
+            group.classList.toggle('hidden', filter !== 'ALL' && group.dataset.level !== filter);
+          });
+        });
+      });
+
+      // Mise à jour progression + bouton de validation BA1
+      const validateBtn = document.getElementById('toggle-validate-btn');
+      function updateProgressUI() {
+        const baCount = BA_IDS.filter(id => validatedIds.has(id)).length;
+        const totalCount = validatedIds.size;
+
+        const badge = document.getElementById('ba-status-badge');
+        const bar = document.getElementById('ba-progress-bar');
+        const globalText = document.getElementById('global-progress-text');
+
+        bar.style.width = `${(baCount / 8) * 100}%`;
+        globalText.textContent = `${totalCount} / 20`;
+
+        if (baCount === 8) {
+          badge.textContent = 'Cours réussi ! (8/8)';
+          badge.className = 'px-2 py-0.5 rounded-full font-bold bg-emerald-500 text-white';
+          bar.className = 'h-full bg-emerald-500 transition-all duration-300';
+        } else {
+          badge.textContent = `${baCount} / 8 BA validées`;
+          badge.className = 'px-2 py-0.5 rounded-full font-bold bg-blue-600/30 text-blue-200';
+          bar.className = 'h-full bg-blue-500 transition-all duration-300';
+        }
+
+        document.querySelectorAll('.nav-link[data-comp]').forEach(link => {
+          const id = link.dataset.comp;
+          const check = link.querySelector('.nav-check');
+          if (!check) return;
+          if (validatedIds.has(id)) {
+            check.classList.remove('hidden');
+            check.classList.add('flex');
+          } else {
+            check.classList.add('hidden');
+            check.classList.remove('flex');
+          }
+        });
+
+        const isDone = validatedIds.has(PAGE_COMP_ID);
+        validateBtn.className = `px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 transition shadow-sm ${
+          isDone ? 'bg-emerald-700 hover:bg-emerald-800 text-white ring-2 ring-emerald-300' : 'bg-emerald-600 hover:bg-emerald-700 text-white'
+        }`;
+        validateBtn.innerHTML = `<span>${isDone ? '✓ Compétence validée' : '✓ Valider la compétence'}</span>`;
+      }
+
+      validateBtn.addEventListener('click', () => {
+        if (validatedIds.has(PAGE_COMP_ID)) {
+          validatedIds.delete(PAGE_COMP_ID);
+        } else {
+          validatedIds.add(PAGE_COMP_ID);
+        }
+        saveProgress();
+        updateProgressUI();
+      });
+
+      document.getElementById('reset-progress-btn').addEventListener('click', () => {
+        showToast('Réinitialiser toutes les compétences validées ?', () => {
+          validatedIds.clear();
+          saveProgress();
+          updateProgressUI();
+          showToast('Progression réinitialisée.');
+        });
+      });
+
+      updateProgressUI();
+
+      // =========================================================================
+      // 2. INTERACTIONS CALCUL POSÉ (ONGLETS + 4 EXERCICES DÉCIMAUX)
+      // =========================================================================
+      const calcTabs = document.querySelectorAll('.calc-tab-btn');
+      const calcCards = document.querySelectorAll('.calc-card');
+      calcTabs.forEach(btn => {
+        btn.addEventListener('click', () => {
+          const op = btn.dataset.op;
+          calcTabs.forEach(b => b.className = 'calc-tab-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 transition');
+          btn.className = 'calc-tab-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-blue-600 text-white transition';
+          calcCards.forEach(c => c.classList.toggle('hidden', op !== 'all' && c.dataset.calcCard !== op));
+        });
+      });
+
+      const poseExos = [
+        { label: 'Addition', expr: '48,7 + 15,6 =', ans: '64.3', help: 'Alignez les virgules : 7+6=13 (pose 3, retiens 1), 8+5+1=14, 4+1+1=6 → 64,3.' },
+        { label: 'Soustraction', expr: '92,4 − 37,8 =', ans: '54.6', help: 'Alignez les virgules : 14−8=6 (retiens 1), 12−8=4 (retiens 1), 9−4=5 → 54,6.' },
+        { label: 'Multiplication', expr: '4,2 × 1,5 =', ans: '6.3', help: 'Sans virgule : 42 × 15 = 630. Total décimales : 1 + 1 = 2 → 6,30 = 6,3.' },
+        { label: 'Division', expr: '15 : 2,5 =', ans: '6', help: 'Multipliez par 10 : 150 : 25 = 6. Donc 15 : 2,5 = 6.' }
+      ];
+      const poseBox = document.getElementById('calc-pose-exos');
+      poseExos.forEach(ex => {
+        const card = document.createElement('div');
+        card.className = 'p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2';
+        card.innerHTML = `
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-extrabold uppercase text-blue-700">${ex.label}</span>
+            <button type="button" class="pose-help-btn text-[11px] font-bold text-slate-500 hover:text-blue-700 underline">Aide étape par étape</button>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="font-mono font-bold text-sm text-slate-900">${ex.expr}</span>
+            <input type="text" placeholder="?" class="pose-inp w-24 px-2.5 py-1 rounded-lg border border-slate-300 bg-white text-sm font-bold focus:outline-none focus:ring-2 focus:ring-blue-500" />
+            <button type="button" class="pose-check-btn px-2.5 py-1 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold">Vérifier</button>
+            <span class="pose-status text-sm font-extrabold"></span>
+          </div>
+          <div class="pose-help hidden text-xs text-slate-600 bg-white p-2 rounded-lg border border-slate-200">${ex.help}</div>
+        `;
+        const inp = card.querySelector('.pose-inp');
+        const status = card.querySelector('.pose-status');
+        const checkFn = () => {
+          const val = parseFloat(normalizeAns(inp.value));
+          if (isNaN(val)) return;
+          const ok = Math.abs(val - parseFloat(ex.ans)) < 0.001;
+          status.textContent = ok ? '✓' : '✗';
+          status.className = `pose-status text-sm font-extrabold ${ok ? 'text-emerald-600' : 'text-red-600'}`;
+          inp.classList.remove('border-emerald-500', 'bg-emerald-50', 'border-red-400', 'bg-red-50');
+          inp.classList.add(ok ? 'border-emerald-500' : 'border-red-400', ok ? 'bg-emerald-50' : 'bg-red-50');
+        };
+        card.querySelector('.pose-check-btn').addEventListener('click', checkFn);
+        inp.addEventListener('keydown', e => { if (e.key === 'Enter') checkFn(); });
+        card.querySelector('.pose-help-btn').addEventListener('click', () => card.querySelector('.pose-help').classList.toggle('hidden'));
+        poseBox.appendChild(card);
+      });
+
+      // =========================================================================
+      // 3. INTERACTIONS ASCENSEUR (-5 À +5)
+      // =========================================================================
+      const floorsEl = document.getElementById('elev-floors');
+      for (let f = 5; f >= -5; f--) {
+        const d = document.createElement('div');
+        d.textContent = f === 0 ? '0 (RDC)' : (f > 0 ? `+${f}` : `${f}`);
+        if (f === 0) d.className = 'text-blue-700 font-extrabold';
+        floorsEl.appendChild(d);
+      }
+
+      const cabin = document.getElementById('elev-cabin');
+      const startSel = document.getElementById('elev-start');
+      const opSel = document.getElementById('elev-op');
+      const stepSel = document.getElementById('elev-step');
+      const formulaEl = document.getElementById('elev-formula');
+      const explainEl = document.getElementById('elev-explain');
+
+      function setCabinFloor(floor) {
+        const clamped = Math.max(-5, Math.min(5, floor));
+        const pct = 2 + ((5 - clamped) / 10) * 88;
+        cabin.style.top = `${pct}%`;
+        cabin.textContent = clamped === 0 ? 'RDC (0)' : (clamped > 0 ? `+${clamped}` : `${clamped}`);
+      }
+      setCabinFloor(-3);
+
+      document.getElementById('elev-go-btn').addEventListener('click', () => {
+        const start = parseInt(startSel.value, 10);
+        const op = opSel.value;
+        const step = parseInt(stepSel.value, 10);
+        const end = op === '+' ? start + step : start - step;
+
+        setCabinFloor(start);
+        setTimeout(() => {
+          setCabinFloor(end);
+          const signText = op === '+' ? '+' : '−';
+          formulaEl.textContent = `${start} ${signText} ${step} = ${end}`;
+          const dir = op === '+' ? 'monte' : 'descends';
+          explainEl.textContent = `Je pars de ${start} et je ${dir} de ${step} étage(s) → j'arrive à ${end}.`;
+          if (end > 5 || end < -5) {
+            explainEl.textContent += ' (Hors limites visuelles de l\'immeuble −5/+5)';
+          }
+        }, 180);
+      });
+
+      // =========================================================================
+      // 4. TABLE DE MULTIPLICATION 10 × 10 (RÉFÉRENCE + GRILLE + DÉFI RAPIDE)
+      // =========================================================================
+      const refTable = document.getElementById('mult-ref-table');
+      const hoverDisplay = document.getElementById('mult-hover-display');
+      let refHtml = '<thead><tr class="bg-blue-600 text-white"><th class="border border-blue-500 p-1.5">×</th>';
+      for (let c = 1; c <= 10; c++) refHtml += `<th data-col="${c}" class="border border-blue-500 p-1.5">${c}</th>`;
+      refHtml += '</tr></thead><tbody>';
+      for (let r = 1; r <= 10; r++) {
+        refHtml += `<tr><th data-row="${r}" class="border border-slate-200 bg-blue-50 text-blue-900 font-bold p-1.5">${r}</th>`;
+        for (let c = 1; c <= 10; c++) {
+          refHtml += `<td data-r="${r}" data-c="${c}" class="mult-ref-cell border border-slate-200 p-1.5 cursor-pointer hover:font-extrabold">${r * c}</td>`;
+        }
+        refHtml += '</tr>';
+      }
+      refHtml += '</tbody>';
+      refTable.innerHTML = refHtml;
+
+      refTable.addEventListener('mouseover', e => {
+        const td = e.target.closest('td[data-r]');
+        if (!td) return;
+        const r = td.dataset.r;
+        const c = td.dataset.c;
+        hoverDisplay.textContent = `${r} × ${c} = ${r * c}`;
+        refTable.querySelectorAll('td[data-r]').forEach(cell => {
+          cell.classList.remove('bg-blue-100', 'bg-blue-600', 'text-white');
+          if (cell.dataset.r === r || cell.dataset.c === c) cell.classList.add('bg-blue-100');
+        });
+        td.classList.remove('bg-blue-100');
+        td.classList.add('bg-blue-600', 'text-white');
+      });
+
+      // Onglets Grille vs Défi Rapide
+      const tabGrid = document.getElementById('tab-grid-mode');
+      const tabSpeed = document.getElementById('tab-speed-mode');
+      const gridPanel = document.getElementById('mult-grid-panel');
+      const speedPanel = document.getElementById('mult-speed-panel');
+
+      tabGrid.addEventListener('click', () => {
+        tabGrid.className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-blue-700 shadow-sm transition';
+        tabSpeed.className = 'px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition';
+        gridPanel.classList.remove('hidden');
+        speedPanel.classList.add('hidden');
+      });
+      tabSpeed.addEventListener('click', () => {
+        tabSpeed.className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-blue-700 shadow-sm transition';
+        tabGrid.className = 'px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition';
+        speedPanel.classList.remove('hidden');
+        gridPanel.classList.add('hidden');
+        document.getElementById('speed-input').focus();
+      });
+
+      // Mode Grille 10x10 à compléter
+      const practiceTable = document.getElementById('mult-practice-table');
+      const diffSel = document.getElementById('mult-difficulty');
+      const scoreEl = document.getElementById('mult-grid-score');
+
+      function buildPracticeGrid() {
+        const mode = diffSel.value;
+        const blanks = new Set();
+        if (mode.startsWith('t')) {
+          const tableNum = parseInt(mode.slice(1), 10);
+          for (let i = 1; i <= 10; i++) {
+            blanks.add(`${tableNum}-${i}`);
+            blanks.add(`${i}-${tableNum}`);
+          }
+        } else {
+          const count = mode === 'easy' ? 20 : (mode === 'medium' ? 50 : 100);
+          const allKeys = [];
+          for (let r = 1; r <= 10; r++) for (let c = 1; c <= 10; c++) allKeys.push(`${r}-${c}`);
+          for (let i = allKeys.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [allKeys[i], allKeys[j]] = [allKeys[j], allKeys[i]];
+          }
+          allKeys.slice(0, count).forEach(k => blanks.add(k));
+        }
+
+        let html = '<thead><tr class="bg-slate-800 text-white"><th class="border border-slate-700 p-1">×</th>';
+        for (let c = 1; c <= 10; c++) html += `<th class="border border-slate-700 p-1">${c}</th>`;
+        html += '</tr></thead><tbody>';
+        for (let r = 1; r <= 10; r++) {
+          html += `<tr><th class="border border-slate-200 bg-slate-100 font-bold p-1">${r}</th>`;
+          for (let c = 1; c <= 10; c++) {
+            const key = `${r}-${c}`;
+            if (blanks.has(key)) {
+              html += `<td class="border border-slate-200 p-0.5 bg-blue-50/40"><input type="number" data-ans="${r * c}" class="grid-inp w-10 sm:w-12 py-1 text-center font-bold bg-white border border-slate-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-500" /></td>`;
+            } else {
+              html += `<td class="border border-slate-200 p-1 text-slate-500">${r * c}</td>`;
+            }
+          }
+          html += '</tr>';
+        }
+        html += '</tbody>';
+        practiceTable.innerHTML = html;
+        scoreEl.textContent = '';
+      }
+
+      buildPracticeGrid();
+      diffSel.addEventListener('change', buildPracticeGrid);
+      document.getElementById('mult-new-grid-btn').addEventListener('click', buildPracticeGrid);
+
+      document.getElementById('mult-check-grid-btn').addEventListener('click', () => {
+        const inputs = practiceTable.querySelectorAll('.grid-inp');
+        let okCount = 0;
+        inputs.forEach(inp => {
+          const expected = parseInt(inp.dataset.ans, 10);
+          const val = parseInt(inp.value, 10);
+          inp.classList.remove('bg-emerald-100', 'border-emerald-500', 'text-emerald-900', 'bg-red-100', 'border-red-500', 'text-red-900');
+          if (val === expected) {
+            okCount++;
+            inp.classList.add('bg-emerald-100', 'border-emerald-500', 'text-emerald-900');
+          } else {
+            inp.classList.add('bg-red-100', 'border-red-500', 'text-red-900');
+          }
+        });
+        scoreEl.textContent = `Score : ${okCount} / ${inputs.length}`;
+      });
+
+      document.getElementById('mult-solve-grid-btn').addEventListener('click', () => {
+        practiceTable.querySelectorAll('.grid-inp').forEach(inp => {
+          inp.value = inp.dataset.ans;
+          inp.classList.remove('bg-red-100', 'border-red-500', 'text-red-900');
+          inp.classList.add('bg-emerald-50', 'border-emerald-400', 'text-emerald-900');
+        });
+      });
+
+      // Mode Défi Rapide
+      let speedA = 7, speedB = 8, speedScore = 0, speedStreak = 0;
+      const speedQ = document.getElementById('speed-question');
+      const speedInp = document.getElementById('speed-input');
+      const speedFb = document.getElementById('speed-feedback');
+      const speedScoreEl = document.getElementById('speed-score');
+      const speedStreakEl = document.getElementById('speed-streak');
+
+      function nextSpeedQuestion() {
+        speedA = Math.floor(Math.random() * 10) + 1;
+        speedB = Math.floor(Math.random() * 10) + 1;
+        speedQ.textContent = `${speedA} × ${speedB} = ?`;
+        speedInp.value = '';
+        speedInp.focus();
+      }
+
+      function checkSpeedAnswer() {
+        const val = parseInt(speedInp.value, 10);
+        if (isNaN(val)) return;
+        if (val === speedA * speedB) {
+          speedScore++;
+          speedStreak++;
+          speedFb.textContent = `✓ Bravo ! ${speedA} × ${speedB} = ${speedA * speedB}`;
+          speedFb.className = 'text-sm font-bold text-emerald-600 min-h-[1.25rem]';
+        } else {
+          speedStreak = 0;
+          speedFb.textContent = `✗ Faux : ${speedA} × ${speedB} = ${speedA * speedB}`;
+          speedFb.className = 'text-sm font-bold text-red-600 min-h-[1.25rem]';
+        }
+        speedScoreEl.textContent = speedScore;
+        speedStreakEl.textContent = speedStreak;
+        nextSpeedQuestion();
+      }
+
+      document.getElementById('speed-submit-btn').addEventListener('click', checkSpeedAnswer);
+      speedInp.addEventListener('keydown', e => { if (e.key === 'Enter') checkSpeedAnswer(); });
+      nextSpeedQuestion();
+
+      // =========================================================================
+      // 5. EXERCICES AUTO-CORRIGÉS BA1
+      // =========================================================================
+      const ba1Exercises = [
+        { q: 'Ascenseur : Vous êtes au 3e sous-sol (−3) et vous montez de 7 étages. À quel étage arrivez-vous ?', unit: '', ans: ['4', '+4'], sol: '−3 + 7 = 4.' },
+        { q: 'Règle des signes : Calculez 5 − (−3) =', unit: '', ans: ['8'], sol: 'Deux signes identiques donnent + : 5 + 3 = 8.' },
+        { q: 'Priorités : Calculez 4 + 3 × 6 =', unit: '', ans: ['22'], sol: 'La multiplication est prioritaire : 4 + 18 = 22.' },
+        { q: 'Priorités : Calculez 30 − (4 + 2) × 4 =', unit: '', ans: ['6'], sol: 'Parenthèses d\'abord : 30 − 6 × 4 = 30 − 24 = 6.' },
+        { q: 'Problème : Un atelier commande 14 boîtes de 25 vis. Combien y a-t-il de vis au total ?', unit: 'vis', ans: ['350'], sol: '14 × 25 = 350 vis.' }
+      ];
+
+      const exoList = document.getElementById('exo-list');
+      ba1Exercises.forEach((ex, idx) => {
+        const item = document.createElement('div');
+        item.className = 'p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5';
+        item.innerHTML = `
+          <p class="text-sm font-semibold text-slate-900"><span class="text-blue-600 font-extrabold mr-1">${idx + 1}.</span>${ex.q}</p>
+          <div class="flex items-center gap-2">
+            <input type="text" data-idx="${idx}" placeholder="Votre réponse..." class="exo-input w-40 px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-sm font-bold focus:outline-none focus:ring-2 focus:ring-blue-500" />
+            ${ex.unit ? `<span class="text-sm font-semibold text-slate-600">${ex.unit}</span>` : ''}
+            <span class="exo-feedback text-sm font-extrabold"></span>
+          </div>
+          <div class="exo-sol hidden text-xs text-slate-700 bg-white p-2.5 rounded-lg border border-slate-200">
+            <strong class="text-emerald-700">Corrigé :</strong> ${ex.sol}
+          </div>
+        `;
+        exoList.appendChild(item);
+      });
+
+      document.getElementById('check-all-btn').addEventListener('click', () => {
+        let correct = 0;
+        const items = exoList.children;
+        ba1Exercises.forEach((ex, idx) => {
+          const card = items[idx];
+          const inp = card.querySelector('.exo-input');
+          const fb = card.querySelector('.exo-feedback');
+          const val = normalizeAns(inp.value);
+          const isOk = ex.ans.some(a => normalizeAns(a) === val);
+          inp.classList.remove('border-emerald-500', 'bg-emerald-50', 'border-red-400', 'bg-red-50');
+          inp.classList.add(isOk ? 'border-emerald-500' : 'border-red-400', isOk ? 'bg-emerald-50' : 'bg-red-50');
+          if (isOk) {
+            correct++;
+            fb.textContent = '✓ Correct';
+            fb.className = 'exo-feedback text-sm font-extrabold text-emerald-600';
+          } else {
+            fb.textContent = '✗ À revoir';
+            fb.className = 'exo-feedback text-sm font-extrabold text-red-600';
+          }
+        });
+        document.getElementById('exo-score').textContent = `Score : ${correct} / ${ba1Exercises.length}`;
+      });
+
+      document.getElementById('show-sol-btn').addEventListener('click', () => {
+        exoList.querySelectorAll('.exo-sol').forEach(el => el.classList.toggle('hidden'));
+      });
+    });
+  </script>
+</body>
+</html>

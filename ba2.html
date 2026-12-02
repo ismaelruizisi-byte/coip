@@ -1,0 +1,923 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BA2 — Se situer dans le temps | CALIP — COIP (CNFPC)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #f1f5f9;
+      color: #0f172a;
+    }
+
+    /* Styles du calendrier annuel ISO */
+    .cal-day {
+      transition: background-color 0.12s ease, color 0.12s ease;
+    }
+    .cal-day:hover {
+      background-color: #dbeafe;
+      color: #1e3a8a;
+    }
+    .cal-day-today {
+      outline: 2px solid #dc2626;
+      outline-offset: -2px;
+      font-weight: 800;
+      color: #b91c1c;
+    }
+    .cal-day-selected {
+      background-color: #2563eb !important;
+      color: #ffffff !important;
+      font-weight: 800;
+    }
+
+    /* Styles d'impression propres */
+    @media print {
+      body {
+        background: #ffffff !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      #main-scroll {
+        overflow: visible !important;
+        height: auto !important;
+        padding: 0 !important;
+      }
+      .print-card {
+        box-shadow: none !important;
+        border: 1px solid #cbd5e1 !important;
+        break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col lg:flex-row">
+
+  <!-- Overlay mobile pour le menu burger -->
+  <div id="mobile-overlay" class="no-print fixed inset-0 bg-slate-900/50 z-30 hidden lg:hidden"></div>
+
+  <!-- =====================================================================
+       BARRE LATÉRALE COMMUNE (Navigation <ul><li> + Progression)
+       ===================================================================== -->
+  <aside id="sidebar" class="no-print fixed lg:static inset-y-0 left-0 z-40 w-80 bg-white border-r border-slate-200 flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-in-out h-screen">
+    <!-- En-tête Sidebar -->
+    <div class="p-4 border-b border-slate-200 bg-slate-900 text-white">
+      <div class="flex items-center justify-between">
+        <a href="index.html" class="block">
+          <p class="text-[11px] font-bold uppercase tracking-wider text-blue-300">CNFPC | COIP</p>
+          <h1 class="text-lg font-extrabold leading-tight">CALIP — Maths</h1>
+        </a>
+        <button type="button" id="close-sidebar-btn" class="lg:hidden p-2 rounded-lg text-slate-300 hover:bg-slate-800 hover:text-white" aria-label="Fermer le menu">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <!-- Statut de réussite BA & Progression globale -->
+      <div class="mt-3 p-3 rounded-xl bg-slate-800/90 border border-slate-700 space-y-2">
+        <div class="flex items-center justify-between text-xs">
+          <span class="font-semibold text-slate-300">Réussite du cours (BA)</span>
+          <span id="ba-status-badge" class="px-2 py-0.5 rounded-full font-bold bg-blue-600/30 text-blue-200">0 / 8 BA</span>
+        </div>
+        <div class="w-full h-2 bg-slate-700 rounded-full overflow-hidden">
+          <div id="ba-progress-bar" class="h-full bg-blue-500 transition-all duration-300" style="width: 0%"></div>
+        </div>
+        <div class="flex items-center justify-between text-[11px] text-slate-400 pt-0.5">
+          <span>Progression globale</span>
+          <span id="global-progress-text" class="font-bold text-slate-200">0 / 20</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Filtres par niveau -->
+    <div class="p-3 border-b border-slate-200 bg-slate-50">
+      <div class="grid grid-cols-4 gap-1.5" id="level-filters">
+        <button type="button" data-filter="ALL" class="filter-btn px-2 py-1.5 rounded-lg text-xs font-bold bg-slate-900 text-white transition">Tous</button>
+        <button type="button" data-filter="BA" class="filter-btn px-2 py-1.5 rounded-lg text-xs font-bold bg-white border border-slate-200 text-blue-700 hover:bg-blue-50 transition">BA</button>
+        <button type="button" data-filter="EL" class="filter-btn px-2 py-1.5 rounded-lg text-xs font-bold bg-white border border-slate-200 text-amber-700 hover:bg-amber-50 transition">EL</button>
+        <button type="button" data-filter="AV" class="filter-btn px-2 py-1.5 rounded-lg text-xs font-bold bg-white border border-slate-200 text-red-700 hover:bg-red-50 transition">AV</button>
+      </div>
+    </div>
+
+    <!-- Navigation sémantique en <ul> <li> -->
+    <nav id="comp-list" class="flex-1 overflow-y-auto p-3 space-y-4" aria-label="Navigation par compétences">
+      <ul class="space-y-1">
+        <li>
+          <a href="index.html" class="nav-link w-full text-left px-2.5 py-2 rounded-xl text-xs flex items-center gap-2.5 transition hover:bg-slate-100 text-slate-700 font-medium">
+            <span class="px-1.5 py-0.5 rounded-md text-[10px] font-extrabold shrink-0 bg-slate-200 text-slate-700">HOME</span>
+            <span class="flex-1 truncate">Accueil — Vue d'ensemble</span>
+          </a>
+        </li>
+      </ul>
+
+      <!-- Groupe BA -->
+      <div class="nav-group" data-level="BA">
+        <p class="px-2 mb-1.5 text-[11px] font-extrabold uppercase tracking-wider text-slate-400">BA — Base (Obligatoire)</p>
+        <ul class="space-y-1">
+          <li><a href="ba1.html" data-comp="BA1" class="nav-link w-full text-left px-2.5 py-2 rounded-xl text-xs flex items-center gap-2.5 transition hover:bg-slate-100 text-slate-700 font-medium"><span class="px-1.5 py-0.5 rounded-md text-[10px] font-extrabold shrink-0 bg-blue-100 text-blue-800">BA1</span><span class="flex-1 truncate">Utiliser les opérations fondamentales</span><span class="nav-check hidden w-4 h-4 rounded-full bg-emerald-500 text-white items-center justify-center text-[10px] shrink-0">✓</span></a></li>
+          <li><a href="ba2.html" data-comp="BA2" aria-current="page" class="nav-link w-full text-left px-2.5 py-2 rounded-xl text-xs flex items-center gap-2.5 transition bg-slate-900 text-white font-bold shadow-sm"><span class="px-1.5 py-0.5 rounded-md text-[10px] font-extrabold shrink-0 bg-white/20 text-white">BA2</span><span class="flex-1 truncate">Se situer dans le temps</span><span class="nav-check hidden w-4 h-4 rounded-full bg-emerald-500 text-white items-center justify-center text-[10px] shrink-0">✓</span></a></li>
+          <li><a href="ba3.html" data-comp="BA3" class="nav-link w-full text-left px-2.5 py-2 rounded-xl text-xs flex items-center gap-2.5 transition hover:bg-slate-100 text-slate-700 font-medium"><span class="px-1.5 py-0.5 rounded-md text-[10px] font-extrabold shrink-0 bg-blue-100 text-blue-800">BA3</span><span class="flex-1 truncate">Utiliser des unités appropriées pour représenter des grandeurs</span><span class="nav-check hidden w-4 h-4 rounded-full bg-emerald-500 text-white items-center justify-center text-[10px] shrink-0">✓</span></a></li>
+          <li><a href="ba4.html" data-comp="BA4" class="nav-link w-full text-left px-2.5 py-2 rounded-xl text-xs flex items-center gap-2.5 transition hover:bg-slate-100 text-slate-700 font-medium"><span class="px-1.5 py-0.5 rounded-md text-[10px] font-extrabold shrink-0 bg-blue-100 text-blue-800">BA4</span><span class="flex-1 truncate">Dessiner un plan, des manipulations géométriques simples</span><span class="nav-check hidden w-4 h-4 rounded-full bg-emerald-500 text-white items-center justify-center text-[10px] shrink-0">✓</span></a></li>
+          <li><a href="ba5.html" data-comp="BA5" class="nav-link w-full text-left px-2.5 py-2 rounded-xl text-xs flex items-center gap-2.5 transition hover:bg-slate-100 text-slate-700 font-medium"><span class="px-1.5 py-0.5 rounded-md text-[10px] font-extrabold shrink-0 bg-blue-100 text-blue-800">BA5</span><span class="flex-1 truncate">Calculer le périmètre et l'aire (carré, rectangle)</span><span class="nav-check hidden w-4 h-4 rounded-full bg-emerald-500 text-white items-center justify-center text-[10px] shrink-0">✓</span></a></li>
+          <li><a href="ba6.html" data-comp="BA6" class="nav-link w-full text-left px-2.5 py-2 rounded-xl text-xs flex items-center gap-2.5 transition hover:bg-slate-100 text-slate-700 font-medium"><span class="px-1.5 py-0.5 rounded-md text-[10px] font-extrabold shrink-0 bg-blue-100 text-blue-800">BA6</span><span class="flex-1 truncate">Lire des représentations graphiques</span><span class="nav-check hidden w-4 h-4 rounded-full bg-emerald-500 text-white items-center justify-center text-[10px] shrink-0">✓</span></a></li>
+          <li><a href="ba7.html" data-comp="BA7" class="nav-link w-full text-left px-2.5 py-2 rounded-xl text-xs flex items-center gap-2.5 transition hover:bg-slate-100 text-slate-700 font-medium"><span class="px-1.5 py-0.5 rounded-md text-[10px] font-extrabold shrink-0 bg-blue-100 text-blue-800">BA7</span><span class="flex-1 truncate">Résoudre des problèmes simples</span><span class="nav-check hidden w-4 h-4 rounded-full bg-emerald-500 text-white items-center justify-center text-[10px] shrink-0">✓</span></a></li>
+          <li><a href="ba8.html" data-comp="BA8" class="nav-link w-full text-left px-2.5 py-2 rounded-xl text-xs flex items-center gap-2.5 transition hover:bg-slate-100 text-slate-700 font-medium"><span class="px-1.5 py-0.5 rounded-md text-[10px] font-extrabold shrink-0 bg-blue-100 text-blue-800">BA8</span><span class="flex-1 truncate">Concevoir et utiliser la notion de fraction simple</span><span class="nav-check hidden w-4 h-4 rounded-full bg-emerald-500 text-white items-center justify-center text-[10px] shrink-0">✓</span></a></li>
+        </ul>
+      </div>
+
+      <!-- Groupe EL -->
+      <div class="nav-group" data-level="EL">
+        <p class="px-2 mb-1.5 text-[11px] font-extrabold uppercase tracking-wider text-slate-400">EL — Élémentaire</p>
+        <ul class="space-y-1">
+          <li><a href="el1.html" data-comp="EL1" class="nav-link w-full text-left px-2.5 py-2 rounded-xl text-xs flex items-center gap-2.5 transition hover:bg-slate-100 text-slate-700 font-medium"><span class="px-1.5 py-0.5 rounded-md text-[10px] font-extrabold shrink-0 bg-amber-100 text-amber-800">EL1</span><span class="flex-1 truncate">Comparer les nombres (entiers, décimaux)</span><span class="nav-check hidden w-4 h-4 rounded-full bg-emerald-500 text-white items-center justify-center text-[10px] shrink-0">✓</span></a></li>
+          <li><a href="el2.html" data-comp="EL2" class="nav-link w-full text-left px-2.5 py-2 rounded-xl text-xs flex items-center gap-2.5 transition hover:bg-slate-100 text-slate-700 font-medium"><span class="px-1.5 py-0.5 rounded-md text-[10px] font-extrabold shrink-0 bg-amber-100 text-amber-800">EL2</span><span class="flex-1 truncate">Calculer mentalement (+, −, ×)</span><span class="nav-check hidden w-4 h-4 rounded-full bg-emerald-500 text-white items-center justify-center text-[10px] shrink-0">✓</span></a></li>
+          <li><a href="el3.html" data-comp="EL3" class="nav-link w-full text-left px-2.5 py-2 rounded-xl text-xs flex items-center gap-2.5 transition hover:bg-slate-100 text-slate-700 font-medium"><span class="px-1.5 py-0.5 rounded-md text-[10px] font-extrabold shrink-0 bg-amber-100 text-amber-800">EL3</span><span class="flex-1 truncate">Représenter ou comparer des grandeurs</span><span class="nav-check hidden w-4 h-4 rounded-full bg-emerald-500 text-white items-center justify-center text-[10px] shrink-0">✓</span></a></li>
+          <li><a href="el4.html" data-comp="EL4" class="nav-link w-full text-left px-2.5 py-2 rounded-xl text-xs flex items-center gap-2.5 transition hover:bg-slate-100 text-slate-700 font-medium"><span class="px-1.5 py-0.5 rounded-md text-[10px] font-extrabold shrink-0 bg-amber-100 text-amber-800">EL4</span><span class="flex-1 truncate">Transformer une fraction en décimal</span><span class="nav-check hidden w-4 h-4 rounded-full bg-emerald-500 text-white items-center justify-center text-[10px] shrink-0">✓</span></a></li>
+          <li><a href="el5.html" data-comp="EL5" class="nav-link w-full text-left px-2.5 py-2 rounded-xl text-xs flex items-center gap-2.5 transition hover:bg-slate-100 text-slate-700 font-medium"><span class="px-1.5 py-0.5 rounded-md text-[10px] font-extrabold shrink-0 bg-amber-100 text-amber-800">EL5</span><span class="flex-1 truncate">Appliquer les règles de proportionnalité</span><span class="nav-check hidden w-4 h-4 rounded-full bg-emerald-500 text-white items-center justify-center text-[10px] shrink-0">✓</span></a></li>
+          <li><a href="el6.html" data-comp="EL6" class="nav-link w-full text-left px-2.5 py-2 rounded-xl text-xs flex items-center gap-2.5 transition hover:bg-slate-100 text-slate-700 font-medium"><span class="px-1.5 py-0.5 rounded-md text-[10px] font-extrabold shrink-0 bg-amber-100 text-amber-800">EL6</span><span class="flex-1 truncate">Résoudre une équation à une inconnue</span><span class="nav-check hidden w-4 h-4 rounded-full bg-emerald-500 text-white items-center justify-center text-[10px] shrink-0">✓</span></a></li>
+          <li><a href="el7.html" data-comp="EL7" class="nav-link w-full text-left px-2.5 py-2 rounded-xl text-xs flex items-center gap-2.5 transition hover:bg-slate-100 text-slate-700 font-medium"><span class="px-1.5 py-0.5 rounded-md text-[10px] font-extrabold shrink-0 bg-amber-100 text-amber-800">EL7</span><span class="flex-1 truncate">Connaître les angles</span><span class="nav-check hidden w-4 h-4 rounded-full bg-emerald-500 text-white items-center justify-center text-[10px] shrink-0">✓</span></a></li>
+          <li><a href="el8.html" data-comp="EL8" class="nav-link w-full text-left px-2.5 py-2 rounded-xl text-xs flex items-center gap-2.5 transition hover:bg-slate-100 text-slate-700 font-medium"><span class="px-1.5 py-0.5 rounded-md text-[10px] font-extrabold shrink-0 bg-amber-100 text-amber-800">EL8</span><span class="flex-1 truncate">Construire des figures planes (équerre, compas)</span><span class="nav-check hidden w-4 h-4 rounded-full bg-emerald-500 text-white items-center justify-center text-[10px] shrink-0">✓</span></a></li>
+          <li><a href="el9.html" data-comp="EL9" class="nav-link w-full text-left px-2.5 py-2 rounded-xl text-xs flex items-center gap-2.5 transition hover:bg-slate-100 text-slate-700 font-medium"><span class="px-1.5 py-0.5 rounded-md text-[10px] font-extrabold shrink-0 bg-amber-100 text-amber-800">EL9</span><span class="flex-1 truncate">Calculer le volume des solides simples</span><span class="nav-check hidden w-4 h-4 rounded-full bg-emerald-500 text-white items-center justify-center text-[10px] shrink-0">✓</span></a></li>
+          <li><a href="el10.html" data-comp="EL10" class="nav-link w-full text-left px-2.5 py-2 rounded-xl text-xs flex items-center gap-2.5 transition hover:bg-slate-100 text-slate-700 font-medium"><span class="px-1.5 py-0.5 rounded-md text-[10px] font-extrabold shrink-0 bg-amber-100 text-amber-800">EL10</span><span class="flex-1 truncate">Interpréter des représentations graphiques</span><span class="nav-check hidden w-4 h-4 rounded-full bg-emerald-500 text-white items-center justify-center text-[10px] shrink-0">✓</span></a></li>
+        </ul>
+      </div>
+
+      <!-- Groupe AV -->
+      <div class="nav-group" data-level="AV">
+        <p class="px-2 mb-1.5 text-[11px] font-extrabold uppercase tracking-wider text-slate-400">AV — Avancé</p>
+        <ul class="space-y-1">
+          <li><a href="av1.html" data-comp="AV1" class="nav-link w-full text-left px-2.5 py-2 rounded-xl text-xs flex items-center gap-2.5 transition hover:bg-slate-100 text-slate-700 font-medium"><span class="px-1.5 py-0.5 rounded-md text-[10px] font-extrabold shrink-0 bg-red-100 text-red-800">AV1</span><span class="flex-1 truncate">Construire des représentations graphiques</span><span class="nav-check hidden w-4 h-4 rounded-full bg-emerald-500 text-white items-center justify-center text-[10px] shrink-0">✓</span></a></li>
+          <li><a href="av2.html" data-comp="AV2" class="nav-link w-full text-left px-2.5 py-2 rounded-xl text-xs flex items-center gap-2.5 transition hover:bg-slate-100 text-slate-700 font-medium"><span class="px-1.5 py-0.5 rounded-md text-[10px] font-extrabold shrink-0 bg-red-100 text-red-800">AV2</span><span class="flex-1 truncate">Résoudre des problèmes complexes</span><span class="nav-check hidden w-4 h-4 rounded-full bg-emerald-500 text-white items-center justify-center text-[10px] shrink-0">✓</span></a></li>
+        </ul>
+      </div>
+    </nav>
+
+    <!-- Pied de sidebar -->
+    <div class="p-3 border-t border-slate-200 bg-slate-50 text-[11px] text-slate-500 flex items-center justify-between">
+      <span>Sauvegarde auto active</span>
+      <button type="button" id="reset-progress-btn" class="text-slate-600 hover:text-red-600 font-semibold underline">Réinitialiser</button>
+    </div>
+  </aside>
+
+  <!-- =====================================================================
+       ZONE PRINCIPALE — FICHE BA2
+       ===================================================================== -->
+  <div class="flex-1 flex flex-col min-w-0 h-screen">
+    <!-- Barre supérieure -->
+    <header class="no-print bg-white border-b border-slate-200 px-4 sm:px-6 py-3 flex items-center justify-between gap-3 sticky top-0 z-20">
+      <div class="flex items-center gap-3 min-w-0">
+        <button type="button" id="open-sidebar-btn" class="lg:hidden p-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700" aria-label="Ouvrir le menu">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+        <div class="min-w-0">
+          <p class="text-xs font-semibold text-slate-500 truncate">CNFPC | COIP — Évaluation CALIP</p>
+          <p class="text-sm sm:text-base font-extrabold text-slate-900 truncate">BA2 — Se situer dans le temps</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <button type="button" id="print-btn" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs sm:text-sm font-bold flex items-center gap-1.5 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+          <span class="hidden sm:inline">Imprimer la fiche</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Contenu défilant BA2 -->
+    <main id="main-scroll" class="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8">
+      <div class="max-w-4xl mx-auto space-y-6 pb-12">
+
+        <!-- En-tête de la compétence + actions + onglets (Fiche explicative / Exercices interactifs) -->
+        <div class="print-card bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <span class="inline-block px-3 py-1 rounded-full text-xs font-extrabold bg-blue-50 text-blue-700 border border-blue-200 mb-2">BA2 — Base</span>
+              <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 leading-tight">Se situer dans le temps</h2>
+            </div>
+            <div class="no-print flex flex-wrap items-center gap-2.5 shrink-0">
+              <button type="button" id="card-print-btn" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs sm:text-sm font-bold flex items-center gap-2 transition">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+                <span>Imprimer cette fiche</span>
+              </button>
+              <button type="button" id="toggle-validate-btn" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 transition bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm">
+                <span>✓ Valider la compétence</span>
+              </button>
+            </div>
+          </div>
+
+          <hr class="no-print border-slate-200 my-4" />
+
+          <!-- Onglets Contenu / Exercices -->
+          <div class="no-print flex flex-wrap items-center gap-2.5" role="tablist" aria-label="Sections de la compétence BA2">
+            <button type="button" id="tab-btn-fiche" role="tab" aria-selected="true" aria-controls="panel-fiche" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 transition bg-blue-600 text-white shadow-sm">
+              <span aria-hidden="true">📖</span>
+              <span>Fiche explicative</span>
+            </button>
+            <button type="button" id="tab-btn-exos" role="tab" aria-selected="false" aria-controls="panel-exercices" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 transition bg-slate-100 hover:bg-slate-200 text-slate-700">
+              <span aria-hidden="true">✏️</span>
+              <span>Exercices interactifs</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- ONGLET 1 : FICHE EXPLICATIVE -->
+        <div id="panel-fiche" role="tabpanel" aria-labelledby="tab-btn-fiche" class="space-y-6">
+
+          <!-- 1. L'essentiel à retenir -->
+          <section class="print-card bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6">
+            <h3 class="text-base font-extrabold text-slate-900 mb-3">1. L'essentiel à retenir</h3>
+            <p class="text-sm text-slate-700 leading-relaxed mb-3">Pour se repérer dans le temps et calculer des durées, il faut maîtriser les équivalences de base :</p>
+            <div class="grid sm:grid-cols-2 gap-3">
+              <div class="p-3.5 rounded-xl bg-blue-50 border border-blue-200 text-sm">
+                <p class="font-bold text-blue-900 mb-1">Conversions clés</p>
+                <ul class="list-disc pl-5 text-slate-700 space-y-1">
+                  <li><strong>1 heure (h)</strong> = 60 minutes (min)</li>
+                  <li><strong>1 minute (min)</strong> = 60 secondes (s)</li>
+                  <li><strong>1 jour</strong> = 24 heures</li>
+                  <li><strong>1 semaine</strong> = 7 jours</li>
+                </ul>
+              </div>
+              <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-sm">
+                <p class="font-bold text-slate-900 mb-1">Méthode des paliers (Durée)</p>
+                <p class="text-slate-700">De <strong>08h45 à 10h20</strong> :</p>
+                <ul class="list-disc pl-5 text-slate-700 mt-1 space-y-0.5">
+                  <li>08h45 → 09h00 = <strong>+15 min</strong></li>
+                  <li>09h00 → 10h00 = <strong>+1 h</strong></li>
+                  <li>10h00 → 10h20 = <strong>+20 min</strong></li>
+                  <li>Total = <strong>1 h 35 min</strong></li>
+                </ul>
+              </div>
+            </div>
+          </section>
+
+          <!-- 2. Montre analogique + Montre digitale synchronisées -->
+          <section class="print-card bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <h3 class="text-base font-extrabold text-slate-900">2. Montre analogique &amp; Montre digitale synchronisées</h3>
+                <p class="text-xs text-slate-600 mt-0.5">Observez l'heure en temps réel ou passez en mode manuel pour vous entraîner à lire l'heure.</p>
+              </div>
+              <div class="no-print flex flex-wrap items-center gap-2">
+                <button type="button" id="btn-clock-mode" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white transition">Mode : Temps réel</button>
+                <button type="button" id="btn-clock-random" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white transition">Heure aléatoire</button>
+                <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-100 border border-slate-200 text-xs font-semibold text-slate-700 cursor-pointer">
+                  <input type="checkbox" id="chk-24h-ticks" checked class="accent-blue-600" />
+                  <span>Repères 13–24h</span>
+                </label>
+              </div>
+            </div>
+
+            <div class="grid md:grid-cols-2 gap-6 items-center pt-1">
+              <!-- Montre analogique SVG -->
+              <div class="flex justify-center">
+                <svg id="analog-clock-svg" viewBox="0 0 260 260" class="w-60 h-60 sm:w-64 sm:h-64 drop-shadow-sm" role="img" aria-label="Montre analogique">
+                  <circle cx="130" cy="130" r="122" fill="#ffffff" stroke="#0f172a" stroke-width="6" />
+                  <circle cx="130" cy="130" r="115" fill="none" stroke="#e2e8f0" stroke-width="1.5" />
+                  <g id="clock-ticks"></g>
+                  <g id="clock-numbers"></g>
+                  <!-- Aiguilles -->
+                  <line id="hand-hour" x1="130" y1="130" x2="130" y2="70" stroke="#0f172a" stroke-width="6.5" stroke-linecap="round" />
+                  <line id="hand-minute" x1="130" y1="130" x2="130" y2="42" stroke="#2563eb" stroke-width="4" stroke-linecap="round" />
+                  <line id="hand-second" x1="130" y1="146" x2="130" y2="34" stroke="#dc2626" stroke-width="2" stroke-linecap="round" />
+                  <circle cx="130" cy="130" r="6" fill="#0f172a" />
+                  <circle cx="130" cy="130" r="2.5" fill="#dc2626" />
+                </svg>
+              </div>
+
+              <!-- Montre digitale + lecture en français + boutons rapides -->
+              <div class="space-y-4">
+                <div class="bg-slate-900 rounded-2xl p-5 text-center border-4 border-slate-700 shadow-inner">
+                  <p class="text-[11px] uppercase tracking-widest text-slate-400 font-bold mb-1">Montre digitale (24h)</p>
+                  <p id="digital-time-24" class="font-mono text-4xl sm:text-5xl font-extrabold text-emerald-400 tracking-wider">00:00:00</p>
+                  <p id="digital-time-12" class="font-mono text-xs sm:text-sm font-bold text-amber-300 mt-1.5">12:00:00 AM</p>
+                </div>
+
+                <div class="p-3.5 rounded-xl bg-blue-50 border border-blue-200 text-center">
+                  <p class="text-[11px] font-extrabold uppercase tracking-wider text-blue-700 mb-0.5">Lecture en français</p>
+                  <p id="time-in-words" class="text-sm sm:text-base font-extrabold text-slate-900">Minuit</p>
+                </div>
+
+                <!-- Boutons de réglage manuel -->
+                <div class="no-print grid grid-cols-4 gap-1.5">
+                  <button type="button" data-delta="-60" class="clock-adj-btn py-2 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-200 text-xs font-bold text-slate-800 transition">−1 h</button>
+                  <button type="button" data-delta="60" class="clock-adj-btn py-2 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-200 text-xs font-bold text-slate-800 transition">+1 h</button>
+                  <button type="button" data-delta="-15" class="clock-adj-btn py-2 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-200 text-xs font-bold text-slate-800 transition">−15 min</button>
+                  <button type="button" data-delta="15" class="clock-adj-btn py-2 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-200 text-xs font-bold text-slate-800 transition">+15 min</button>
+                  <button type="button" data-delta="-5" class="clock-adj-btn py-2 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-200 text-xs font-bold text-slate-800 transition">−5 min</button>
+                  <button type="button" data-delta="5" class="clock-adj-btn py-2 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-200 text-xs font-bold text-slate-800 transition">+5 min</button>
+                  <button type="button" data-delta="-1" class="clock-adj-btn py-2 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-200 text-xs font-bold text-slate-800 transition">−1 min</button>
+                  <button type="button" data-delta="1" class="clock-adj-btn py-2 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-200 text-xs font-bold text-slate-800 transition">+1 min</button>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- 3. Calendrier annuel complet avec numéros de semaine ISO 8601 -->
+          <section class="print-card bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <h3 class="text-base font-extrabold text-slate-900">3. Calendrier annuel avec numéros de semaine (ISO 8601)</h3>
+                <p class="text-xs text-slate-600 mt-0.5">Cliquez sur n'importe quelle date pour voir le numéro de semaine et le jour de l'année.</p>
+              </div>
+              <div class="no-print flex items-center gap-2">
+                <button type="button" id="cal-prev-year" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-200 text-xs font-extrabold text-slate-800 transition" aria-label="Année précédente">◀</button>
+                <span id="cal-year-display" class="font-mono text-base font-extrabold text-slate-900 px-2">2026</span>
+                <button type="button" id="cal-next-year" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-200 text-xs font-extrabold text-slate-800 transition" aria-label="Année suivante">▶</button>
+                <button type="button" id="cal-today-btn" class="px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition">Aujourd'hui</button>
+              </div>
+            </div>
+
+            <!-- Barre d'information de la date sélectionnée -->
+            <div id="cal-info-bar" class="p-3.5 rounded-xl bg-blue-50 border border-blue-200 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
+              <span id="cal-info-date" class="font-extrabold text-blue-950"></span>
+              <div class="flex flex-wrap items-center gap-2">
+                <span id="cal-info-week" class="px-2.5 py-1 rounded-lg bg-blue-600 text-white font-bold text-xs"></span>
+                <span id="cal-info-doy" class="px-2.5 py-1 rounded-lg bg-white border border-blue-200 text-blue-900 font-bold text-xs"></span>
+              </div>
+            </div>
+
+            <!-- Grille des 12 mois -->
+            <div id="annual-calendar-grid" class="grid sm:grid-cols-2 xl:grid-cols-3 gap-4"></div>
+          </section>
+
+        </div>
+
+        <!-- ONGLET 2 : EXERCICES INTERACTIFS -->
+        <div id="panel-exercices" role="tabpanel" aria-labelledby="tab-btn-exos" class="hidden space-y-6">
+
+          <!-- Exercices auto-corrigés BA2 -->
+          <section class="print-card bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <h3 class="text-base font-extrabold text-slate-900">Exercices auto-corrigés — BA2</h3>
+              <span id="exo-score" class="text-xs font-bold text-slate-500"></span>
+            </div>
+            <div id="exo-list" class="space-y-3"></div>
+            <div class="no-print flex flex-wrap gap-2 pt-2">
+              <button type="button" id="check-all-btn" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold transition">Vérifier mes réponses</button>
+              <button type="button" id="show-sol-btn" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-sm font-bold transition">Voir le corrigé</button>
+            </div>
+          </section>
+
+        </div>
+
+        <!-- Navigation Précédent / Suivant -->
+        <div class="no-print flex items-center justify-between gap-3 pt-2">
+          <a href="ba1.html" class="px-4 py-2.5 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-bold transition">← Précédent : BA1</a>
+          <a href="ba3.html" class="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-bold transition">Compétence suivante : BA3 →</a>
+        </div>
+
+      </div>
+    </main>
+  </div>
+
+  <!-- Boîte de message discrète (remplace alert/confirm) -->
+  <div id="toast-box" class="no-print fixed bottom-5 right-5 z-50 hidden max-w-sm bg-slate-900 text-white px-4 py-3 rounded-xl shadow-lg border border-slate-700 text-sm font-medium flex items-center gap-3">
+    <span id="toast-msg"></span>
+    <button type="button" id="toast-confirm-btn" class="hidden px-2.5 py-1 rounded-lg bg-red-600 hover:bg-red-700 text-xs font-bold">Confirmer</button>
+    <button type="button" id="toast-close-btn" class="text-slate-400 hover:text-white text-xs font-bold">✕</button>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      // =========================================================================
+      // 1. LOGIQUE COMMUNE : NAVIGATION, PROGRESSION & TOAST
+      // =========================================================================
+      const PAGE_COMP_ID = 'BA2';
+      const STORAGE_KEY = 'calip_coip_validated_v2';
+      const BA_IDS = ['BA1', 'BA2', 'BA3', 'BA4', 'BA5', 'BA6', 'BA7', 'BA8'];
+
+      let validatedIds = new Set();
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+        if (Array.isArray(saved)) validatedIds = new Set(saved);
+      } catch (e) {
+        validatedIds = new Set();
+      }
+
+      function saveProgress() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(Array.from(validatedIds)));
+        } catch (e) {}
+      }
+
+      function normalizeAns(str) {
+        return String(str || '').trim().replace(/\s+/g, '').replace(',', '.').toLowerCase();
+      }
+
+      // Toast non-bloquant
+      let toastTimer = null;
+      const toastBox = document.getElementById('toast-box');
+      const toastMsg = document.getElementById('toast-msg');
+      const toastConfirmBtn = document.getElementById('toast-confirm-btn');
+      const toastCloseBtn = document.getElementById('toast-close-btn');
+
+      function showToast(message, onConfirm = null) {
+        clearTimeout(toastTimer);
+        toastMsg.textContent = message;
+        if (onConfirm) {
+          toastConfirmBtn.classList.remove('hidden');
+          toastConfirmBtn.onclick = () => {
+            onConfirm();
+            toastBox.classList.add('hidden');
+          };
+        } else {
+          toastConfirmBtn.classList.add('hidden');
+          toastTimer = setTimeout(() => toastBox.classList.add('hidden'), 3500);
+        }
+        toastBox.classList.remove('hidden');
+      }
+      toastCloseBtn.addEventListener('click', () => toastBox.classList.add('hidden'));
+
+      // Menu mobile & Impression
+      const sidebar = document.getElementById('sidebar');
+      const mobileOverlay = document.getElementById('mobile-overlay');
+      function toggleSidebar(open) {
+        sidebar.classList.toggle('-translate-x-full', !open);
+        mobileOverlay.classList.toggle('hidden', !open);
+      }
+      document.getElementById('open-sidebar-btn').addEventListener('click', () => toggleSidebar(true));
+      document.getElementById('close-sidebar-btn').addEventListener('click', () => toggleSidebar(false));
+      mobileOverlay.addEventListener('click', () => toggleSidebar(false));
+      document.getElementById('print-btn').addEventListener('click', () => window.print());
+      document.getElementById('card-print-btn').addEventListener('click', () => window.print());
+
+      // Onglets Fiche explicative / Exercices interactifs
+      const tabBtnFiche = document.getElementById('tab-btn-fiche');
+      const tabBtnExos = document.getElementById('tab-btn-exos');
+      const panelFiche = document.getElementById('panel-fiche');
+      const panelExos = document.getElementById('panel-exercices');
+
+      function switchMainTab(target) {
+        const isFiche = target === 'fiche';
+        panelFiche.classList.toggle('hidden', !isFiche);
+        panelExos.classList.toggle('hidden', isFiche);
+        tabBtnFiche.setAttribute('aria-selected', String(isFiche));
+        tabBtnExos.setAttribute('aria-selected', String(!isFiche));
+        tabBtnFiche.className = isFiche
+          ? 'px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 transition bg-blue-600 text-white shadow-sm'
+          : 'px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 transition bg-slate-100 hover:bg-slate-200 text-slate-700';
+        tabBtnExos.className = !isFiche
+          ? 'px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 transition bg-blue-600 text-white shadow-sm'
+          : 'px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 transition bg-slate-100 hover:bg-slate-200 text-slate-700';
+      }
+      tabBtnFiche.addEventListener('click', () => switchMainTab('fiche'));
+      tabBtnExos.addEventListener('click', () => switchMainTab('exos'));
+
+      // Filtres par niveau
+      document.querySelectorAll('.filter-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const filter = btn.dataset.filter;
+          document.querySelectorAll('.filter-btn').forEach(b => {
+            b.className = 'filter-btn px-2 py-1.5 rounded-lg text-xs font-bold bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 transition';
+          });
+          btn.className = 'filter-btn px-2 py-1.5 rounded-lg text-xs font-bold bg-slate-900 text-white transition';
+          document.querySelectorAll('.nav-group').forEach(group => {
+            group.classList.toggle('hidden', filter !== 'ALL' && group.dataset.level !== filter);
+          });
+        });
+      });
+
+      const validateBtn = document.getElementById('toggle-validate-btn');
+      function updateProgressUI() {
+        const baCount = BA_IDS.filter(id => validatedIds.has(id)).length;
+        const totalCount = validatedIds.size;
+
+        const badge = document.getElementById('ba-status-badge');
+        const bar = document.getElementById('ba-progress-bar');
+        const globalText = document.getElementById('global-progress-text');
+
+        bar.style.width = `${(baCount / 8) * 100}%`;
+        globalText.textContent = `${totalCount} / 20`;
+
+        if (baCount === 8) {
+          badge.textContent = 'Cours réussi ! (8/8)';
+          badge.className = 'px-2 py-0.5 rounded-full font-bold bg-emerald-500 text-white';
+          bar.className = 'h-full bg-emerald-500 transition-all duration-300';
+        } else {
+          badge.textContent = `${baCount} / 8 BA validées`;
+          badge.className = 'px-2 py-0.5 rounded-full font-bold bg-blue-600/30 text-blue-200';
+          bar.className = 'h-full bg-blue-500 transition-all duration-300';
+        }
+
+        document.querySelectorAll('.nav-link[data-comp]').forEach(link => {
+          const id = link.dataset.comp;
+          const check = link.querySelector('.nav-check');
+          if (!check) return;
+          if (validatedIds.has(id)) {
+            check.classList.remove('hidden');
+            check.classList.add('flex');
+          } else {
+            check.classList.add('hidden');
+            check.classList.remove('flex');
+          }
+        });
+
+        const isDone = validatedIds.has(PAGE_COMP_ID);
+        validateBtn.className = `px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 transition shadow-sm ${
+          isDone ? 'bg-emerald-700 hover:bg-emerald-800 text-white ring-2 ring-emerald-300' : 'bg-emerald-600 hover:bg-emerald-700 text-white'
+        }`;
+        validateBtn.innerHTML = `<span>${isDone ? '✓ Compétence validée' : '✓ Valider la compétence'}</span>`;
+      }
+
+      validateBtn.addEventListener('click', () => {
+        if (validatedIds.has(PAGE_COMP_ID)) {
+          validatedIds.delete(PAGE_COMP_ID);
+        } else {
+          validatedIds.add(PAGE_COMP_ID);
+        }
+        saveProgress();
+        updateProgressUI();
+      });
+
+      document.getElementById('reset-progress-btn').addEventListener('click', () => {
+        showToast('Réinitialiser toutes les compétences validées ?', () => {
+          validatedIds.clear();
+          saveProgress();
+          updateProgressUI();
+          showToast('Progression réinitialisée.');
+        });
+      });
+
+      updateProgressUI();
+
+      // =========================================================================
+      // 2. MONTRE ANALOGIQUE + MONTRE DIGITALE SYNCHRONISÉES
+      // =========================================================================
+      const ticksGroup = document.getElementById('clock-ticks');
+      const numbersGroup = document.getElementById('clock-numbers');
+      const handHour = document.getElementById('hand-hour');
+      const handMinute = document.getElementById('hand-minute');
+      const handSecond = document.getElementById('hand-second');
+      const digital24 = document.getElementById('digital-time-24');
+      const digital12 = document.getElementById('digital-time-12');
+      const timeWords = document.getElementById('time-in-words');
+      const btnClockMode = document.getElementById('btn-clock-mode');
+      const chk24hTicks = document.getElementById('chk-24h-ticks');
+
+      let isLiveMode = true;
+      let manualSeconds = 14 * 3600 + 35 * 60;
+
+      function drawClockFace() {
+        const show24 = chk24hTicks.checked;
+        let ticksSvg = '';
+        for (let i = 0; i < 60; i++) {
+          const angle = (i * 6) * (Math.PI / 180);
+          const isHour = i % 5 === 0;
+          const rOuter = 112;
+          const rInner = isHour ? 100 : 106;
+          const x1 = 130 + rInner * Math.sin(angle);
+          const y1 = 130 - rInner * Math.cos(angle);
+          const x2 = 130 + rOuter * Math.sin(angle);
+          const y2 = 130 - rOuter * Math.cos(angle);
+          ticksSvg += `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${isHour ? '#0f172a' : '#94a3b8'}" stroke-width="${isHour ? 2.5 : 1.2}" />`;
+        }
+        ticksGroup.innerHTML = ticksSvg;
+
+        let numsSvg = '';
+        for (let h = 1; h <= 12; h++) {
+          const angle = (h * 30) * (Math.PI / 180);
+          const x = 130 + 86 * Math.sin(angle);
+          const y = 130 - 86 * Math.cos(angle) + 5;
+          numsSvg += `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="middle" font-size="15" font-weight="800" fill="#0f172a">${h}</text>`;
+
+          if (show24) {
+            const h24 = h === 12 ? '24' : String(h + 12);
+            const x24 = 130 + 66 * Math.sin(angle);
+            const y24 = 130 - 66 * Math.cos(angle) + 3.5;
+            numsSvg += `<text x="${x24.toFixed(1)}" y="${y24.toFixed(1)}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#64748b">${h24}</text>`;
+          }
+        }
+        numbersGroup.innerHTML = numsSvg;
+      }
+
+      function formatFrenchTime(h, m) {
+        const hourNames = [
+          'minuit', 'une heure', 'deux heures', 'trois heures', 'quatre heures',
+          'cinq heures', 'six heures', 'sept heures', 'huit heures', 'neuf heures',
+          'dix heures', 'onze heures', 'midi', 'treize heures', 'quatorze heures',
+          'quinze heures', 'seize heures', 'dix-sept heures', 'dix-huit heures',
+          'dix-neuf heures', 'vingt heures', 'vingt-et-une heures',
+          'vingt-deux heures', 'vingt-trois heures'
+        ];
+        const base = hourNames[h];
+        let formal = m === 0 ? base : `${base} ${m}`;
+        formal = formal.charAt(0).toUpperCase() + formal.slice(1);
+
+        const h12 = h % 12;
+        const nextH = (h + 1) % 24;
+        const nextH12Name = nextH === 0 ? 'minuit' : (nextH === 12 ? 'midi' : hourNames[nextH % 12]);
+        const curH12Name = h === 0 ? 'minuit' : (h === 12 ? 'midi' : hourNames[h12]);
+
+        let colloquial = '';
+        if (m === 15) colloquial = ` (${curH12Name} et quart)`;
+        else if (m === 30) colloquial = ` (${curH12Name} et demie)`;
+        else if (m === 45) colloquial = ` (${nextH12Name} moins le quart)`;
+
+        return formal + colloquial;
+      }
+
+      function renderClock(h, m, s) {
+        const pad = n => String(n).padStart(2, '0');
+        digital24.textContent = `${pad(h)}:${pad(m)}:${pad(s)}`;
+
+        const period = h >= 12 ? 'PM' : 'AM';
+        const h12 = h % 12 === 0 ? 12 : h % 12;
+        digital12.textContent = `${pad(h12)}:${pad(m)}:${pad(s)} ${period}`;
+
+        timeWords.textContent = formatFrenchTime(h, m);
+
+        const secDeg = s * 6;
+        const minDeg = m * 6 + s * 0.1;
+        const hourDeg = (h % 12) * 30 + m * 0.5;
+
+        handSecond.setAttribute('transform', `rotate(${secDeg} 130 130)`);
+        handMinute.setAttribute('transform', `rotate(${minDeg} 130 130)`);
+        handHour.setAttribute('transform', `rotate(${hourDeg} 130 130)`);
+      }
+
+      function updateClockTick() {
+        if (isLiveMode) {
+          const now = new Date();
+          renderClock(now.getHours(), now.getMinutes(), now.getSeconds());
+        } else {
+          const normalized = ((manualSeconds % 86400) + 86400) % 86400;
+          const h = Math.floor(normalized / 3600);
+          const m = Math.floor((normalized % 3600) / 60);
+          const s = normalized % 60;
+          renderClock(h, m, s);
+        }
+      }
+
+      function setClockMode(live) {
+        isLiveMode = live;
+        if (isLiveMode) {
+          btnClockMode.textContent = 'Mode : Temps réel';
+          btnClockMode.className = 'px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white transition';
+        } else {
+          btnClockMode.textContent = 'Mode : Manuel (cliquer pour Temps réel)';
+          btnClockMode.className = 'px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-600 hover:bg-amber-700 text-white transition';
+        }
+        updateClockTick();
+      }
+
+      btnClockMode.addEventListener('click', () => {
+        if (isLiveMode) {
+          const now = new Date();
+          manualSeconds = now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds();
+          setClockMode(false);
+        } else {
+          setClockMode(true);
+        }
+      });
+
+      document.getElementById('btn-clock-random').addEventListener('click', () => {
+        const randH = Math.floor(Math.random() * 24);
+        const randM = Math.floor(Math.random() * 12) * 5;
+        manualSeconds = randH * 3600 + randM * 60;
+        setClockMode(false);
+      });
+
+      document.querySelectorAll('.clock-adj-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (isLiveMode) {
+            const now = new Date();
+            manualSeconds = now.getHours() * 3600 + now.getMinutes() * 60;
+            setClockMode(false);
+          }
+          const deltaMin = parseInt(btn.dataset.delta, 10);
+          manualSeconds = ((manualSeconds + deltaMin * 60) % 86400 + 86400) % 86400;
+          updateClockTick();
+        });
+      });
+
+      chk24hTicks.addEventListener('change', drawClockFace);
+
+      drawClockFace();
+      updateClockTick();
+      setInterval(updateClockTick, 1000);
+
+      // =========================================================================
+      // 3. CALENDRIER ANNUEL COMPLET AVEC NUMÉROS DE SEMAINE ISO 8601
+      // =========================================================================
+      const MONTH_NAMES = [
+        'Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin',
+        'Juillet', 'Août', 'Septembre', 'Octobre', 'Novembre', 'Décembre'
+      ];
+      const DAY_NAMES_FULL = ['Dimanche', 'Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi'];
+
+      const today = new Date();
+      let calYear = today.getFullYear();
+      let selectedDate = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+
+      function getISOWeekNumber(date) {
+        const d = new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()));
+        const dayNum = d.getUTCDay() || 7;
+        d.setUTCDate(d.getUTCDate() + 4 - dayNum);
+        const yearStart = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
+        return Math.ceil((((d - yearStart) / 86400000) + 1) / 7);
+      }
+
+      function getDayOfYear(date) {
+        const start = new Date(date.getFullYear(), 0, 0);
+        const diff = (date - start) + ((start.getTimezoneOffset() - date.getTimezoneOffset()) * 60000);
+        return Math.floor(diff / 86400000);
+      }
+
+      function updateCalInfoBar(date) {
+        const dayName = DAY_NAMES_FULL[date.getDay()];
+        const dayNum = date.getDate();
+        const monthName = MONTH_NAMES[date.getMonth()].toLowerCase();
+        const yearNum = date.getFullYear();
+        const isoWeek = getISOWeekNumber(date);
+        const doy = getDayOfYear(date);
+
+        document.getElementById('cal-info-date').textContent = `${dayName} ${dayNum} ${monthName} ${yearNum}`;
+        document.getElementById('cal-info-week').textContent = `Semaine ${isoWeek} (ISO)`;
+        document.getElementById('cal-info-doy').textContent = `${doy}${doy === 1 ? 'er' : 'e'} jour de l'année`;
+      }
+
+      function renderAnnualCalendar() {
+        document.getElementById('cal-year-display').textContent = calYear;
+        const grid = document.getElementById('annual-calendar-grid');
+        grid.innerHTML = '';
+
+        for (let m = 0; m < 12; m++) {
+          const monthCard = document.createElement('div');
+          monthCard.className = 'rounded-xl border border-slate-200 bg-slate-50/70 p-3';
+
+          const firstDay = new Date(calYear, m, 1);
+          const daysInMonth = new Date(calYear, m + 1, 0).getDate();
+          const startCol = (firstDay.getDay() + 6) % 7;
+
+          let rowsHtml = '';
+          let dayCounter = 1;
+
+          for (let row = 0; row < 6; row++) {
+            if (dayCounter > daysInMonth) break;
+
+            const refDay = row === 0 ? 1 : dayCounter;
+            const weekNum = getISOWeekNumber(new Date(calYear, m, refDay));
+
+            rowsHtml += `<tr>`;
+            rowsHtml += `<td class="py-1 px-1 text-[10px] font-mono font-extrabold text-blue-700 bg-blue-50/80 border-r border-slate-200 text-center">S${weekNum}</td>`;
+
+            for (let col = 0; col < 7; col++) {
+              if ((row === 0 && col < startCol) || dayCounter > daysInMonth) {
+                rowsHtml += `<td class="py-1"></td>`;
+              } else {
+                const isWeekend = col >= 5;
+                const isToday = calYear === today.getFullYear() && m === today.getMonth() && dayCounter === today.getDate();
+                const isSelected = calYear === selectedDate.getFullYear() && m === selectedDate.getMonth() && dayCounter === selectedDate.getDate();
+
+                let cls = 'cal-day w-6 h-6 mx-auto rounded-md text-[11px] font-medium flex items-center justify-center cursor-pointer';
+                if (isWeekend) cls += ' text-slate-500 bg-slate-100/80';
+                else cls += ' text-slate-800';
+                if (isToday) cls += ' cal-day-today';
+                if (isSelected) cls += ' cal-day-selected';
+
+                rowsHtml += `<td class="p-0.5 text-center"><button type="button" data-y="${calYear}" data-m="${m}" data-d="${dayCounter}" class="${cls}">${dayCounter}</button></td>`;
+                dayCounter++;
+              }
+            }
+            rowsHtml += `</tr>`;
+          }
+
+          monthCard.innerHTML = `
+            <div class="flex items-center justify-between mb-2">
+              <h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-800">${MONTH_NAMES[m]}</h4>
+              <span class="text-[10px] font-bold text-slate-400">${calYear}</span>
+            </div>
+            <table class="w-full border-collapse">
+              <thead>
+                <tr class="text-[10px] font-bold text-slate-400 border-b border-slate-200">
+                  <th class="pb-1 text-blue-700 border-r border-slate-200">Sem.</th>
+                  <th class="pb-1">L</th><th class="pb-1">M</th><th class="pb-1">M</th><th class="pb-1">J</th><th class="pb-1">V</th>
+                  <th class="pb-1 text-slate-500">S</th><th class="pb-1 text-slate-500">D</th>
+                </tr>
+              </thead>
+              <tbody>${rowsHtml}</tbody>
+            </table>
+          `;
+          grid.appendChild(monthCard);
+        }
+
+        grid.querySelectorAll('button[data-d]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            selectedDate = new Date(
+              parseInt(btn.dataset.y, 10),
+              parseInt(btn.dataset.m, 10),
+              parseInt(btn.dataset.d, 10)
+            );
+            updateCalInfoBar(selectedDate);
+            renderAnnualCalendar();
+          });
+        });
+      }
+
+      document.getElementById('cal-prev-year').addEventListener('click', () => {
+        calYear--;
+        renderAnnualCalendar();
+      });
+      document.getElementById('cal-next-year').addEventListener('click', () => {
+        calYear++;
+        renderAnnualCalendar();
+      });
+      document.getElementById('cal-today-btn').addEventListener('click', () => {
+        calYear = today.getFullYear();
+        selectedDate = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+        updateCalInfoBar(selectedDate);
+        renderAnnualCalendar();
+      });
+
+      updateCalInfoBar(selectedDate);
+      renderAnnualCalendar();
+
+      // =========================================================================
+      // 4. EXERCICES AUTO-CORRIGÉS BA2
+      // =========================================================================
+      const ba2Exercises = [
+        { type: 'input', q: 'Convertissez 2 h 15 min en minutes :', unit: 'min', ans: ['135'], sol: '2 × 60 + 15 = 120 + 15 = 135 min.' },
+        { type: 'input', q: 'Convertissez 1 h 45 min en minutes :', unit: 'min', ans: ['105'], sol: '1 × 60 + 45 = 60 + 45 = 105 min.' },
+        { type: 'input', q: 'Un cours commence à 08h30 et se termine à 11h15. Quelle est sa durée en minutes ?', unit: 'min', ans: ['165'], sol: 'De 08h30 à 11h15 il y a 2 h 45 min, soit 2 × 60 + 45 = 165 min.' },
+        { type: 'mcq', q: 'Un train part de Bettembourg à 14h42. Le trajet dure 35 minutes. À quelle heure arrive-t-il ?', options: ['15h07', '15h17', '15h27', '14h77'], ans: '15h17', sol: '14h42 + 18 min = 15h00, puis + 17 min = 15h17.' }
+      ];
+
+      const exoList = document.getElementById('exo-list');
+      ba2Exercises.forEach((ex, idx) => {
+        const item = document.createElement('div');
+        item.className = 'p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5';
+
+        let controlHtml = '';
+        if (ex.type === 'input') {
+          controlHtml = `
+            <div class="flex items-center gap-2">
+              <input type="text" data-idx="${idx}" placeholder="Votre réponse..." class="exo-input w-40 px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-sm font-bold focus:outline-none focus:ring-2 focus:ring-blue-500" />
+              ${ex.unit ? `<span class="text-sm font-semibold text-slate-600">${ex.unit}</span>` : ''}
+              <span class="exo-feedback text-sm font-extrabold"></span>
+            </div>
+          `;
+        } else {
+          controlHtml = `
+            <div class="flex flex-wrap gap-2 items-center">
+              ${ex.options.map(opt => `
+                <label class="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 text-sm font-medium">
+                  <input type="radio" name="mcq-ba2-${idx}" value="${opt}" class="accent-blue-600" />
+                  <span>${opt}</span>
+                </label>
+              `).join('')}
+              <span class="exo-feedback text-sm font-extrabold ml-1"></span>
+            </div>
+          `;
+        }
+
+        item.innerHTML = `
+          <p class="text-sm font-semibold text-slate-900"><span class="text-blue-600 font-extrabold mr-1">${idx + 1}.</span>${ex.q}</p>
+          ${controlHtml}
+          <div class="exo-sol hidden text-xs text-slate-700 bg-white p-2.5 rounded-lg border border-slate-200">
+            <strong class="text-emerald-700">Corrigé :</strong> ${ex.sol}
+          </div>
+        `;
+        exoList.appendChild(item);
+      });
+
+      document.getElementById('check-all-btn').addEventListener('click', () => {
+        let correct = 0;
+        const items = exoList.children;
+        ba2Exercises.forEach((ex, idx) => {
+          const card = items[idx];
+          const fb = card.querySelector('.exo-feedback');
+          let isOk = false;
+
+          if (ex.type === 'input') {
+            const inp = card.querySelector('.exo-input');
+            const val = normalizeAns(inp.value);
+            isOk = ex.ans.some(a => normalizeAns(a) === val);
+            inp.classList.remove('border-emerald-500', 'bg-emerald-50', 'border-red-400', 'bg-red-50');
+            inp.classList.add(isOk ? 'border-emerald-500' : 'border-red-400', isOk ? 'bg-emerald-50' : 'bg-red-50');
+          } else {
+            const checked = card.querySelector('input[type="radio"]:checked');
+            isOk = checked && checked.value === ex.ans;
+          }
+
+          if (isOk) {
+            correct++;
+            fb.textContent = '✓ Correct';
+            fb.className = 'exo-feedback text-sm font-extrabold text-emerald-600';
+          } else {
+            fb.textContent = '✗ À revoir';
+            fb.className = 'exo-feedback text-sm font-extrabold text-red-600';
+          }
+        });
+        document.getElementById('exo-score').textContent = `Score : ${correct} / ${ba2Exercises.length}`;
+      });
+
+      document.getElementById('show-sol-btn').addEventListener('click', () => {
+        exoList.querySelectorAll('.exo-sol').forEach(el => el.classList.toggle('hidden'));
+      });
+    });
+  </script>
+</body>
+</html>
