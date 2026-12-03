@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EL9 — Calculer le volume des solides simples (prismes, cylindres) | CALIP · COIP</title>
+  <link rel="stylesheet" href="../style.css">
+  <style>
+    /* ======================================================================
+       Styles spécifiques à EL9 (Volumes, schémas SVG, calculateur, exercices)
+       ====================================================================== */
+    .solids-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.9rem;
+      margin-bottom: 1rem;
+    }
+    .solid-card {
+      padding: 1rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: #ffffff;
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+    }
+    .solid-card h3 {
+      margin: 0;
+      font-size: 0.98rem;
+      color: var(--el);
+    }
+    .solid-svg-box {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.5rem;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+    .solid-svg-box svg {
+      width: 100%;
+      max-width: 210px;
+      height: auto;
+      display: block;
+    }
+    .solid-formula {
+      padding: 0.45rem 0.65rem;
+      border-radius: 8px;
+      background: var(--el-bg);
+      color: var(--el);
+      font-weight: 800;
+      font-size: 0.85rem;
+    }
+
+    .vol-lab {
+      padding: 1.15rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--bg-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+    }
+    .vol-fields {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.75rem;
+    }
+    .vol-field {
+      display: flex;
+      flex-direction: column;
+      gap: 0.3rem;
+    }
+    .vol-field label {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+    .vol-out {
+      padding: 0.8rem 1rem;
+      border-radius: 10px;
+      background: #0f172a;
+      color: #f8fafc;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+    .vol-out strong { color: #fcd34d; }
+
+    .exo-unit {
+      font-weight: 800;
+      color: var(--text-muted);
+      font-size: 0.92rem;
+    }
+
+    @media (max-width: 900px) {
+      .solids-grid, .vol-fields { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="coip-layout">
+    <aside id="coip-sidebar"></aside>
+
+    <div class="coip-main">
+      <header class="coip-mobile-bar no-print">
+        <div class="brand">
+          <span class="sb-logo" style="width:30px;height:30px;font-size:0.7rem;">COIP</span>
+          <span>CALIP · EL9</span>
+        </div>
+        <button id="coip-open-sidebar" type="button" class="coip-burger" aria-label="Ouvrir le menu">☰ Menu</button>
+      </header>
+
+      <main class="coip-container">
+        <nav class="breadcrumb no-print" aria-label="Fil d'Ariane">
+          <a href="../index.html">Accueil COIP</a>
+          <span class="sep">›</span>
+          <a href="index.html">CALIP</a>
+          <span class="sep">›</span>
+          <span class="current">EL9 — Volume des solides simples</span>
+        </nav>
+
+        <!-- En-tête de compétence -->
+        <section class="card page-header">
+          <div>
+            <span class="badge badge-el">EL — Élémentaire · EL9</span>
+            <h1>Calculer le volume des solides simples (prismes, cylindres)</h1>
+            <p>Appliquer la formule générale V = Aire de la base × Hauteur au pavé droit, au cube et au cylindre, et convertir entre volumes et capacités (L, dm³, m³).</p>
+          </div>
+          <div class="header-actions no-print">
+            <button type="button" class="btn btn-secondary" onclick="window.print()">🖨️ Imprimer cette fiche</button>
+            <button id="validate-comp-btn" type="button" class="btn btn-primary">✓ Valider EL9</button>
+          </div>
+        </section>
+
+        <!-- Onglets Fiche explicative / Exercices interactifs -->
+        <div class="tabs-bar no-print" role="tablist">
+          <button type="button" class="tab-btn is-active" data-tab-target="panel-cours" role="tab">📖 Fiche explicative</button>
+          <button type="button" class="tab-btn" data-tab-target="panel-exos" role="tab">✏️ Exercices interactifs</button>
+        </div>
+
+        <!-- ===============================================================
+             ONGLET 1 : FICHE EXPLICATIVE
+             =============================================================== -->
+        <div id="panel-cours" class="tab-panel is-active">
+          <!-- 1. Formules des volumes -->
+          <section class="card">
+            <h2>1. L'essentiel à retenir : formules et correspondances en litres</h2>
+            <p style="margin-top:0;color:var(--text-muted);">
+              Le <strong>volume</strong> mesure l'espace occupé à l'intérieur d'un solide (en <code>cm³</code>, <code>dm³</code>, <code>m³</code>).
+              Règle générale : <strong>V = Aire de la base × Hauteur</strong>.
+            </p>
+
+            <div class="solids-grid">
+              <!-- Pavé droit -->
+              <div class="solid-card">
+                <h3>Pavé droit (L, l, h)</h3>
+                <div class="solid-svg-box">
+                  <svg viewBox="0 0 210 135" aria-label="Pavé droit de longueur L, largeur l et hauteur h">
+                    <polygon points="45,42 135,42 165,24 75,24" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+                    <rect x="45" y="42" width="90" height="62" fill="#eff6ff" stroke="#0f172a" stroke-width="2.2"/>
+                    <polygon points="135,42 165,24 165,86 135,104" fill="#bfdbfe" stroke="#0f172a" stroke-width="2.2"/>
+                    <text x="90" y="118" text-anchor="middle" font-size="11" font-weight="800" fill="#0f172a">L</text>
+                    <text x="156" y="102" font-size="11" font-weight="800" fill="#0f172a">l</text>
+                    <text x="32" y="76" font-size="11" font-weight="800" fill="#2563eb">h</text>
+                  </svg>
+                </div>
+                <div class="solid-formula">V = L × l × h</div>
+                <p style="margin:0;font-size:0.8rem;color:var(--text-muted);">Ex. : aquarium ou carton rectangulaire.</p>
+              </div>
+
+              <!-- Cube -->
+              <div class="solid-card">
+                <h3>Cube (côté c)</h3>
+                <div class="solid-svg-box">
+                  <svg viewBox="0 0 210 135" aria-label="Cube d'arête c">
+                    <polygon points="58,42 128,42 154,24 84,24" fill="#dcfce7" stroke="#059669" stroke-width="2"/>
+                    <rect x="58" y="42" width="70" height="70" fill="#ecfdf5" stroke="#0f172a" stroke-width="2.2"/>
+                    <polygon points="128,42 154,24 154,94 128,112" fill="#a7f3d0" stroke="#0f172a" stroke-width="2.2"/>
+                    <text x="93" y="126" text-anchor="middle" font-size="11" font-weight="800" fill="#0f172a">c</text>
+                    <text x="146" y="108" font-size="11" font-weight="800" fill="#0f172a">c</text>
+                    <text x="45" y="80" font-size="11" font-weight="800" fill="#059669">c</text>
+                  </svg>
+                </div>
+                <div class="solid-formula">V = c × c × c</div>
+                <p style="margin:0;font-size:0.8rem;color:var(--text-muted);">Toutes les arêtes ont la même longueur c.</p>
+              </div>
+
+              <!-- Cylindre -->
+              <div class="solid-card">
+                <h3>Cylindre (rayon r, hauteur h)</h3>
+                <div class="solid-svg-box">
+                  <svg viewBox="0 0 210 135" aria-label="Cylindre de rayon r et de hauteur h">
+                    <ellipse cx="105" cy="30" rx="44" ry="12" fill="#fef3c7" stroke="#0f172a" stroke-width="2.2"/>
+                    <path d="M 61 30 L 61 102 A 44 12 0 0 0 149 102 L 149 30" fill="#fef9c3" stroke="#0f172a" stroke-width="2.2"/>
+                    <line x1="105" y1="30" x2="149" y2="30" stroke="#dc2626" stroke-width="2"/>
+                    <text x="127" y="25" text-anchor="middle" font-size="10.5" font-weight="800" fill="#dc2626">r</text>
+                    <text x="47" y="70" font-size="11" font-weight="800" fill="#0f172a">h</text>
+                  </svg>
+                </div>
+                <div class="solid-formula">V = π × r² × h (π ≈ 3,14)</div>
+                <p style="margin:0;font-size:0.8rem;color:var(--text-muted);">Base circulaire d'aire π × r × r.</p>
+              </div>
+            </div>
+
+            <div class="callout callout-tip">
+              <strong>Correspondances volume ↔ capacité :</strong>
+              <code>1 dm³ = 1 L</code> · <code>1 000 cm³ = 1 dm³ = 1 L</code> · <code>1 m³ = 1 000 L</code>.
+            </div>
+          </section>
+
+          <!-- 2. Calculateur interactif de volume -->
+          <section class="card no-print">
+            <h2>2. Calculateur interactif : Pavé droit / Cylindre</h2>
+            <p style="margin-top:0;color:var(--text-muted);">
+              Choisissez un solide et entrez ses dimensions (en cm) pour calculer son volume en cm³ puis en litres.
+            </p>
+
+            <div class="vol-lab">
+              <div class="exo-row">
+                <button type="button" class="btn btn-primary btn-sm" id="vol-mode-box">Pavé droit (L × l × h)</button>
+                <button type="button" class="btn btn-secondary btn-sm" id="vol-mode-cyl">Cylindre (π × r² × h)</button>
+              </div>
+
+              <div class="vol-fields" id="vol-box-fields">
+                <div class="vol-field">
+                  <label for="vb-l">Longueur L (cm)</label>
+                  <input type="text" inputmode="decimal" class="exo-input" style="width:100%;" id="vb-l" value="80">
+                </div>
+                <div class="vol-field">
+                  <label for="vb-w">Largeur l (cm)</label>
+                  <input type="text" inputmode="decimal" class="exo-input" style="width:100%;" id="vb-w" value="40">
+                </div>
+                <div class="vol-field">
+                  <label for="vb-h">Hauteur h (cm)</label>
+                  <input type="text" inputmode="decimal" class="exo-input" style="width:100%;" id="vb-h" value="50">
+                </div>
+              </div>
+
+              <div class="vol-fields" id="vol-cyl-fields" style="display:none;">
+                <div class="vol-field">
+                  <label for="vc-r">Rayon r (cm)</label>
+                  <input type="text" inputmode="decimal" class="exo-input" style="width:100%;" id="vc-r" value="4">
+                </div>
+                <div class="vol-field">
+                  <label for="vc-h">Hauteur h (cm)</label>
+                  <input type="text" inputmode="decimal" class="exo-input" style="width:100%;" id="vc-h" value="10">
+                </div>
+                <div class="vol-field">
+                  <label>Valeur de π utilisée</label>
+                  <input type="text" class="exo-input" style="width:100%;" value="3,14" disabled>
+                </div>
+              </div>
+
+              <div class="vol-out" id="vol-out">
+                Volume : <strong>160 000 cm³</strong> = <strong>160 L</strong> (80 × 40 × 50 = 160 000 cm³).
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <!-- ===============================================================
+             ONGLET 2 : EXERCICES INTERACTIFS
+             =============================================================== -->
+        <div id="panel-exos" class="tab-panel">
+          <section class="card">
+            <div class="page-header" style="margin-bottom:1rem;">
+              <div>
+                <h2 style="margin:0;">Exercices de calcul de volume (EL9)</h2>
+                <p style="margin:0.2rem 0 0;font-size:0.88rem;color:var(--text-muted);">
+                  Utilisez <code>π ≈ 3,14</code> pour les cylindres. Virgule et point sont acceptés.
+                </p>
+              </div>
+              <div class="header-actions">
+                <span id="exo-global-score" class="badge badge-el">Score : 0 / 5</span>
+                <button type="button" class="btn btn-primary btn-sm" id="check-all-exos">✓ Tout vérifier</button>
+                <button type="button" class="btn btn-secondary btn-sm" id="reset-all-exos">Réinitialiser</button>
+              </div>
+            </div>
+
+            <div class="exo-list" id="el9-exos-container"></div>
+          </section>
+        </div>
+
+        <!-- Navigation bas de page -->
+        <nav class="pager-bar no-print">
+          <a href="el8.html" class="btn btn-secondary">← Compétence précédente : EL8</a>
+          <a href="el10.html" class="btn btn-primary">Compétence suivante : EL10 →</a>
+        </nav>
+      </main>
+    </div>
+  </div>
+
+  <script src="../nav.js" data-root="../" data-discipline="calip" data-page="el9"></script>
+  <script>
+    (function () {
+      const COMP_ID = 'EL9';
+
+      function updateValidateBtn() {
+        const btn = document.getElementById('validate-comp-btn');
+        if (!btn || !window.COIPNav) return;
+        const done = window.COIPNav.isValidated(COMP_ID);
+        btn.className = 'btn ' + (done ? 'btn-success' : 'btn-primary');
+        btn.textContent = done ? '✓ Compétence EL9 validée' : '✓ Valider EL9';
+      }
+
+      function parseNum(raw) {
+        if (!raw) return NaN;
+        return parseFloat(String(raw).trim().replace(',', '.').replace(/\s+/g, ''));
+      }
+
+      function fmtFr(n) {
+        return String(Math.round(n * 100) / 100).replace('.', ',');
+      }
+
+      // 1. Calculateur interactif
+      let volMode = 'box';
+
+      function updateVolLab() {
+        const out = document.getElementById('vol-out');
+        if (volMode === 'box') {
+          const L = parseNum(document.getElementById('vb-l').value);
+          const w = parseNum(document.getElementById('vb-w').value);
+          const h = parseNum(document.getElementById('vb-h').value);
+          if (isNaN(L) || isNaN(w) || isNaN(h)) {
+            out.textContent = 'Entrez trois dimensions valides en cm.';
+            return;
+          }
+          const vCm3 = L * w * h;
+          const vL = vCm3 / 1000;
+          out.innerHTML = `Volume : <strong>${fmtFr(vCm3)} cm³</strong> = <strong>${fmtFr(vL)} L</strong> (${fmtFr(L)} × ${fmtFr(w)} × ${fmtFr(h)} = ${fmtFr(vCm3)} cm³).`;
+        } else {
+          const r = parseNum(document.getElementById('vc-r').value);
+          const h = parseNum(document.getElementById('vc-h').value);
+          if (isNaN(r) || isNaN(h)) {
+            out.textContent = 'Entrez un rayon et une hauteur valides en cm.';
+            return;
+          }
+          const vCm3 = 3.14 * r * r * h;
+          const vL = vCm3 / 1000;
+          out.innerHTML = `Volume (π ≈ 3,14) : <strong>${fmtFr(vCm3)} cm³</strong> (arrondi : <strong>${Math.round(vCm3)} cm³</strong>) = <strong>${fmtFr(vL)} L</strong>.`;
+        }
+      }
+
+      function initVolLab() {
+        const btnBox = document.getElementById('vol-mode-box');
+        const btnCyl = document.getElementById('vol-mode-cyl');
+        const boxFields = document.getElementById('vol-box-fields');
+        const cylFields = document.getElementById('vol-cyl-fields');
+
+        btnBox.addEventListener('click', function () {
+          volMode = 'box';
+          boxFields.style.display = 'grid';
+          cylFields.style.display = 'none';
+          btnBox.className = 'btn btn-primary btn-sm';
+          btnCyl.className = 'btn btn-secondary btn-sm';
+          updateVolLab();
+        });
+
+        btnCyl.addEventListener('click', function () {
+          volMode = 'cyl';
+          boxFields.style.display = 'none';
+          cylFields.style.display = 'grid';
+          btnCyl.className = 'btn btn-primary btn-sm';
+          btnBox.className = 'btn btn-secondary btn-sm';
+          updateVolLab();
+        });
+
+        ['vb-l', 'vb-w', 'vb-h', 'vc-r', 'vc-h'].forEach(function (id) {
+          document.getElementById(id).addEventListener('input', updateVolLab);
+        });
+        updateVolLab();
+      }
+
+      // 2. Exercices auto-corrigés EL9
+      const EXOS = [
+        {
+          q: 'Aquarium (pavé droit) de 80 cm de long, 40 cm de large et 50 cm de haut. Quel est son volume en cm³ ?',
+          ans: 160000,
+          unit: 'cm³',
+          hint: 'V = L × l × h = 80 × 40 × 50 = 160 000 cm³.'
+        },
+        {
+          q: 'Même aquarium (160 000 cm³) : combien de litres d’eau peut-il contenir ?',
+          ans: 160,
+          unit: 'L',
+          hint: '1 000 cm³ = 1 L → 160 000 ÷ 1 000 = 160 L.'
+        },
+        {
+          q: 'Boîte de conserve cylindrique de rayon 4 cm et de hauteur 10 cm. Calculez son volume en cm³ (arrondi à l’unité avec π ≈ 3,14) :',
+          ans: 502,
+          unit: 'cm³',
+          hint: 'V = 3,14 × 4² × 10 = 3,14 × 16 × 10 = 502,4 cm³ → arrondi à l’unité : 502 cm³.'
+        },
+        {
+          q: 'Un cube a une arête de 5 cm. Quel est son volume en cm³ ?',
+          ans: 125,
+          unit: 'cm³',
+          hint: 'V = c × c × c = 5 × 5 × 5 = 125 cm³.'
+        },
+        {
+          q: 'Une cuve a un volume de 3 m³. Combien de litres d’eau représente-t-elle ?',
+          ans: 3000,
+          unit: 'L',
+          hint: '1 m³ = 1 000 L → 3 × 1 000 = 3 000 L.'
+        }
+      ];
+
+      function initExos() {
+        const container = document.getElementById('el9-exos-container');
+        if (!container) return;
+
+        container.innerHTML = EXOS.map(function (ex, idx) {
+          return `
+            <div class="exo-item">
+              <div style="font-weight:700;">${idx + 1}. ${ex.q}</div>
+              <div class="exo-row">
+                <input type="text" inputmode="decimal" class="exo-input" id="exo-in-${idx}" placeholder="Réponse">
+                <span class="exo-unit">${ex.unit}</span>
+                <button type="button" class="btn btn-primary btn-sm" data-check-one="${idx}">Vérifier</button>
+                <button type="button" class="btn btn-secondary btn-sm" data-hint-one="${idx}">💡 Indice</button>
+                <span class="exo-feedback" id="exo-fb-${idx}"></span>
+              </div>
+              <div class="exo-hint" id="exo-hint-${idx}">${ex.hint}</div>
+            </div>`;
+        }).join('');
+
+        function checkOne(idx) {
+          const inp = document.getElementById('exo-in-' + idx);
+          const fb = document.getElementById('exo-fb-' + idx);
+          const num = parseNum(inp.value);
+          inp.classList.remove('is-ok', 'is-err');
+          if (inp.value.trim() === '' || isNaN(num)) {
+            fb.className = 'exo-feedback is-err';
+            fb.textContent = 'Entrez un nombre.';
+            return false;
+          }
+          const ok = Math.abs(num - EXOS[idx].ans) < 1e-6;
+          inp.classList.add(ok ? 'is-ok' : 'is-err');
+          fb.className = 'exo-feedback ' + (ok ? 'is-ok' : 'is-err');
+          fb.textContent = ok ? '✓ Exact !' : '✗ Incorrect, ouvrez l’indice si besoin.';
+          return ok;
+        }
+
+        function updateScore() {
+          let ok = 0;
+          EXOS.forEach(function (_, idx) {
+            const inp = document.getElementById('exo-in-' + idx);
+            if (inp && inp.classList.contains('is-ok')) ok++;
+          });
+          document.getElementById('exo-global-score').textContent = 'Score : ' + ok + ' / ' + EXOS.length;
+        }
+
+        container.querySelectorAll('[data-check-one]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            checkOne(parseInt(btn.dataset.checkOne, 10));
+            updateScore();
+          });
+        });
+
+        container.querySelectorAll('[data-hint-one]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            const el = document.getElementById('exo-hint-' + btn.dataset.hintOne);
+            if (el) el.classList.toggle('is-open');
+          });
+        });
+
+        document.getElementById('check-all-exos').addEventListener('click', function () {
+          EXOS.forEach(function (_, idx) { checkOne(idx); });
+          updateScore();
+        });
+
+        document.getElementById('reset-all-exos').addEventListener('click', function () {
+          EXOS.forEach(function (_, idx) {
+            const inp = document.getElementById('exo-in-' + idx);
+            const fb = document.getElementById('exo-fb-' + idx);
+            const hint = document.getElementById('exo-hint-' + idx);
+            inp.value = '';
+            inp.classList.remove('is-ok', 'is-err');
+            fb.textContent = '';
+            hint.classList.remove('is-open');
+          });
+          updateScore();
+        });
+      }
+
+      document.addEventListener('DOMContentLoaded', function () {
+        updateValidateBtn();
+        const vBtn = document.getElementById('validate-comp-btn');
+        if (vBtn) {
+          vBtn.addEventListener('click', function () {
+            if (window.COIPNav) window.COIPNav.toggleValidated(COMP_ID);
+          });
+        }
+        initVolLab();
+        initExos();
+      });
+
+      window.addEventListener('coip:progress-updated', updateValidateBtn);
+    })();
+  </script>
+</body>
+</html>

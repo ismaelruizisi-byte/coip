@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BA4 — Dessiner un plan, manipulations géométriques simples | CALIP · COIP</title>
+  <link rel="stylesheet" href="../style.css">
+  <style>
+    /* ======================================================================
+       Styles spécifiques à BA4 (Schémas SVG, Éditeur de plan, Checklist tracé)
+       ====================================================================== */
+    .geo-card {
+      padding: 1rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--bg-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+    }
+    .geo-card h3 {
+      margin: 0;
+      font-size: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+    .geo-svg-box {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .geo-svg-box svg {
+      width: 100%;
+      max-width: 240px;
+      height: auto;
+      display: block;
+    }
+
+    /* Atelier interactif : Plan de salle de classe */
+    .plan-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.45rem;
+      margin-bottom: 0.9rem;
+    }
+    .tool-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.4rem 0.75rem;
+      border-radius: 8px;
+      border: 1.5px solid var(--border-strong);
+      background: #ffffff;
+      color: var(--text-main);
+      font-size: 0.82rem;
+      font-weight: 700;
+      transition: all 0.15s;
+    }
+    .tool-btn:hover { background: var(--bg-subtle); }
+    .tool-btn.is-active {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+    .tool-swatch {
+      width: 12px;
+      height: 12px;
+      border-radius: 3px;
+      display: inline-block;
+      border: 1px solid rgba(15, 23, 42, 0.2);
+    }
+
+    .plan-layout {
+      display: grid;
+      grid-template-columns: 1fr 220px;
+      gap: 1.15rem;
+      align-items: start;
+    }
+    .plan-grid-wrap {
+      overflow-x: auto;
+      padding: 0.75rem;
+      background: #0f172a;
+      border-radius: 12px;
+      border: 2px solid #1e293b;
+    }
+    .plan-grid {
+      display: grid;
+      grid-template-columns: repeat(10, 1fr);
+      gap: 2px;
+      min-width: 420px;
+      background: #334155;
+      border: 3px solid #94a3b8;
+    }
+    .plan-cell {
+      aspect-ratio: 1 / 1;
+      background: #f8fafc;
+      border: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: #334155;
+      cursor: pointer;
+      transition: transform 0.08s, filter 0.12s;
+      user-select: none;
+    }
+    .plan-cell:hover { filter: brightness(0.94); }
+    .plan-cell .cell-icon { font-size: 1rem; line-height: 1; }
+    .plan-cell .cell-lbl { font-size: 0.6rem; margin-top: 2px; }
+
+    .plan-cell.t-board  { background: #065f46; color: #ffffff; }
+    .plan-cell.t-door   { background: #d97706; color: #ffffff; }
+    .plan-cell.t-window { background: #38bdf8; color: #0f172a; }
+    .plan-cell.t-prof   { background: #1d4ed8; color: #ffffff; }
+    .plan-cell.t-desk   { background: #bfdbfe; color: #1e3a8a; }
+    .plan-cell.t-closet { background: #64748b; color: #ffffff; }
+
+    .plan-side {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+    .plan-info-card {
+      padding: 0.9rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--bg-subtle);
+      font-size: 0.84rem;
+    }
+    .plan-stats {
+      list-style: none;
+      margin: 0.5rem 0 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 0.3rem;
+    }
+    .plan-stats li {
+      display: flex;
+      justify-content: space-between;
+      color: var(--text-muted);
+    }
+    .plan-stats strong { color: var(--text-main); }
+
+    /* Quiz choix multiples */
+    .qcm-options {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+    }
+    .qcm-btn {
+      padding: 0.42rem 0.85rem;
+      border-radius: 8px;
+      border: 1.5px solid var(--border-strong);
+      background: #ffffff;
+      color: var(--text-main);
+      font-size: 0.85rem;
+      font-weight: 700;
+      transition: all 0.15s;
+    }
+    .qcm-btn:hover { background: var(--ba-bg); border-color: var(--ba-border); }
+    .qcm-btn.is-ok { background: var(--ok-bg); border-color: var(--ok); color: #065f46; }
+    .qcm-btn.is-err { background: var(--err-bg); border-color: var(--err); color: #991b1b; }
+
+    /* Checklist exercices sur feuille */
+    .paper-task {
+      padding: 1rem 1.1rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--bg-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+    }
+    .paper-task.is-done {
+      border-color: var(--ok-border);
+      background: var(--ok-bg);
+    }
+    .check-step {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.55rem;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+    .check-step input {
+      margin-top: 0.25rem;
+      width: 16px;
+      height: 16px;
+      accent-color: var(--ok);
+      cursor: pointer;
+    }
+
+    @media (max-width: 820px) {
+      .plan-layout { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="coip-layout">
+    <aside id="coip-sidebar"></aside>
+
+    <div class="coip-main">
+      <header class="coip-mobile-bar no-print">
+        <div class="brand">
+          <span class="sb-logo" style="width:30px;height:30px;font-size:0.7rem;">COIP</span>
+          <span>CALIP · BA4</span>
+        </div>
+        <button id="coip-open-sidebar" type="button" class="coip-burger" aria-label="Ouvrir le menu">☰ Menu</button>
+      </header>
+
+      <main class="coip-container">
+        <nav class="breadcrumb no-print" aria-label="Fil d'Ariane">
+          <a href="../index.html">Accueil COIP</a>
+          <span class="sep">›</span>
+          <a href="index.html">CALIP</a>
+          <span class="sep">›</span>
+          <span class="current">BA4 — Plan et géométrie simple</span>
+        </nav>
+
+        <!-- En-tête de compétence -->
+        <section class="card page-header">
+          <div>
+            <span class="badge badge-ba">BA — Base (Obligatoire) · BA4</span>
+            <h1>Dessiner un plan, des manipulations géométriques simples</h1>
+            <p>Utiliser la règle et l'équerre, tracer un segment et son milieu, reconnaître et tracer des droites perpendiculaires ou parallèles, et représenter un plan vu de dessus.</p>
+          </div>
+          <div class="header-actions no-print">
+            <button type="button" class="btn btn-secondary" onclick="window.print()">🖨️ Imprimer cette fiche</button>
+            <button id="validate-comp-btn" type="button" class="btn btn-primary">✓ Valider BA4</button>
+          </div>
+        </section>
+
+        <!-- Onglets Fiche explicative / Exercices interactifs -->
+        <div class="tabs-bar no-print" role="tablist">
+          <button type="button" class="tab-btn is-active" data-tab-target="panel-cours" role="tab">📖 Fiche explicative</button>
+          <button type="button" class="tab-btn" data-tab-target="panel-exos" role="tab">✏️ Exercices interactifs</button>
+        </div>
+
+        <!-- ===============================================================
+             ONGLET 1 : FICHE EXPLICATIVE
+             =============================================================== -->
+        <div id="panel-cours" class="tab-panel is-active">
+          <!-- 1. Notions géométriques et schémas SVG -->
+          <section class="card">
+            <h2>1. L'essentiel à retenir : instruments et notions de base</h2>
+            <div class="grid-2">
+              <!-- Segment & milieu -->
+              <div class="geo-card">
+                <h3>📏 Segment [AB] et milieu M (Règle)</h3>
+                <div class="geo-svg-box">
+                  <svg viewBox="0 0 240 90" aria-label="Segment AB et son milieu M">
+                    <line x1="25" y1="45" x2="215" y2="45" stroke="#2563eb" stroke-width="3" stroke-linecap="round"/>
+                    <line x1="25" y1="36" x2="25" y2="54" stroke="#0f172a" stroke-width="2.5"/>
+                    <line x1="215" y1="36" x2="215" y2="54" stroke="#0f172a" stroke-width="2.5"/>
+                    <circle cx="120" cy="45" r="4.5" fill="#dc2626"/>
+                    <!-- Codages d'égalité -->
+                    <line x1="68" y1="39" x2="76" y2="51" stroke="#059669" stroke-width="2.2"/>
+                    <line x1="164" y1="39" x2="172" y2="51" stroke="#059669" stroke-width="2.2"/>
+                    <text x="25" y="27" text-anchor="middle" font-size="14" font-weight="800" fill="#0f172a">A</text>
+                    <text x="120" y="27" text-anchor="middle" font-size="14" font-weight="800" fill="#dc2626">M</text>
+                    <text x="215" y="27" text-anchor="middle" font-size="14" font-weight="800" fill="#0f172a">B</text>
+                    <text x="72" y="74" text-anchor="middle" font-size="11" font-weight="700" fill="#059669">3,5 cm</text>
+                    <text x="168" y="74" text-anchor="middle" font-size="11" font-weight="700" fill="#059669">3,5 cm</text>
+                  </svg>
+                </div>
+                <p style="margin:0;font-size:0.86rem;color:var(--text-muted);">
+                  <strong>La règle graduée</strong> sert à tracer des traits droits et mesurer des longueurs. Le <strong>milieu M</strong> partage le segment en deux longueurs égales (ici 7 ÷ 2 = 3,5 cm).
+                </p>
+              </div>
+
+              <!-- Perpendiculaires -->
+              <div class="geo-card">
+                <h3>📐 Droites perpendiculaires (⊥) (Équerre)</h3>
+                <div class="geo-svg-box">
+                  <svg viewBox="0 0 240 110" aria-label="Droites perpendiculaires formant un angle droit">
+                    <line x1="20" y1="75" x2="220" y2="75" stroke="#0f172a" stroke-width="2.8"/>
+                    <line x1="115" y1="12" x2="115" y2="100" stroke="#2563eb" stroke-width="2.8"/>
+                    <!-- Carré d'angle droit -->
+                    <rect x="115" y="59" width="16" height="16" fill="#fef08a" stroke="#dc2626" stroke-width="2"/>
+                    <text x="205" y="66" font-size="13" font-weight="800" fill="#0f172a">(d)</text>
+                    <text x="125" y="24" font-size="13" font-weight="800" fill="#2563eb">(d')</text>
+                    <text x="138" y="57" font-size="11" font-weight="800" fill="#dc2626">90°</text>
+                  </svg>
+                </div>
+                <p style="margin:0;font-size:0.86rem;color:var(--text-muted);">
+                  <strong>L'équerre</strong> sert à tracer et vérifier un <strong>angle droit (90°)</strong>. Deux droites qui se coupent à angle droit sont <strong>perpendiculaires</strong> : on note <code>(d) ⊥ (d')</code>.
+                </p>
+              </div>
+
+              <!-- Parallèles -->
+              <div class="geo-card">
+                <h3>🛤️ Droites parallèles (∥)</h3>
+                <div class="geo-svg-box">
+                  <svg viewBox="0 0 240 110" aria-label="Droites parallèles avec écartement constant">
+                    <line x1="25" y1="35" x2="215" y2="20" stroke="#2563eb" stroke-width="2.8"/>
+                    <line x1="25" y1="85" x2="215" y2="70" stroke="#2563eb" stroke-width="2.8"/>
+                    <!-- Flèches d'écartement constant -->
+                    <line x1="80" y1="31" x2="80" y2="80" stroke="#059669" stroke-width="1.8" stroke-dasharray="4 3"/>
+                    <line x1="165" y1="24" x2="165" y2="73" stroke="#059669" stroke-width="1.8" stroke-dasharray="4 3"/>
+                    <text x="86" y="60" font-size="10.5" font-weight="700" fill="#059669">même</text>
+                    <text x="171" y="54" font-size="10.5" font-weight="700" fill="#059669">écart</text>
+                    <text x="200" y="15" font-size="12" font-weight="800" fill="#2563eb">(d₁)</text>
+                    <text x="200" y="90" font-size="12" font-weight="800" fill="#2563eb">(d₂)</text>
+                  </svg>
+                </div>
+                <p style="margin:0;font-size:0.86rem;color:var(--text-muted);">
+                  Deux droites <strong>parallèles</strong> ne se croisent jamais et gardent toujours le <strong>même écartement</strong> (comme des rails de train) : on note <code>(d₁) ∥ (d₂)</code>.
+                </p>
+              </div>
+
+              <!-- Un plan -->
+              <div class="geo-card">
+                <h3>🗺️ Un plan (vue de dessus)</h3>
+                <div class="geo-svg-box">
+                  <svg viewBox="0 0 240 110" aria-label="Exemple simple de plan vu de dessus">
+                    <rect x="20" y="15" width="200" height="80" fill="#f8fafc" stroke="#0f172a" stroke-width="3"/>
+                    <!-- Tableau -->
+                    <rect x="75" y="15" width="90" height="7" fill="#065f46"/>
+                    <!-- Fenêtre -->
+                    <rect x="20" y="34" width="6" height="40" fill="#38bdf8"/>
+                    <!-- Porte + arc -->
+                    <line x1="185" y1="95" x2="210" y2="95" stroke="#f8fafc" stroke-width="4"/>
+                    <line x1="185" y1="95" x2="185" y2="73" stroke="#d97706" stroke-width="2.5"/>
+                    <path d="M 185 73 A 22 22 0 0 1 207 95" fill="none" stroke="#d97706" stroke-width="1.5" stroke-dasharray="3 2"/>
+                    <!-- Bureau -->
+                    <rect x="92" y="34" width="56" height="18" rx="2" fill="#bfdbfe" stroke="#2563eb" stroke-width="1.5"/>
+                    <text x="120" y="46" text-anchor="middle" font-size="9.5" font-weight="800" fill="#1e3a8a">Bureau</text>
+                    <text x="120" y="11" text-anchor="middle" font-size="9" font-weight="700" fill="#065f46">Tableau</text>
+                    <text x="53" y="57" font-size="9" font-weight="700" fill="#0284c7">Fenêtre</text>
+                    <text x="165" y="88" font-size="9" font-weight="700" fill="#b45309">Porte</text>
+                  </svg>
+                </div>
+                <p style="margin:0;font-size:0.86rem;color:var(--text-muted);">
+                  Un <strong>plan</strong> est une <strong>vue de dessus simplifiée</strong> d'une pièce, d'un atelier ou d'un objet, tracée à la règle avec une <strong>légende</strong> claire.
+                </p>
+              </div>
+            </div>
+
+            <div class="callout callout-tip" style="margin-top:1rem;">
+              <strong>Astuce pour tracer proprement :</strong> utilisez un crayon bien taillé, posez toujours le <strong>0 de la règle</strong> (et non le bord en plastique) au début du segment, et marquez le petit carré rouge sur chaque angle droit vérifié à l'équerre.
+            </div>
+          </section>
+
+          <!-- 2. Atelier interactif : Éditeur de plan de salle de classe -->
+          <section class="card no-print">
+            <div class="page-header" style="margin-bottom:0.85rem;">
+              <div>
+                <h2 style="margin:0;">2. Atelier interactif : Dessiner le plan de la salle de classe</h2>
+                <p style="margin:0.2rem 0 0;font-size:0.88rem;color:var(--text-muted);">
+                  Choisissez un élément ci-dessous puis cliquez sur les cases du quadrillage (<strong>1 carreau = 1 m × 1 m</strong>, salle de 10 m × 7 m).
+                </p>
+              </div>
+              <div class="header-actions">
+                <button type="button" class="btn btn-secondary btn-sm" id="plan-load-demo">📋 Charger un exemple</button>
+                <button type="button" class="btn btn-secondary btn-sm" id="plan-clear">🗑️ Tout effacer</button>
+              </div>
+            </div>
+
+            <div class="plan-toolbar" id="plan-tools">
+              <button type="button" class="tool-btn is-active" data-tool="board">
+                <span class="tool-swatch" style="background:#065f46;"></span> Tableau
+              </button>
+              <button type="button" class="tool-btn" data-tool="door">
+                <span class="tool-swatch" style="background:#d97706;"></span> Porte
+              </button>
+              <button type="button" class="tool-btn" data-tool="window">
+                <span class="tool-swatch" style="background:#38bdf8;"></span> Fenêtre
+              </button>
+              <button type="button" class="tool-btn" data-tool="prof">
+                <span class="tool-swatch" style="background:#1d4ed8;"></span> Bureau prof
+              </button>
+              <button type="button" class="tool-btn" data-tool="desk">
+                <span class="tool-swatch" style="background:#bfdbfe;"></span> Table élève
+              </button>
+              <button type="button" class="tool-btn" data-tool="closet">
+                <span class="tool-swatch" style="background:#64748b;"></span> Armoire
+              </button>
+              <button type="button" class="tool-btn" data-tool="empty">
+                🧹 Gomme
+              </button>
+            </div>
+
+            <div class="plan-layout">
+              <div class="plan-grid-wrap">
+                <div class="plan-grid" id="plan-grid" aria-label="Grille du plan de classe 10 sur 7"></div>
+              </div>
+
+              <div class="plan-side">
+                <div class="plan-info-card">
+                  <strong>Échelle &amp; dimensions</strong>
+                  <p style="margin:0.35rem 0 0;color:var(--text-muted);">
+                    • Largeur : <strong>10 carreaux = 10 m</strong><br>
+                    • Profondeur : <strong>7 carreaux = 7 m</strong><br>
+                    • 1 carreau = <strong>1 m²</strong>
+                  </p>
+                </div>
+
+                <div class="plan-info-card">
+                  <strong>Inventaire du plan</strong>
+                  <ul class="plan-stats" id="plan-stats"></ul>
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <!-- ===============================================================
+             ONGLET 2 : EXERCICES INTERACTIFS
+             =============================================================== -->
+        <div id="panel-exos" class="tab-panel">
+          <!-- Exercice 1 : Quiz géométrie & lecture de plan -->
+          <section class="card">
+            <div class="page-header" style="margin-bottom:1rem;">
+              <div>
+                <h2 style="margin:0;">Exercice 1 : Questions de géométrie &amp; lecture de plan</h2>
+                <p style="margin:0.2rem 0 0;font-size:0.88rem;color:var(--text-muted);">Testez vos connaissances sur les instruments, les droites et les plans.</p>
+              </div>
+              <div class="header-actions">
+                <span id="qcm-score" class="badge badge-ba">Score : 0 / 6</span>
+                <button type="button" class="btn btn-secondary btn-sm" id="qcm-reset">Réinitialiser</button>
+              </div>
+            </div>
+            <div class="exo-list" id="qcm-container"></div>
+          </section>
+
+          <!-- Exercice 2 : Travaux pratiques de tracé sur feuille (BA4 officiels) -->
+          <section class="card">
+            <div class="page-header" style="margin-bottom:1rem;">
+              <div>
+                <h2 style="margin:0;">Exercice 2 : Manipulations et tracés sur feuille (à la règle et à l'équerre)</h2>
+                <p style="margin:0.2rem 0 0;font-size:0.88rem;color:var(--text-muted);">Réalisez ces 3 constructions sur une feuille blanche ou quadrillée, puis cochez chaque étape vérifiée.</p>
+              </div>
+              <span id="paper-score" class="badge badge-ba">0 / 9 étapes</span>
+            </div>
+
+            <div class="exo-list" id="paper-tasks">
+              <!-- Tâche 1 -->
+              <div class="paper-task" data-task="1">
+                <div style="font-weight:800;">Tracé 1 — Segment [AB] de 7 cm et son milieu M</div>
+                <label class="check-step"><input type="checkbox" class="paper-cb"><span>J'ai placé le <strong>0 de la règle</strong> sur le point <strong>A</strong> et tracé un segment droit jusqu'à <strong>7 cm</strong> (point <strong>B</strong>).</span></label>
+                <label class="check-step"><input type="checkbox" class="paper-cb"><span>J'ai calculé la moitié : <strong>7 ÷ 2 = 3,5 cm</strong> et placé le point <strong>M</strong> exactement à 3,5 cm de <strong>A</strong>.</span></label>
+                <label class="check-step"><input type="checkbox" class="paper-cb"><span>J'ai vérifié que <strong>MB = 3,5 cm</strong> et ajouté les deux petits traits identiques de chaque côté de <strong>M</strong>.</span></label>
+              </div>
+
+              <!-- Tâche 2 -->
+              <div class="paper-task" data-task="2">
+                <div style="font-weight:800;">Tracé 2 — Droite (d') perpendiculaire à une droite (d)</div>
+                <label class="check-step"><input type="checkbox" class="paper-cb"><span>J'ai tracé une droite <strong>(d)</strong> proprement à la règle.</span></label>
+                <label class="check-step"><input type="checkbox" class="paper-cb"><span>J'ai aligné un côté de l'angle droit de l'<strong>équerre</strong> contre <strong>(d)</strong> et tracé la droite <strong>(d')</strong> le long de l'autre côté.</span></label>
+                <label class="check-step"><input type="checkbox" class="paper-cb"><span>J'ai prolongé <strong>(d')</strong> à la règle et dessiné le <strong>symbole d'angle droit (petit carré)</strong> à l'intersection.</span></label>
+              </div>
+
+              <!-- Tâche 3 -->
+              <div class="paper-task" data-task="3">
+                <div style="font-weight:800;">Tracé 3 — Plan simple de votre salle de classe</div>
+                <label class="check-step"><input type="checkbox" class="paper-cb"><span>J'ai d'abord fait un croquis à main levée (vue de dessus), puis tracé les murs rectangulaires à la règle et à l'équerre.</span></label>
+                <label class="check-step"><input type="checkbox" class="paper-cb"><span>J'ai placé correctement la <strong>porte</strong>, les <strong>fenêtres</strong> et le <strong>tableau</strong> sur les bons murs.</span></label>
+                <label class="check-step"><input type="checkbox" class="paper-cb"><span>J'ai représenté mon <strong>bureau</strong> et ajouté une <strong>légende</strong> lisible.</span></label>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <!-- Navigation bas de page -->
+        <nav class="pager-bar no-print">
+          <a href="ba3.html" class="btn btn-secondary">← Compétence précédente : BA3</a>
+          <a href="ba5.html" class="btn btn-primary">Compétence suivante : BA5 →</a>
+        </nav>
+      </main>
+    </div>
+  </div>
+
+  <script src="../nav.js" data-root="../" data-discipline="calip" data-page="ba4"></script>
+  <script>
+    (function () {
+      const COMP_ID = 'BA4';
+
+      // 1. Bouton Valider BA4 synchronisé avec nav.js
+      function updateValidateBtn() {
+        const btn = document.getElementById('validate-comp-btn');
+        if (!btn || !window.COIPNav) return;
+        const done = window.COIPNav.isValidated(COMP_ID);
+        btn.className = 'btn ' + (done ? 'btn-success' : 'btn-primary');
+        btn.textContent = done ? '✓ Compétence BA4 validée' : '✓ Valider BA4';
+      }
+
+      // 2. Éditeur interactif de plan de salle de classe (10 x 7)
+      const COLS = 10;
+      const ROWS = 7;
+      let activeTool = 'board';
+      let planCells = new Array(COLS * ROWS).fill('empty');
+
+      const TOOL_META = {
+        empty:  { label: 'Vide', icon: '', short: '' },
+        board:  { label: 'Tableau', icon: '🟩', short: 'Tab.' },
+        door:   { label: 'Porte', icon: '🚪', short: 'Porte' },
+        window: { label: 'Fenêtre', icon: '🪟', short: 'Fen.' },
+        prof:   { label: 'Bureau prof', icon: '🧑‍🏫', short: 'Prof' },
+        desk:   { label: 'Table élève', icon: '🪑', short: 'Élève' },
+        closet: { label: 'Armoire', icon: '🗄️', short: 'Arm.' }
+      };
+
+      function setCell(r, c, type) {
+        planCells[r * COLS + c] = type;
+      }
+
+      function loadDemoPlan() {
+        planCells = new Array(COLS * ROWS).fill('empty');
+        // Tableau au nord
+        for (let c = 3; c <= 6; c++) setCell(0, c, 'board');
+        // Fenêtres à l'ouest
+        setCell(1, 0, 'window'); setCell(2, 0, 'window');
+        setCell(4, 0, 'window'); setCell(5, 0, 'window');
+        // Porte au sud-est
+        setCell(6, 8, 'door');
+        // Armoires à l'est
+        setCell(0, 9, 'closet'); setCell(1, 9, 'closet');
+        // Bureau prof
+        setCell(1, 4, 'prof'); setCell(1, 5, 'prof');
+        // Tables élèves (3 rangées)
+        [3, 5].forEach(function (r) {
+          [2, 3, 5, 6].forEach(function (c) { setCell(r, c, 'desk'); });
+        });
+        renderPlan();
+      }
+
+      function renderPlan() {
+        const grid = document.getElementById('plan-grid');
+        if (!grid) return;
+
+        grid.innerHTML = planCells.map(function (type, idx) {
+          const meta = TOOL_META[type] || TOOL_META.empty;
+          const cls = type === 'empty' ? 'plan-cell' : 'plan-cell t-' + type;
+          return `
+            <button type="button" class="${cls}" data-cell-idx="${idx}" title="${meta.label}">
+              ${meta.icon ? `<span class="cell-icon">${meta.icon}</span><span class="cell-lbl">${meta.short}</span>` : ''}
+            </button>`;
+        }).join('');
+
+        grid.querySelectorAll('[data-cell-idx]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            const idx = parseInt(btn.dataset.cellIdx, 10);
+            planCells[idx] = (planCells[idx] === activeTool) ? 'empty' : activeTool;
+            renderPlan();
+          });
+        });
+
+        // Compteur d'éléments
+        const counts = { board: 0, door: 0, window: 0, prof: 0, desk: 0, closet: 0 };
+        planCells.forEach(function (t) { if (counts[t] !== undefined) counts[t]++; });
+        const statsEl = document.getElementById('plan-stats');
+        if (statsEl) {
+          statsEl.innerHTML = Object.keys(counts).map(function (k) {
+            return `<li><span>${TOOL_META[k].icon} ${TOOL_META[k].label}</span><strong>${counts[k]}</strong></li>`;
+          }).join('');
+        }
+      }
+
+      function initPlanEditor() {
+        document.querySelectorAll('#plan-tools [data-tool]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            activeTool = btn.dataset.tool;
+            document.querySelectorAll('#plan-tools [data-tool]').forEach(function (b) {
+              b.classList.toggle('is-active', b === btn);
+            });
+          });
+        });
+        document.getElementById('plan-load-demo').addEventListener('click', loadDemoPlan);
+        document.getElementById('plan-clear').addEventListener('click', function () {
+          planCells = new Array(COLS * ROWS).fill('empty');
+          renderPlan();
+        });
+        loadDemoPlan();
+      }
+
+      // 3. Exercice 1 : QCM géométrie & plan
+      const QCM_DATA = [
+        {
+          q: 'Quel instrument permet de vérifier qu’un angle mesure exactement 90° ?',
+          options: ['La règle simple', "L'équerre", 'Le compas'],
+          ans: 1,
+          why: "L'équerre possède un angle droit (90°) qui sert à tracer et vérifier des perpendiculaires."
+        },
+        {
+          q: 'Comment appelle-t-on deux droites qui ne se croisent jamais et gardent toujours le même écartement ?',
+          options: ['Des droites perpendiculaires', 'Des droites parallèles', 'Des segments'],
+          ans: 1,
+          why: 'Deux droites qui gardent toujours le même écartement sont parallèles (noté ∥).'
+        },
+        {
+          q: 'Un segment [AB] mesure 7 cm. À quelle distance du point A se situe son milieu M ?',
+          options: ['3 cm', '3,5 cm', '4 cm'],
+          ans: 1,
+          why: 'La moitié de 7 cm est 7 ÷ 2 = 3,5 cm.'
+        },
+        {
+          q: 'Que signifie la notation mathématique « (d₁) ⊥ (d₂) » ?',
+          options: ['(d₁) et (d₂) sont parallèles', '(d₁) et (d₂) sont de même longueur', '(d₁) et (d₂) sont perpendiculaires'],
+          ans: 2,
+          why: 'Le symbole ⊥ signifie « perpendiculaire à » (angle droit de 90°).'
+        },
+        {
+          q: 'Un plan d’une salle de classe représente la pièce :',
+          options: ['Vue de dessus', 'Vue de côté', 'En perspective 3D'],
+          ans: 0,
+          why: 'Un plan est toujours une vue de dessus simplifiée.'
+        },
+        {
+          q: 'Sur notre plan quadrillé (1 carreau = 1 m), un tableau occupe 4 carreaux alignés. Quelle est sa longueur réelle ?',
+          options: ['2 m', '4 m', '40 m'],
+          ans: 1,
+          why: '4 carreaux × 1 m = 4 m.'
+        }
+      ];
+
+      function initQCM() {
+        const container = document.getElementById('qcm-container');
+        if (!container) return;
+        const results = new Array(QCM_DATA.length).fill(null);
+
+        function renderQCM() {
+          container.innerHTML = QCM_DATA.map(function (item, idx) {
+            return `
+              <div class="exo-item">
+                <div style="font-weight:700;">${idx + 1}. ${item.q}</div>
+                <div class="qcm-options">
+                  ${item.options.map(function (opt, oIdx) {
+                    return `<button type="button" class="qcm-btn" data-q="${idx}" data-o="${oIdx}">${opt}</button>`;
+                  }).join('')}
+                </div>
+                <div class="exo-feedback" id="qcm-fb-${idx}"></div>
+              </div>`;
+          }).join('');
+
+          container.querySelectorAll('.qcm-btn').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+              const qIdx = parseInt(btn.dataset.q, 10);
+              const oIdx = parseInt(btn.dataset.o, 10);
+              const ok = oIdx === QCM_DATA[qIdx].ans;
+              results[qIdx] = ok;
+
+              container.querySelectorAll(`.qcm-btn[data-q="${qIdx}"]`).forEach(function (b) {
+                b.classList.remove('is-ok', 'is-err');
+              });
+              btn.classList.add(ok ? 'is-ok' : 'is-err');
+
+              const fb = document.getElementById('qcm-fb-' + qIdx);
+              fb.className = 'exo-feedback ' + (ok ? 'is-ok' : 'is-err');
+              fb.textContent = (ok ? '✓ Exact ! ' : '✗ Incorrect. ') + QCM_DATA[qIdx].why;
+
+              const score = results.filter(Boolean).length;
+              document.getElementById('qcm-score').textContent = 'Score : ' + score + ' / ' + QCM_DATA.length;
+            });
+          });
+        }
+
+        renderQCM();
+        document.getElementById('qcm-reset').addEventListener('click', function () {
+          results.fill(null);
+          document.getElementById('qcm-score').textContent = 'Score : 0 / ' + QCM_DATA.length;
+          renderQCM();
+        });
+      }
+
+      // 4. Checklist des tracés sur feuille
+      function initPaperChecklist() {
+        const boxes = document.querySelectorAll('.paper-cb');
+        function updatePaper() {
+          let done = 0;
+          boxes.forEach(function (cb) { if (cb.checked) done++; });
+          document.getElementById('paper-score').textContent = done + ' / ' + boxes.length + ' étapes';
+
+          document.querySelectorAll('.paper-task').forEach(function (task) {
+            const taskCbs = task.querySelectorAll('.paper-cb');
+            const allChecked = Array.from(taskCbs).every(function (c) { return c.checked; });
+            task.classList.toggle('is-done', allChecked);
+          });
+        }
+        boxes.forEach(function (cb) { cb.addEventListener('change', updatePaper); });
+        updatePaper();
+      }
+
+      document.addEventListener('DOMContentLoaded', function () {
+        updateValidateBtn();
+        const vBtn = document.getElementById('validate-comp-btn');
+        if (vBtn) {
+          vBtn.addEventListener('click', function () {
+            if (window.COIPNav) window.COIPNav.toggleValidated(COMP_ID);
+          });
+        }
+        initPlanEditor();
+        initQCM();
+        initPaperChecklist();
+      });
+
+      window.addEventListener('coip:progress-updated', updateValidateBtn);
+    })();
+  </script>
+</body>
+</html>

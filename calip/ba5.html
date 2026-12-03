@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BA5 — Périmètre et aire (carré, rectangle) | CALIP · COIP</title>
+  <link rel="stylesheet" href="../style.css">
+  <style>
+    /* ======================================================================
+       Styles spécifiques à BA5 (Schémas SVG, Simulateur Périmètre / Aire)
+       ====================================================================== */
+    .concept-card {
+      padding: 1.1rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--bg-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+    }
+    .concept-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+    .concept-head h3 { margin: 0; font-size: 1.05rem; }
+
+    .formula-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1rem;
+      margin-top: 1rem;
+    }
+    .fig-card {
+      padding: 1.1rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: #ffffff;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+    .fig-svg-box {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.65rem;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+    .fig-svg-box svg {
+      width: 100%;
+      max-width: 240px;
+      height: auto;
+      display: block;
+    }
+    .formula-pill {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.5rem 0.75rem;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+    .formula-pill.is-p { background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; }
+    .formula-pill.is-a { background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; }
+
+    /* Simulateur interactif carré / rectangle */
+    .sim-wrap {
+      display: grid;
+      grid-template-columns: 1fr 290px;
+      gap: 1.25rem;
+      align-items: start;
+    }
+    .sim-stage {
+      background: #0f172a;
+      border-radius: 12px;
+      padding: 1rem;
+      border: 2px solid #1e293b;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 290px;
+      overflow-x: auto;
+    }
+    .sim-stage svg {
+      max-width: 100%;
+      height: auto;
+      display: block;
+    }
+    .sim-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 0.9rem;
+    }
+    .sim-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.4rem;
+    }
+    .sim-tab {
+      padding: 0.45rem 0.7rem;
+      border-radius: 8px;
+      border: 1.5px solid var(--border-strong);
+      background: #ffffff;
+      color: var(--text-muted);
+      font-weight: 700;
+      font-size: 0.85rem;
+    }
+    .sim-tab.is-active {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+    .slider-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.3rem;
+      padding: 0.75rem;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--bg-subtle);
+    }
+    .slider-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+    .slider-group input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+    .sim-result-card {
+      padding: 0.85rem 1rem;
+      border-radius: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 0.2rem;
+    }
+    .sim-result-card.is-p { background: #eff6ff; border: 1.5px solid #93c5fd; color: #1e3a8a; }
+    .sim-result-card.is-a { background: #ecfdf5; border: 1.5px solid #6ee7b7; color: #065f46; }
+    .sim-res-val { font-size: 1.25rem; font-weight: 900; }
+    .sim-res-calc { font-size: 0.8rem; opacity: 0.9; font-weight: 600; }
+
+    /* Boutons choix rapide (Périmètre ou Aire ?) */
+    .choice-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+    }
+    .choice-btn {
+      padding: 0.4rem 0.85rem;
+      border-radius: 8px;
+      border: 1.5px solid var(--border-strong);
+      background: #ffffff;
+      color: var(--text-main);
+      font-size: 0.84rem;
+      font-weight: 700;
+      transition: all 0.15s;
+    }
+    .choice-btn:hover { background: var(--ba-bg); border-color: var(--ba-border); }
+    .choice-btn.is-ok { background: var(--ok-bg); border-color: var(--ok); color: #065f46; }
+    .choice-btn.is-err { background: var(--err-bg); border-color: var(--err); color: #991b1b; }
+
+    @media (max-width: 820px) {
+      .sim-wrap, .formula-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="coip-layout">
+    <aside id="coip-sidebar"></aside>
+
+    <div class="coip-main">
+      <header class="coip-mobile-bar no-print">
+        <div class="brand">
+          <span class="sb-logo" style="width:30px;height:30px;font-size:0.7rem;">COIP</span>
+          <span>CALIP · BA5</span>
+        </div>
+        <button id="coip-open-sidebar" type="button" class="coip-burger" aria-label="Ouvrir le menu">☰ Menu</button>
+      </header>
+
+      <main class="coip-container">
+        <nav class="breadcrumb no-print" aria-label="Fil d'Ariane">
+          <a href="../index.html">Accueil COIP</a>
+          <span class="sep">›</span>
+          <a href="index.html">CALIP</a>
+          <span class="sep">›</span>
+          <span class="current">BA5 — Périmètre et aire</span>
+        </nav>
+
+        <!-- En-tête de compétence -->
+        <section class="card page-header">
+          <div>
+            <span class="badge badge-ba">BA — Base (Obligatoire) · BA5</span>
+            <h1>Calculer le périmètre et l'aire (carré, rectangle)</h1>
+            <p>Distinguer le contour (périmètre) de la surface intérieure (aire), choisir la bonne unité et appliquer les formules du carré et du rectangle.</p>
+          </div>
+          <div class="header-actions no-print">
+            <button type="button" class="btn btn-secondary" onclick="window.print()">🖨️ Imprimer cette fiche</button>
+            <button id="validate-comp-btn" type="button" class="btn btn-primary">✓ Valider BA5</button>
+          </div>
+        </section>
+
+        <!-- Onglets Fiche explicative / Exercices interactifs -->
+        <div class="tabs-bar no-print" role="tablist">
+          <button type="button" class="tab-btn is-active" data-tab-target="panel-cours" role="tab">📖 Fiche explicative</button>
+          <button type="button" class="tab-btn" data-tab-target="panel-exos" role="tab">✏️ Exercices interactifs</button>
+        </div>
+
+        <!-- ===============================================================
+             ONGLET 1 : FICHE EXPLICATIVE
+             =============================================================== -->
+        <div id="panel-cours" class="tab-panel is-active">
+          <!-- 1. Périmètre vs Aire -->
+          <section class="card">
+            <h2>1. Ne pas confondre Périmètre et Aire</h2>
+            <div class="grid-2">
+              <div class="concept-card" style="border-left:4px solid #2563eb;">
+                <div class="concept-head">
+                  <h3>➰ Le Périmètre (P)</h3>
+                  <span class="badge badge-ba">cm, m, km…</span>
+                </div>
+                <p style="margin:0;font-size:0.9rem;color:var(--text-muted);">
+                  C'est la <strong>longueur du contour</strong> de la figure (le tour complet).<br>
+                  <em>Exemples :</em> longueur d'une clôture, d'une plinthe, d'un cadre photo.
+                </p>
+              </div>
+
+              <div class="concept-card" style="border-left:4px solid #059669;">
+                <div class="concept-head">
+                  <h3>🟩 L'Aire (A)</h3>
+                  <span class="badge badge-ok">cm², m², km²…</span>
+                </div>
+                <p style="margin:0;font-size:0.9rem;color:var(--text-muted);">
+                  C'est la <strong>surface intérieure</strong> occupée par la figure (nombre de carrés unités).<br>
+                  <em>Exemples :</em> surface de gazon à tondre, carrelage au sol, peinture sur un mur.
+                </p>
+              </div>
+            </div>
+
+            <!-- Formules Carré & Rectangle avec schémas SVG -->
+            <div class="formula-grid">
+              <!-- Carré -->
+              <div class="fig-card">
+                <h3 style="margin:0;">Le Carré (4 côtés égaux de longueur c)</h3>
+                <div class="fig-svg-box">
+                  <svg viewBox="0 0 240 150" aria-label="Schéma d'un carré de côté c">
+                    <!-- Intérieur (aire) -->
+                    <rect x="65" y="25" width="96" height="96" fill="#d1fae5" stroke="#2563eb" stroke-width="3.5"/>
+                    <!-- Quadrillage 4x4 léger -->
+                    <line x1="89" y1="25" x2="89" y2="121" stroke="#6ee7b7" stroke-width="1"/>
+                    <line x1="113" y1="25" x2="113" y2="121" stroke="#6ee7b7" stroke-width="1"/>
+                    <line x1="137" y1="25" x2="137" y2="121" stroke="#6ee7b7" stroke-width="1"/>
+                    <line x1="65" y1="49" x2="161" y2="49" stroke="#6ee7b7" stroke-width="1"/>
+                    <line x1="65" y1="73" x2="161" y2="73" stroke="#6ee7b7" stroke-width="1"/>
+                    <line x1="65" y1="97" x2="161" y2="97" stroke="#6ee7b7" stroke-width="1"/>
+                    <!-- Angle droit -->
+                    <rect x="65" y="109" width="12" height="12" fill="none" stroke="#dc2626" stroke-width="1.8"/>
+                    <!-- Codages égalité -->
+                    <line x1="110" y1="20" x2="116" y2="30" stroke="#0f172a" stroke-width="2"/>
+                    <line x1="110" y1="116" x2="116" y2="126" stroke="#0f172a" stroke-width="2"/>
+                    <line x1="60" y1="70" x2="70" y2="76" stroke="#0f172a" stroke-width="2"/>
+                    <line x1="156" y1="70" x2="166" y2="76" stroke="#0f172a" stroke-width="2"/>
+                    <text x="113" y="16" text-anchor="middle" font-size="13" font-weight="800" fill="#1d4ed8">c</text>
+                    <text x="176" y="77" text-anchor="start" font-size="13" font-weight="800" fill="#1d4ed8">c</text>
+                    <text x="113" y="78" text-anchor="middle" font-size="12" font-weight="800" fill="#065f46">Aire</text>
+                  </svg>
+                </div>
+                <div class="formula-pill is-p"><span>Périmètre</span><span>P = 4 × c</span></div>
+                <div class="formula-pill is-a"><span>Aire</span><span>A = c × c</span></div>
+              </div>
+
+              <!-- Rectangle -->
+              <div class="fig-card">
+                <h3 style="margin:0;">Le Rectangle (longueur L, largeur l)</h3>
+                <div class="fig-svg-box">
+                  <svg viewBox="0 0 240 150" aria-label="Schéma d'un rectangle de longueur L et largeur l">
+                    <rect x="36" y="32" width="156" height="84" fill="#d1fae5" stroke="#2563eb" stroke-width="3.5"/>
+                    <!-- Quadrillage -->
+                    <line x1="62" y1="32" x2="62" y2="116" stroke="#6ee7b7" stroke-width="1"/>
+                    <line x1="88" y1="32" x2="88" y2="116" stroke="#6ee7b7" stroke-width="1"/>
+                    <line x1="114" y1="32" x2="114" y2="116" stroke="#6ee7b7" stroke-width="1"/>
+                    <line x1="140" y1="32" x2="140" y2="116" stroke="#6ee7b7" stroke-width="1"/>
+                    <line x1="166" y1="32" x2="166" y2="116" stroke="#6ee7b7" stroke-width="1"/>
+                    <line x1="36" y1="60" x2="192" y2="60" stroke="#6ee7b7" stroke-width="1"/>
+                    <line x1="36" y1="88" x2="192" y2="88" stroke="#6ee7b7" stroke-width="1"/>
+                    <!-- Angle droit -->
+                    <rect x="36" y="104" width="12" height="12" fill="none" stroke="#dc2626" stroke-width="1.8"/>
+                    <text x="114" y="23" text-anchor="middle" font-size="13" font-weight="800" fill="#1d4ed8">L (longueur)</text>
+                    <text x="200" y="78" text-anchor="start" font-size="13" font-weight="800" fill="#1d4ed8">l</text>
+                    <text x="114" y="78" text-anchor="middle" font-size="12" font-weight="800" fill="#065f46">Aire</text>
+                  </svg>
+                </div>
+                <div class="formula-pill is-p"><span>Périmètre</span><span>P = 2 × (L + l)</span></div>
+                <div class="formula-pill is-a"><span>Aire</span><span>A = L × l</span></div>
+              </div>
+            </div>
+
+            <div class="callout callout-warn" style="margin-top:1rem;">
+              <strong>Règle d'or des unités :</strong> avant de calculer, vérifiez toujours que toutes les dimensions sont dans la <strong>même unité</strong> (tout en cm ou tout en m). Le périmètre s'exprime en <code>m</code> (ou <code>cm</code>), tandis que l'aire s'exprime en <code>m²</code> (ou <code>cm²</code>).
+            </div>
+          </section>
+
+          <!-- 2. Simulateur interactif visuel -->
+          <section class="card no-print">
+            <h2>2. Simulateur interactif : visualiser le contour et les carreaux</h2>
+            <p style="margin-top:0;color:var(--text-muted);">
+              Déplacez les curseurs : le <strong>trait bleu</strong> représente le périmètre et les <strong>carreaux verts</strong> comptent exactement l'aire en m².
+            </p>
+
+            <div class="sim-wrap">
+              <div class="sim-stage">
+                <svg id="sim-svg" viewBox="0 0 420 270" aria-label="Simulateur géométrique"></svg>
+              </div>
+
+              <div class="sim-panel">
+                <div class="sim-tabs">
+                  <button type="button" class="sim-tab is-active" data-shape="rect">Rectangle</button>
+                  <button type="button" class="sim-tab" data-shape="square">Carré</button>
+                </div>
+
+                <div class="slider-group">
+                  <div class="slider-top">
+                    <span id="sim-lbl-L">Longueur (L)</span>
+                    <span id="sim-val-L">8 m</span>
+                  </div>
+                  <input type="range" id="sim-range-L" min="1" max="12" value="8">
+                </div>
+
+                <div class="slider-group" id="sim-group-l">
+                  <div class="slider-top">
+                    <span>Largeur (l)</span>
+                    <span id="sim-val-l">5 m</span>
+                  </div>
+                  <input type="range" id="sim-range-l" min="1" max="8" value="5">
+                </div>
+
+                <div class="sim-result-card is-p">
+                  <span style="font-size:0.78rem;font-weight:800;text-transform:uppercase;">Périmètre (contour bleu)</span>
+                  <span class="sim-res-val" id="sim-res-p">26 m</span>
+                  <span class="sim-res-calc" id="sim-calc-p">P = 2 × (8 + 5) = 26 m</span>
+                </div>
+
+                <div class="sim-result-card is-a">
+                  <span style="font-size:0.78rem;font-weight:800;text-transform:uppercase;">Aire (carreaux verts)</span>
+                  <span class="sim-res-val" id="sim-res-a">40 m²</span>
+                  <span class="sim-res-calc" id="sim-calc-a">A = 8 × 5 = 40 m²</span>
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <!-- ===============================================================
+             ONGLET 2 : EXERCICES INTERACTIFS
+             =============================================================== -->
+        <div id="panel-exos" class="tab-panel">
+          <!-- Exercice 1 : Périmètre ou Aire ? -->
+          <section class="card">
+            <div class="page-header" style="margin-bottom:1rem;">
+              <div>
+                <h2 style="margin:0;">Exercice 1 : Faut-il calculer le Périmètre ou l'Aire ?</h2>
+                <p style="margin:0.2rem 0 0;font-size:0.88rem;color:var(--text-muted);">Identifiez la bonne grandeur selon la situation concrète.</p>
+              </div>
+              <span id="ex1-score" class="badge badge-ba">0 / 4</span>
+            </div>
+            <div class="exo-list" id="ex1-container"></div>
+          </section>
+
+          <!-- Exercice 2 : Calculs auto-corrigés BA5 -->
+          <section class="card">
+            <div class="page-header" style="margin-bottom:1rem;">
+              <div>
+                <h2 style="margin:0;">Exercice 2 : Calculer des périmètres et des aires</h2>
+                <p style="margin:0.2rem 0 0;font-size:0.88rem;color:var(--text-muted);">Entrez uniquement le nombre (l'unité est indiquée à droite du champ).</p>
+              </div>
+              <div class="header-actions">
+                <span id="ex2-score" class="badge badge-ba">Score : 0 / 8</span>
+                <button type="button" class="btn btn-primary btn-sm" id="ex2-check-all">✓ Tout vérifier</button>
+                <button type="button" class="btn btn-secondary btn-sm" id="ex2-reset">Réinitialiser</button>
+              </div>
+            </div>
+            <div class="exo-list" id="ex2-container"></div>
+          </section>
+        </div>
+
+        <!-- Navigation bas de page -->
+        <nav class="pager-bar no-print">
+          <a href="ba4.html" class="btn btn-secondary">← Compétence précédente : BA4</a>
+          <a href="ba6.html" class="btn btn-primary">Compétence suivante : BA6 →</a>
+        </nav>
+      </main>
+    </div>
+  </div>
+
+  <script src="../nav.js" data-root="../" data-discipline="calip" data-page="ba5"></script>
+  <script>
+    (function () {
+      const COMP_ID = 'BA5';
+
+      // 1. Bouton Valider BA5 synchronisé avec nav.js
+      function updateValidateBtn() {
+        const btn = document.getElementById('validate-comp-btn');
+        if (!btn || !window.COIPNav) return;
+        const done = window.COIPNav.isValidated(COMP_ID);
+        btn.className = 'btn ' + (done ? 'btn-success' : 'btn-primary');
+        btn.textContent = done ? '✓ Compétence BA5 validée' : '✓ Valider BA5';
+      }
+
+      // 2. Simulateur interactif Carré / Rectangle
+      let shape = 'rect';
+
+      function renderSimulator() {
+        const rangeL = document.getElementById('sim-range-L');
+        const rangeW = document.getElementById('sim-range-l');
+        const L = parseInt(rangeL.value, 10);
+        const l = shape === 'square' ? L : parseInt(rangeW.value, 10);
+
+        document.getElementById('sim-lbl-L').textContent = shape === 'square' ? 'Côté (c)' : 'Longueur (L)';
+        document.getElementById('sim-val-L').textContent = L + ' m';
+        document.getElementById('sim-val-l').textContent = l + ' m';
+        document.getElementById('sim-group-l').style.display = shape === 'square' ? 'none' : 'flex';
+
+        const P = shape === 'square' ? 4 * L : 2 * (L + l);
+        const A = L * l;
+
+        document.getElementById('sim-res-p').textContent = P + ' m';
+        document.getElementById('sim-calc-p').textContent = shape === 'square'
+          ? `P = 4 × ${L} = ${P} m`
+          : `P = 2 × (${L} + ${l}) = ${P} m`;
+        document.getElementById('sim-res-a').textContent = A + ' m²';
+        document.getElementById('sim-calc-a').textContent = `A = ${L} × ${l} = ${A} m²`;
+
+        // Dessin SVG proportionnel avec quadrillage 1m x 1m
+        const svg = document.getElementById('sim-svg');
+        const maxW = 330, maxH = 190;
+        const cell = Math.min(Math.floor(maxW / Math.max(L, 1)), Math.floor(maxH / Math.max(l, 1)), 28);
+        const rectW = L * cell;
+        const rectH = l * cell;
+        const x0 = Math.round((420 - rectW) / 2);
+        const y0 = Math.round((270 - rectH) / 2) + 6;
+
+        let html = '';
+        // Fond de la figure (aire)
+        html += `<rect x="${x0}" y="${y0}" width="${rectW}" height="${rectH}" fill="#10b981" fill-opacity="0.32"/>`;
+
+        // Quadrillage intérieur 1 m²
+        for (let i = 1; i < L; i++) {
+          const x = x0 + i * cell;
+          html += `<line x1="${x}" y1="${y0}" x2="${x}" y2="${y0 + rectH}" stroke="#34d399" stroke-opacity="0.6" stroke-width="1"/>`;
+        }
+        for (let j = 1; j < l; j++) {
+          const y = y0 + j * cell;
+          html += `<line x1="${x0}" y1="${y}" x2="${x0 + rectW}" y2="${y}" stroke="#34d399" stroke-opacity="0.6" stroke-width="1"/>`;
+        }
+
+        // Contour (périmètre)
+        html += `<rect x="${x0}" y="${y0}" width="${rectW}" height="${rectH}" fill="none" stroke="#38bdf8" stroke-width="4" rx="2"/>`;
+
+        // Étiquettes de cotes
+        html += `<text x="${x0 + rectW / 2}" y="${y0 - 10}" text-anchor="middle" font-size="14" font-weight="800" fill="#38bdf8">${L} m</text>`;
+        html += `<text x="${x0 + rectW + 12}" y="${y0 + rectH / 2 + 5}" text-anchor="start" font-size="14" font-weight="800" fill="#38bdf8">${l} m</text>`;
+
+        // Étiquette centrale aire
+        html += `<rect x="${x0 + rectW / 2 - 34}" y="${y0 + rectH / 2 - 13}" width="68" height="26" rx="6" fill="#0f172a" fill-opacity="0.82"/>`;
+        html += `<text x="${x0 + rectW / 2}" y="${y0 + rectH / 2 + 5}" text-anchor="middle" font-size="13" font-weight="900" fill="#6ee7b7">${A} m²</text>`;
+
+        svg.innerHTML = html;
+      }
+
+      function initSimulator() {
+        document.querySelectorAll('.sim-tab').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            shape = btn.dataset.shape;
+            document.querySelectorAll('.sim-tab').forEach(function (b) {
+              b.classList.toggle('is-active', b === btn);
+            });
+            const rangeL = document.getElementById('sim-range-L');
+            if (shape === 'square' && parseInt(rangeL.value, 10) > 8) {
+              rangeL.value = 6;
+            }
+            rangeL.max = shape === 'square' ? 8 : 12;
+            renderSimulator();
+          });
+        });
+        document.getElementById('sim-range-L').addEventListener('input', renderSimulator);
+        document.getElementById('sim-range-l').addEventListener('input', renderSimulator);
+        renderSimulator();
+      }
+
+      // 3. Exercice 1 : Périmètre ou Aire ?
+      const EX1_DATA = [
+        { q: 'Acheter du grillage pour entourer complètement un jardin.', ans: 'P', why: 'Le grillage fait le tour du jardin → c’est le Périmètre (en m).' },
+        { q: 'Calculer la quantité de carrelage nécessaire pour couvrir le sol d’une cuisine.', ans: 'A', why: 'Le carrelage recouvre toute la surface intérieure → c’est l’Aire (en m²).' },
+        { q: 'Poser des plinthes tout autour des murs d’une chambre.', ans: 'P', why: 'Les plinthes suivent le contour de la pièce → c’est le Périmètre (en m).' },
+        { q: 'Savoir combien de mètres carrés de gazon il faut tondre.', ans: 'A', why: 'Le gazon occupe toute la surface du terrain → c’est l’Aire (en m²).' }
+      ];
+
+      function initEx1() {
+        const container = document.getElementById('ex1-container');
+        if (!container) return;
+        const results = new Array(EX1_DATA.length).fill(null);
+
+        container.innerHTML = EX1_DATA.map(function (item, idx) {
+          return `
+            <div class="exo-item">
+              <div style="font-weight:700;">${idx + 1}. ${item.q}</div>
+              <div class="choice-row">
+                <button type="button" class="choice-btn" data-ex1="${idx}" data-val="P">➰ Périmètre</button>
+                <button type="button" class="choice-btn" data-ex1="${idx}" data-val="A">🟩 Aire</button>
+                <span class="exo-feedback" id="ex1-fb-${idx}"></span>
+              </div>
+            </div>`;
+        }).join('');
+
+        container.querySelectorAll('[data-ex1]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            const idx = parseInt(btn.dataset.ex1, 10);
+            const ok = btn.dataset.val === EX1_DATA[idx].ans;
+            results[idx] = ok;
+
+            container.querySelectorAll(`[data-ex1="${idx}"]`).forEach(function (b) {
+              b.classList.remove('is-ok', 'is-err');
+            });
+            btn.classList.add(ok ? 'is-ok' : 'is-err');
+
+            const fb = document.getElementById('ex1-fb-' + idx);
+            fb.className = 'exo-feedback ' + (ok ? 'is-ok' : 'is-err');
+            fb.textContent = (ok ? '✓ ' : '✗ ') + EX1_DATA[idx].why;
+
+            const score = results.filter(Boolean).length;
+            document.getElementById('ex1-score').textContent = score + ' / ' + EX1_DATA.length;
+          });
+        });
+      }
+
+      // 4. Exercice 2 : Calculs auto-corrigés BA5
+      const EX2_DATA = [
+        { q: 'Carré de 6 cm de côté — Calculez son périmètre :', ans: 24, unit: 'cm', hint: 'P = 4 × c = 4 × 6 = 24 cm.' },
+        { q: 'Carré de 6 cm de côté — Calculez son aire :', ans: 36, unit: 'cm²', hint: 'A = c × c = 6 × 6 = 36 cm².' },
+        { q: 'Jardin rectangulaire de 12 m de long et 8 m de large — Longueur de clôture pour l’entourer ?', ans: 40, unit: 'm', hint: 'Périmètre : P = 2 × (12 + 8) = 2 × 20 = 40 m.' },
+        { q: 'Même jardin rectangulaire (12 m × 8 m) — Surface de gazon à tondre ?', ans: 96, unit: 'm²', hint: 'Aire : A = 12 × 8 = 96 m².' },
+        { q: 'Une table carrée mesure 1,5 m de côté. Quel est son périmètre ?', ans: 6, unit: 'm', hint: 'P = 4 × 1,5 = 6 m.' },
+        { q: 'Une plaque métallique rectangulaire mesure 25 cm sur 10 cm. Quelle est son aire ?', ans: 250, unit: 'cm²', hint: 'A = 25 × 10 = 250 cm².' },
+        { q: 'Un atelier rectangulaire mesure 9 m de long et 6,5 m de large. Quelle est sa surface au sol ?', ans: 58.5, unit: 'm²', hint: 'A = 9 × 6,5 = 58,5 m².' },
+        { q: 'Un carré a un périmètre de 20 cm. Quelle est la longueur d’un seul côté ?', ans: 5, unit: 'cm', hint: 'Les 4 côtés sont égaux : c = 20 ÷ 4 = 5 cm.' }
+      ];
+
+      function initEx2() {
+        const container = document.getElementById('ex2-container');
+        if (!container) return;
+
+        container.innerHTML = EX2_DATA.map(function (ex, idx) {
+          return `
+            <div class="exo-item">
+              <div style="font-weight:700;">${idx + 1}. ${ex.q}</div>
+              <div class="exo-row">
+                <input type="text" inputmode="decimal" class="exo-input" id="ex2-in-${idx}" placeholder="Votre réponse">
+                <span style="font-weight:800;color:var(--text-muted);">${ex.unit}</span>
+                <button type="button" class="btn btn-primary btn-sm" data-ex2-check="${idx}">Vérifier</button>
+                <button type="button" class="btn btn-secondary btn-sm" data-ex2-hint="${idx}">💡 Indice</button>
+                <span class="exo-feedback" id="ex2-fb-${idx}"></span>
+              </div>
+              <div class="exo-hint" id="ex2-hint-${idx}">${ex.hint}</div>
+            </div>`;
+        }).join('');
+
+        function checkOne(idx) {
+          const inp = document.getElementById('ex2-in-' + idx);
+          const fb = document.getElementById('ex2-fb-' + idx);
+          const raw = inp.value.trim().replace(',', '.').replace(/\s+/g, '');
+          const num = parseFloat(raw);
+          inp.classList.remove('is-ok', 'is-err');
+          if (raw === '' || isNaN(num)) {
+            fb.className = 'exo-feedback is-err';
+            fb.textContent = 'Entrez un nombre.';
+            return false;
+          }
+          const ok = Math.abs(num - EX2_DATA[idx].ans) < 1e-6;
+          inp.classList.add(ok ? 'is-ok' : 'is-err');
+          fb.className = 'exo-feedback ' + (ok ? 'is-ok' : 'is-err');
+          fb.textContent = ok ? '✓ Exact !' : '✗ Incorrect, vérifiez votre formule.';
+          return ok;
+        }
+
+        function updateScore() {
+          let ok = 0;
+          EX2_DATA.forEach(function (_, idx) {
+            const inp = document.getElementById('ex2-in-' + idx);
+            if (inp && inp.classList.contains('is-ok')) ok++;
+          });
+          document.getElementById('ex2-score').textContent = 'Score : ' + ok + ' / ' + EX2_DATA.length;
+        }
+
+        container.querySelectorAll('[data-ex2-check]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            checkOne(parseInt(btn.dataset.ex2Check, 10));
+            updateScore();
+          });
+        });
+
+        container.querySelectorAll('[data-ex2-hint]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            const el = document.getElementById('ex2-hint-' + btn.dataset.ex2Hint);
+            if (el) el.classList.toggle('is-open');
+          });
+        });
+
+        document.getElementById('ex2-check-all').addEventListener('click', function () {
+          EX2_DATA.forEach(function (_, idx) { checkOne(idx); });
+          updateScore();
+        });
+
+        document.getElementById('ex2-reset').addEventListener('click', function () {
+          EX2_DATA.forEach(function (_, idx) {
+            const inp = document.getElementById('ex2-in-' + idx);
+            const fb = document.getElementById('ex2-fb-' + idx);
+            const hint = document.getElementById('ex2-hint-' + idx);
+            inp.value = '';
+            inp.classList.remove('is-ok', 'is-err');
+            fb.textContent = '';
+            hint.classList.remove('is-open');
+          });
+          updateScore();
+        });
+      }
+
+      document.addEventListener('DOMContentLoaded', function () {
+        updateValidateBtn();
+        const vBtn = document.getElementById('validate-comp-btn');
+        if (vBtn) {
+          vBtn.addEventListener('click', function () {
+            if (window.COIPNav) window.COIPNav.toggleValidated(COMP_ID);
+          });
+        }
+        initSimulator();
+        initEx1();
+        initEx2();
+      });
+
+      window.addEventListener('coip:progress-updated', updateValidateBtn);
+    })();
+  </script>
+</body>
+</html>

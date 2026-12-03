@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EL3 — Utiliser des unités pour représenter ou comparer des grandeurs | CALIP · COIP</title>
+  <link rel="stylesheet" href="../style.css">
+  <style>
+    /* ======================================================================
+       Styles spécifiques à EL3 (Comparaison de grandeurs, conversions, atelier)
+       ====================================================================== */
+    .rule-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.9rem;
+      margin-bottom: 1rem;
+    }
+    .rule-card {
+      padding: 1rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--bg-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+    .rule-card h3 {
+      margin: 0;
+      font-size: 0.98rem;
+      color: var(--el);
+    }
+
+    .conv-table-wrap { overflow-x: auto; }
+    .conv-table {
+      width: 100%;
+      min-width: 520px;
+      border-collapse: collapse;
+      text-align: center;
+      font-size: 0.9rem;
+    }
+    .conv-table th {
+      background: #0f172a;
+      color: #ffffff;
+      padding: 0.55rem 0.35rem;
+      border: 1px solid #334155;
+      font-weight: 800;
+    }
+    .conv-table th.is-base {
+      background: var(--el);
+      color: #ffffff;
+    }
+    .conv-table td {
+      padding: 0.55rem 0.35rem;
+      border: 1px solid var(--border);
+      background: #ffffff;
+      font-size: 0.84rem;
+      color: var(--text-muted);
+    }
+    .conv-table td.is-base {
+      background: var(--el-bg);
+      color: var(--el);
+      font-weight: 800;
+    }
+
+    .cmp-lab {
+      padding: 1.15rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--bg-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+    }
+    .cmp-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.55rem;
+    }
+    .cmp-sym-badge {
+      min-width: 52px;
+      height: 42px;
+      border-radius: 10px;
+      background: var(--el-bg);
+      border: 2px solid var(--el-border);
+      color: var(--el);
+      font-size: 1.3rem;
+      font-weight: 900;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .cmp-explain {
+      padding: 0.75rem 0.95rem;
+      border-radius: 10px;
+      background: #0f172a;
+      color: #f8fafc;
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+    .cmp-explain strong { color: #fcd34d; }
+
+    .exo-unit {
+      font-weight: 800;
+      color: var(--text-muted);
+      font-size: 0.92rem;
+    }
+
+    @media (max-width: 767px) {
+      .rule-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="coip-layout">
+    <aside id="coip-sidebar"></aside>
+
+    <div class="coip-main">
+      <header class="coip-mobile-bar no-print">
+        <div class="brand">
+          <span class="sb-logo" style="width:30px;height:30px;font-size:0.7rem;">COIP</span>
+          <span>CALIP · EL3</span>
+        </div>
+        <button id="coip-open-sidebar" type="button" class="coip-burger" aria-label="Ouvrir le menu">☰ Menu</button>
+      </header>
+
+      <main class="coip-container">
+        <nav class="breadcrumb no-print" aria-label="Fil d'Ariane">
+          <a href="../index.html">Accueil COIP</a>
+          <span class="sep">›</span>
+          <a href="index.html">CALIP</a>
+          <span class="sep">›</span>
+          <span class="current">EL3 — Unités et comparaison de grandeurs</span>
+        </nav>
+
+        <!-- En-tête de compétence -->
+        <section class="card page-header">
+          <div>
+            <span class="badge badge-el">EL — Élémentaire · EL3</span>
+            <h1>Utiliser des unités pour représenter ou comparer des grandeurs</h1>
+            <p>Convertir dans la même unité avant de comparer ou d'additionner des longueurs, des masses et des capacités, et résoudre des problèmes concrets.</p>
+          </div>
+          <div class="header-actions no-print">
+            <button type="button" class="btn btn-secondary" onclick="window.print()">🖨️ Imprimer cette fiche</button>
+            <button id="validate-comp-btn" type="button" class="btn btn-primary">✓ Valider EL3</button>
+          </div>
+        </section>
+
+        <!-- Onglets Fiche explicative / Exercices interactifs -->
+        <div class="tabs-bar no-print" role="tablist">
+          <button type="button" class="tab-btn is-active" data-tab-target="panel-cours" role="tab">📖 Fiche explicative</button>
+          <button type="button" class="tab-btn" data-tab-target="panel-exos" role="tab">✏️ Exercices interactifs</button>
+        </div>
+
+        <!-- ===============================================================
+             ONGLET 1 : FICHE EXPLICATIVE
+             =============================================================== -->
+        <div id="panel-cours" class="tab-panel is-active">
+          <!-- 1. Règle d'or pour comparer ou additionner -->
+          <section class="card">
+            <h2>1. L'essentiel à retenir : même unité obligatoire</h2>
+            <p style="margin-top:0;color:var(--text-muted);">
+              On ne compare et on n'additionne jamais directement deux grandeurs exprimées dans des <strong>unités différentes</strong> : on les convertit d'abord dans la <strong>même unité</strong>.
+            </p>
+
+            <div class="rule-grid">
+              <div class="rule-card">
+                <h3>Comparer deux grandeurs</h3>
+                <p style="margin:0;font-size:0.86rem;color:var(--text-muted);">
+                  Convertissez les deux valeurs dans la même unité (ex. en <code>cm</code>), puis comparez les nombres.
+                </p>
+                <div class="callout" style="margin:0;padding:0.65rem 0.8rem;">
+                  <code>1,8 m = 180 cm</code> et <code>175 cm</code> → <strong>1,8 m &gt; 175 cm</strong>.
+                </div>
+              </div>
+
+              <div class="rule-card">
+                <h3>Additionner ou vérifier un dépassement</h3>
+                <p style="margin:0;font-size:0.86rem;color:var(--text-muted);">
+                  Mettez toutes les quantités dans la même unité (ex. en <code>g</code> ou en <code>cL</code>) avant d'additionner.
+                </p>
+                <div class="callout callout-tip" style="margin:0;padding:0.65rem 0.8rem;">
+                  <code>75 cL + 0,5 L = 75 cL + 50 cL = 125 cL</code> (soit <code>1,25 L</code>).
+                </div>
+              </div>
+            </div>
+
+            <!-- Tableau de conversion -->
+            <div class="conv-table-wrap">
+              <table class="conv-table">
+                <thead>
+                  <tr>
+                    <th>kilo (×1 000)</th>
+                    <th>hecto (×100)</th>
+                    <th>déca (×10)</th>
+                    <th class="is-base">Unité (×1)</th>
+                    <th>déci (÷10)</th>
+                    <th>centi (÷100)</th>
+                    <th>milli (÷1 000)</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>km</strong></td>
+                    <td>hm</td>
+                    <td>dam</td>
+                    <td class="is-base">m</td>
+                    <td>dm</td>
+                    <td><strong>cm</strong></td>
+                    <td><strong>mm</strong></td>
+                  </tr>
+                  <tr>
+                    <td><strong>kg</strong></td>
+                    <td>hg</td>
+                    <td>dag</td>
+                    <td class="is-base">g</td>
+                    <td>dg</td>
+                    <td>cg</td>
+                    <td><strong>mg</strong></td>
+                  </tr>
+                  <tr>
+                    <td>kL</td>
+                    <td>hL</td>
+                    <td>daL</td>
+                    <td class="is-base">L</td>
+                    <td>dL</td>
+                    <td><strong>cL</strong></td>
+                    <td><strong>mL</strong></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <!-- 2. Comparateur de grandeurs interactif -->
+          <section class="card no-print">
+            <h2>2. Comparateur interactif de grandeurs</h2>
+            <p style="margin-top:0;color:var(--text-muted);">
+              Comparez deux mesures avec leurs unités et visualisez la conversion dans une unité commune.
+            </p>
+
+            <div class="cmp-lab">
+              <div class="cmp-row">
+                <input type="text" inputmode="decimal" class="exo-input" id="cmp-val-a" value="1,8" aria-label="Première valeur">
+                <select class="unit-select" id="cmp-unit-a" style="min-width:90px;">
+                  <option value="km">km</option>
+                  <option value="m" selected>m</option>
+                  <option value="cm">cm</option>
+                  <option value="mm">mm</option>
+                  <option value="kg">kg</option>
+                  <option value="g">g</option>
+                  <option value="L">L</option>
+                  <option value="cL">cL</option>
+                  <option value="mL">mL</option>
+                </select>
+
+                <span class="cmp-sym-badge" id="cmp-sym">&gt;</span>
+
+                <input type="text" inputmode="decimal" class="exo-input" id="cmp-val-b" value="175" aria-label="Deuxième valeur">
+                <select class="unit-select" id="cmp-unit-b" style="min-width:90px;">
+                  <option value="km">km</option>
+                  <option value="m">m</option>
+                  <option value="cm" selected>cm</option>
+                  <option value="mm">mm</option>
+                  <option value="kg">kg</option>
+                  <option value="g">g</option>
+                  <option value="L">L</option>
+                  <option value="cL">cL</option>
+                  <option value="mL">mL</option>
+                </select>
+
+                <button type="button" class="btn btn-secondary btn-sm" data-cmp-preset="1,8|m|175|cm">Ex. 1,8 m / 175 cm</button>
+                <button type="button" class="btn btn-secondary btn-sm" data-cmp-preset="75|cL|0,5|L">Ex. 75 cL / 0,5 L</button>
+              </div>
+
+              <div class="cmp-explain" id="cmp-explain">
+                En base : <strong>180</strong> et <strong>175</strong> → <strong>1,8 m &gt; 175 cm</strong>.
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <!-- ===============================================================
+             ONGLET 2 : EXERCICES INTERACTIFS
+             =============================================================== -->
+        <div id="panel-exos" class="tab-panel">
+          <section class="card">
+            <div class="page-header" style="margin-bottom:1rem;">
+              <div>
+                <h2 style="margin:0;">Exercices de comparaison et conversion (EL3)</h2>
+                <p style="margin:0.2rem 0 0;font-size:0.88rem;color:var(--text-muted);">
+                  Virgule et point sont acceptés pour les nombres décimaux.
+                </p>
+              </div>
+              <div class="header-actions">
+                <span id="exo-global-score" class="badge badge-el">Score : 0 / 5</span>
+                <button type="button" class="btn btn-primary btn-sm" id="check-all-exos">✓ Tout vérifier</button>
+                <button type="button" class="btn btn-secondary btn-sm" id="reset-all-exos">Réinitialiser</button>
+              </div>
+            </div>
+
+            <div class="exo-list" id="el3-exos-container"></div>
+          </section>
+        </div>
+
+        <!-- Navigation bas de page -->
+        <nav class="pager-bar no-print">
+          <a href="el2.html" class="btn btn-secondary">← Compétence précédente : EL2</a>
+          <a href="el4.html" class="btn btn-primary">Compétence suivante : EL4 →</a>
+        </nav>
+      </main>
+    </div>
+  </div>
+
+  <script src="../nav.js" data-root="../" data-discipline="calip" data-page="el3"></script>
+  <script>
+    (function () {
+      const COMP_ID = 'EL3';
+
+      function updateValidateBtn() {
+        const btn = document.getElementById('validate-comp-btn');
+        if (!btn || !window.COIPNav) return;
+        const done = window.COIPNav.isValidated(COMP_ID);
+        btn.className = 'btn ' + (done ? 'btn-success' : 'btn-primary');
+        btn.textContent = done ? '✓ Compétence EL3 validée' : '✓ Valider EL3';
+      }
+
+      const UNIT_META = {
+        km: { fam: 'len', toBase: 1000, baseUnit: 'm' },
+        m:  { fam: 'len', toBase: 1,    baseUnit: 'm' },
+        cm: { fam: 'len', toBase: 0.01, baseUnit: 'm' },
+        mm: { fam: 'len', toBase: 0.001,baseUnit: 'm' },
+        kg: { fam: 'mas', toBase: 1000, baseUnit: 'g' },
+        g:  { fam: 'mas', toBase: 1,    baseUnit: 'g' },
+        L:  { fam: 'cap', toBase: 1,    baseUnit: 'L' },
+        cL: { fam: 'cap', toBase: 0.01, baseUnit: 'L' },
+        mL: { fam: 'cap', toBase: 0.001,baseUnit: 'L' }
+      };
+
+      function parseNum(raw) {
+        if (!raw) return NaN;
+        return parseFloat(String(raw).trim().replace(',', '.').replace(/\s+/g, ''));
+      }
+
+      function fmtFr(n) {
+        return String(Math.round(n * 1e6) / 1e6).replace('.', ',');
+      }
+
+      // 1. Comparateur interactif
+      function updateCmp() {
+        const rawA = document.getElementById('cmp-val-a').value.trim();
+        const rawB = document.getElementById('cmp-val-b').value.trim();
+        const uA = document.getElementById('cmp-unit-a').value;
+        const uB = document.getElementById('cmp-unit-b').value;
+        const a = parseNum(rawA);
+        const b = parseNum(rawB);
+        const symEl = document.getElementById('cmp-sym');
+        const expEl = document.getElementById('cmp-explain');
+
+        if (isNaN(a) || isNaN(b)) {
+          symEl.textContent = '?';
+          expEl.textContent = 'Entrez deux nombres valides.';
+          return;
+        }
+
+        const mA = UNIT_META[uA];
+        const mB = UNIT_META[uB];
+        if (mA.fam !== mB.fam) {
+          symEl.textContent = '≠';
+          expEl.innerHTML = `Impossible de comparer directement des grandeurs de familles différentes (<strong>${uA}</strong> et <strong>${uB}</strong>).`;
+          return;
+        }
+
+        const baseA = a * mA.toBase;
+        const baseB = b * mB.toBase;
+        const diff = baseA - baseB;
+        let sym = '=';
+        if (Math.abs(diff) < 1e-9) sym = '=';
+        else if (baseA < baseB) sym = '&lt;';
+        else sym = '&gt;';
+
+        symEl.innerHTML = sym;
+        expEl.innerHTML = `En ${mA.baseUnit} : <strong>${fmtFr(baseA)} ${mA.baseUnit}</strong> et <strong>${fmtFr(baseB)} ${mB.baseUnit}</strong> → <strong>${rawA} ${uA} ${sym} ${rawB} ${uB}</strong>.`;
+      }
+
+      function initCmp() {
+        ['cmp-val-a', 'cmp-val-b', 'cmp-unit-a', 'cmp-unit-b'].forEach(function (id) {
+          document.getElementById(id).addEventListener('input', updateCmp);
+          document.getElementById(id).addEventListener('change', updateCmp);
+        });
+        document.querySelectorAll('[data-cmp-preset]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            const p = btn.dataset.cmpPreset.split('|');
+            document.getElementById('cmp-val-a').value = p[0];
+            document.getElementById('cmp-unit-a').value = p[1];
+            document.getElementById('cmp-val-b').value = p[2];
+            document.getElementById('cmp-unit-b').value = p[3];
+            updateCmp();
+          });
+        });
+        updateCmp();
+      }
+
+      // 2. Exercices auto-corrigés EL3
+      const EXOS = [
+        {
+          q: 'Quel est le plus grand câble (en cm) ? Un câble mesure 1,8 m et l’autre 175 cm. Donnez la longueur du plus grand en cm :',
+          ans: 180,
+          unit: 'cm',
+          hint: '1,8 m = 1,8 × 100 = 180 cm, ce qui est plus grand que 175 cm.'
+        },
+        {
+          q: 'Convertissez tout en grammes puis calculez la masse totale : 1,2 kg + 450 g + 0,35 kg =',
+          ans: 2000,
+          unit: 'g',
+          hint: '1,2 kg = 1 200 g ; 0,35 kg = 350 g. Total : 1 200 + 450 + 350 = 2 000 g (soit 2 kg).'
+        },
+        {
+          q: 'On verse 75 cL d’eau et 0,5 L de sirop. Quelle quantité totale (en cL) obtient-on ?',
+          ans: 125,
+          unit: 'cL',
+          hint: '0,5 L = 50 cL. Total : 75 + 50 = 125 cL (soit 1,25 L, donc pas de débordement dans 1,5 L).'
+        },
+        {
+          q: 'Une poutre mesure 2,4 m et une autre 185 cm. Quelle est la différence de longueur (en cm) ?',
+          ans: 55,
+          unit: 'cm',
+          hint: '2,4 m = 240 cm. Différence : 240 − 185 = 55 cm.'
+        },
+        {
+          q: 'Un sac contient 2,5 kg de farine. On en prélève 800 g. Combien reste-t-il de grammes ?',
+          ans: 1700,
+          unit: 'g',
+          hint: '2,5 kg = 2 500 g. Reste : 2 500 − 800 = 1 700 g.'
+        }
+      ];
+
+      function initExos() {
+        const container = document.getElementById('el3-exos-container');
+        if (!container) return;
+
+        container.innerHTML = EXOS.map(function (ex, idx) {
+          return `
+            <div class="exo-item">
+              <div style="font-weight:700;">${idx + 1}. ${ex.q}</div>
+              <div class="exo-row">
+                <input type="text" inputmode="decimal" class="exo-input" id="exo-in-${idx}" placeholder="Réponse">
+                <span class="exo-unit">${ex.unit}</span>
+                <button type="button" class="btn btn-primary btn-sm" data-check-one="${idx}">Vérifier</button>
+                <button type="button" class="btn btn-secondary btn-sm" data-hint-one="${idx}">💡 Indice</button>
+                <span class="exo-feedback" id="exo-fb-${idx}"></span>
+              </div>
+              <div class="exo-hint" id="exo-hint-${idx}">${ex.hint}</div>
+            </div>`;
+        }).join('');
+
+        function checkOne(idx) {
+          const inp = document.getElementById('exo-in-' + idx);
+          const fb = document.getElementById('exo-fb-' + idx);
+          const num = parseNum(inp.value);
+          inp.classList.remove('is-ok', 'is-err');
+          if (inp.value.trim() === '' || isNaN(num)) {
+            fb.className = 'exo-feedback is-err';
+            fb.textContent = 'Entrez un nombre.';
+            return false;
+          }
+          const ok = Math.abs(num - EXOS[idx].ans) < 1e-6;
+          inp.classList.add(ok ? 'is-ok' : 'is-err');
+          fb.className = 'exo-feedback ' + (ok ? 'is-ok' : 'is-err');
+          fb.textContent = ok ? '✓ Exact !' : '✗ Incorrect, convertissez d’abord dans la même unité.';
+          return ok;
+        }
+
+        function updateScore() {
+          let ok = 0;
+          EXOS.forEach(function (_, idx) {
+            const inp = document.getElementById('exo-in-' + idx);
+            if (inp && inp.classList.contains('is-ok')) ok++;
+          });
+          document.getElementById('exo-global-score').textContent = 'Score : ' + ok + ' / ' + EXOS.length;
+        }
+
+        container.querySelectorAll('[data-check-one]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            checkOne(parseInt(btn.dataset.checkOne, 10));
+            updateScore();
+          });
+        });
+
+        container.querySelectorAll('[data-hint-one]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            const el = document.getElementById('exo-hint-' + btn.dataset.hintOne);
+            if (el) el.classList.toggle('is-open');
+          });
+        });
+
+        document.getElementById('check-all-exos').addEventListener('click', function () {
+          EXOS.forEach(function (_, idx) { checkOne(idx); });
+          updateScore();
+        });
+
+        document.getElementById('reset-all-exos').addEventListener('click', function () {
+          EXOS.forEach(function (_, idx) {
+            const inp = document.getElementById('exo-in-' + idx);
+            const fb = document.getElementById('exo-fb-' + idx);
+            const hint = document.getElementById('exo-hint-' + idx);
+            inp.value = '';
+            inp.classList.remove('is-ok', 'is-err');
+            fb.textContent = '';
+            hint.classList.remove('is-open');
+          });
+          updateScore();
+        });
+      }
+
+      document.addEventListener('DOMContentLoaded', function () {
+        updateValidateBtn();
+        const vBtn = document.getElementById('validate-comp-btn');
+        if (vBtn) {
+          vBtn.addEventListener('click', function () {
+            if (window.COIPNav) window.COIPNav.toggleValidated(COMP_ID);
+          });
+        }
+        initCmp();
+        initExos();
+      });
+
+      window.addEventListener('coip:progress-updated', updateValidateBtn);
+    })();
+  </script>
+</body>
+</html>

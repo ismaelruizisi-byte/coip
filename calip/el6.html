@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EL6 — Résoudre une équation à une inconnue | CALIP · COIP</title>
+  <link rel="stylesheet" href="../style.css">
+  <style>
+    /* ======================================================================
+       Styles spécifiques à EL6 (Équations du 1er degré, balance, exercices)
+       ====================================================================== */
+    .rule-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.9rem;
+      margin-bottom: 1rem;
+    }
+    .rule-card {
+      padding: 1rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--bg-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+    }
+    .rule-card h3 {
+      margin: 0;
+      font-size: 1rem;
+      color: var(--el);
+    }
+
+    .eq-lab {
+      padding: 1.15rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--bg-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+    }
+    .eq-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.55rem;
+    }
+    .eq-display {
+      padding: 0.85rem 1rem;
+      border-radius: 10px;
+      background: #0f172a;
+      color: #f8fafc;
+      font-size: 0.92rem;
+      font-weight: 600;
+      line-height: 1.6;
+    }
+    .eq-display strong { color: #fcd34d; }
+
+    .exo-unit {
+      font-weight: 800;
+      color: var(--text-muted);
+      font-size: 0.92rem;
+    }
+
+    @media (max-width: 767px) {
+      .rule-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="coip-layout">
+    <aside id="coip-sidebar"></aside>
+
+    <div class="coip-main">
+      <header class="coip-mobile-bar no-print">
+        <div class="brand">
+          <span class="sb-logo" style="width:30px;height:30px;font-size:0.7rem;">COIP</span>
+          <span>CALIP · EL6</span>
+        </div>
+        <button id="coip-open-sidebar" type="button" class="coip-burger" aria-label="Ouvrir le menu">☰ Menu</button>
+      </header>
+
+      <main class="coip-container">
+        <nav class="breadcrumb no-print" aria-label="Fil d'Ariane">
+          <a href="../index.html">Accueil COIP</a>
+          <span class="sep">›</span>
+          <a href="index.html">CALIP</a>
+          <span class="sep">›</span>
+          <span class="current">EL6 — Équation à une inconnue</span>
+        </nav>
+
+        <!-- En-tête de compétence -->
+        <section class="card page-header">
+          <div>
+            <span class="badge badge-el">EL — Élémentaire · EL6</span>
+            <h1>Résoudre une équation à une inconnue</h1>
+            <p>Comprendre l'égalité et l'inconnue x, utiliser les opérations inverses pour isoler x et traduire un problème simple en équation.</p>
+          </div>
+          <div class="header-actions no-print">
+            <button type="button" class="btn btn-secondary" onclick="window.print()">🖨️ Imprimer cette fiche</button>
+            <button id="validate-comp-btn" type="button" class="btn btn-primary">✓ Valider EL6</button>
+          </div>
+        </section>
+
+        <!-- Onglets Fiche explicative / Exercices interactifs -->
+        <div class="tabs-bar no-print" role="tablist">
+          <button type="button" class="tab-btn is-active" data-tab-target="panel-cours" role="tab">📖 Fiche explicative</button>
+          <button type="button" class="tab-btn" data-tab-target="panel-exos" role="tab">✏️ Exercices interactifs</button>
+        </div>
+
+        <!-- ===============================================================
+             ONGLET 1 : FICHE EXPLICATIVE
+             =============================================================== -->
+        <div id="panel-cours" class="tab-panel is-active">
+          <!-- 1. Principes de résolution -->
+          <section class="card">
+            <h2>1. L'essentiel à retenir : isoler l'inconnue x</h2>
+            <p style="margin-top:0;color:var(--text-muted);">
+              Une équation est une égalité qui contient un nombre inconnu (souvent noté <strong>x</strong>). Résoudre l'équation, c'est trouver la valeur de <strong>x</strong> qui rend l'égalité vraie.
+            </p>
+
+            <div class="rule-grid">
+              <div class="rule-card">
+                <h3>Règle de la balance</h3>
+                <p style="margin:0;font-size:0.86rem;color:var(--text-muted);">
+                  Gardez l'égalité vraie en appliquant <strong>la même opération des deux côtés</strong> du signe <code>=</code> :
+                </p>
+                <div class="callout" style="margin:0;padding:0.65rem 0.8rem;">
+                  • Pour annuler <code>+ a</code>, on fait <code>− a</code>.<br>
+                  • Pour annuler <code>− a</code>, on fait <code>+ a</code>.<br>
+                  • Pour annuler <code>× a</code>, on divise par <code>a</code>.
+                </div>
+              </div>
+
+              <div class="rule-card">
+                <h3>Exemple détaillé à deux étapes</h3>
+                <p style="margin:0;font-size:0.86rem;color:var(--text-muted);">
+                  On enlève d'abord ce qui est ajouté/soustrait, puis on divise par le multiplicateur de <code>x</code> :
+                </p>
+                <div class="callout callout-tip" style="margin:0;padding:0.65rem 0.8rem;">
+                  <code>3x + 4 = 19</code><br>
+                  <code>3x = 19 − 4 = 15</code><br>
+                  <code>x = 15 ÷ 3 = 5</code>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- 2. Résolveur pas-à-pas interactif -->
+          <section class="card no-print">
+            <h2>2. Atelier interactif : étapes de résolution</h2>
+            <p style="margin-top:0;color:var(--text-muted);">
+              Sélectionnez une équation modèle pour observer chaque étape d'isolement de x.
+            </p>
+
+            <div class="eq-lab">
+              <div class="eq-controls">
+                <button type="button" class="btn btn-secondary btn-sm" data-eq-demo="add">x + 12 = 25</button>
+                <button type="button" class="btn btn-secondary btn-sm" data-eq-demo="mul">4x = 36</button>
+                <button type="button" class="btn btn-secondary btn-sm" data-eq-demo="sub">2x − 5 = 11</button>
+                <button type="button" class="btn btn-secondary btn-sm" data-eq-demo="mix">3x + 7 = 22</button>
+              </div>
+              <div class="eq-display" id="eq-demo-out">
+                Équation : <strong>3x + 7 = 22</strong><br>
+                Étape 1 : <strong>3x = 22 − 7 = 15</strong><br>
+                Étape 2 : <strong>x = 15 ÷ 3 = 5</strong>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <!-- ===============================================================
+             ONGLET 2 : EXERCICES INTERACTIFS
+             =============================================================== -->
+        <div id="panel-exos" class="tab-panel">
+          <section class="card">
+            <div class="page-header" style="margin-bottom:1rem;">
+              <div>
+                <h2 style="margin:0;">Exercices d'équations auto-corrigés (EL6)</h2>
+                <p style="margin:0.2rem 0 0;font-size:0.88rem;color:var(--text-muted);">
+                  Entrez uniquement la valeur numérique de <strong>x</strong>. Virgule et point sont acceptés.
+                </p>
+              </div>
+              <div class="header-actions">
+                <span id="exo-global-score" class="badge badge-el">Score : 0 / 5</span>
+                <button type="button" class="btn btn-primary btn-sm" id="check-all-exos">✓ Tout vérifier</button>
+                <button type="button" class="btn btn-secondary btn-sm" id="reset-all-exos">Réinitialiser</button>
+              </div>
+            </div>
+
+            <div class="exo-list" id="el6-exos-container"></div>
+          </section>
+        </div>
+
+        <!-- Navigation bas de page -->
+        <nav class="pager-bar no-print">
+          <a href="el5.html" class="btn btn-secondary">← Compétence précédente : EL5</a>
+          <a href="el7.html" class="btn btn-primary">Compétence suivante : EL7 →</a>
+        </nav>
+      </main>
+    </div>
+  </div>
+
+  <script src="../nav.js" data-root="../" data-discipline="calip" data-page="el6"></script>
+  <script>
+    (function () {
+      const COMP_ID = 'EL6';
+
+      function updateValidateBtn() {
+        const btn = document.getElementById('validate-comp-btn');
+        if (!btn || !window.COIPNav) return;
+        const done = window.COIPNav.isValidated(COMP_ID);
+        btn.className = 'btn ' + (done ? 'btn-success' : 'btn-primary');
+        btn.textContent = done ? '✓ Compétence EL6 validée' : '✓ Valider EL6';
+      }
+
+      function parseNum(raw) {
+        if (!raw) return NaN;
+        return parseFloat(String(raw).trim().replace(',', '.').replace(/\s+/g, ''));
+      }
+
+      // 1. Atelier étapes de résolution
+      const EQ_DEMOS = {
+        add: 'Équation : <strong>x + 12 = 25</strong><br>Étape 1 : on soustrait 12 des deux côtés → <strong>x = 25 − 12 = 13</strong>.',
+        mul: 'Équation : <strong>4x = 36</strong><br>Étape 1 : on divise par 4 des deux côtés → <strong>x = 36 ÷ 4 = 9</strong>.',
+        sub: 'Équation : <strong>2x − 5 = 11</strong><br>Étape 1 : <strong>2x = 11 + 5 = 16</strong><br>Étape 2 : <strong>x = 16 ÷ 2 = 8</strong>.',
+        mix: 'Équation : <strong>3x + 7 = 22</strong><br>Étape 1 : <strong>3x = 22 − 7 = 15</strong><br>Étape 2 : <strong>x = 15 ÷ 3 = 5</strong>.'
+      };
+
+      function initEqDemo() {
+        document.querySelectorAll('[data-eq-demo]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            const txt = EQ_DEMOS[btn.dataset.eqDemo];
+            if (txt) document.getElementById('eq-demo-out').innerHTML = txt;
+          });
+        });
+      }
+
+      // 2. Exercices auto-corrigés EL6
+      const EXOS = [
+        { q: 'Résolvez : x + 12 = 25 → x =', ans: 13, unit: '', hint: 'Faites 25 − 12 = 13.' },
+        { q: 'Résolvez : 4x = 36 → x =', ans: 9, unit: '', hint: 'Divisez 36 par 4 : 36 ÷ 4 = 9.' },
+        { q: 'Résolvez : 2x − 5 = 11 → x =', ans: 8, unit: '', hint: 'D’abord 2x = 11 + 5 = 16, puis x = 16 ÷ 2 = 8.' },
+        { q: 'Résolvez : 5x + 3 = 28 → x =', ans: 5, unit: '', hint: 'D’abord 5x = 28 − 3 = 25, puis x = 25 ÷ 5 = 5.' },
+        { q: 'Mise en équation : Je pense à un nombre x, je le multiplie par 3 et j’ajoute 7. Je trouve 22. Quel est ce nombre ?', ans: 5, unit: '', hint: 'L’équation est 3x + 7 = 22 → 3x = 15 → x = 5.' }
+      ];
+
+      function initExos() {
+        const container = document.getElementById('el6-exos-container');
+        if (!container) return;
+
+        container.innerHTML = EXOS.map(function (ex, idx) {
+          return `
+            <div class="exo-item">
+              <div style="font-weight:700;">${idx + 1}. ${ex.q}</div>
+              <div class="exo-row">
+                <input type="text" inputmode="decimal" class="exo-input" id="exo-in-${idx}" placeholder="Valeur de x">
+                ${ex.unit ? `<span class="exo-unit">${ex.unit}</span>` : ''}
+                <button type="button" class="btn btn-primary btn-sm" data-check-one="${idx}">Vérifier</button>
+                <button type="button" class="btn btn-secondary btn-sm" data-hint-one="${idx}">💡 Indice</button>
+                <span class="exo-feedback" id="exo-fb-${idx}"></span>
+              </div>
+              <div class="exo-hint" id="exo-hint-${idx}">${ex.hint}</div>
+            </div>`;
+        }).join('');
+
+        function checkOne(idx) {
+          const inp = document.getElementById('exo-in-' + idx);
+          const fb = document.getElementById('exo-fb-' + idx);
+          const num = parseNum(inp.value);
+          inp.classList.remove('is-ok', 'is-err');
+          if (inp.value.trim() === '' || isNaN(num)) {
+            fb.className = 'exo-feedback is-err';
+            fb.textContent = 'Entrez un nombre.';
+            return false;
+          }
+          const ok = Math.abs(num - EXOS[idx].ans) < 1e-6;
+          inp.classList.add(ok ? 'is-ok' : 'is-err');
+          fb.className = 'exo-feedback ' + (ok ? 'is-ok' : 'is-err');
+          fb.textContent = ok ? '✓ Exact !' : '✗ Incorrect, ouvrez l’indice pour vérifier les étapes.';
+          return ok;
+        }
+
+        function updateScore() {
+          let ok = 0;
+          EXOS.forEach(function (_, idx) {
+            const inp = document.getElementById('exo-in-' + idx);
+            if (inp && inp.classList.contains('is-ok')) ok++;
+          });
+          document.getElementById('exo-global-score').textContent = 'Score : ' + ok + ' / ' + EXOS.length;
+        }
+
+        container.querySelectorAll('[data-check-one]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            checkOne(parseInt(btn.dataset.checkOne, 10));
+            updateScore();
+          });
+        });
+
+        container.querySelectorAll('[data-hint-one]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            const el = document.getElementById('exo-hint-' + btn.dataset.hintOne);
+            if (el) el.classList.toggle('is-open');
+          });
+        });
+
+        document.getElementById('check-all-exos').addEventListener('click', function () {
+          EXOS.forEach(function (_, idx) { checkOne(idx); });
+          updateScore();
+        });
+
+        document.getElementById('reset-all-exos').addEventListener('click', function () {
+          EXOS.forEach(function (_, idx) {
+            const inp = document.getElementById('exo-in-' + idx);
+            const fb = document.getElementById('exo-fb-' + idx);
+            const hint = document.getElementById('exo-hint-' + idx);
+            inp.value = '';
+            inp.classList.remove('is-ok', 'is-err');
+            fb.textContent = '';
+            hint.classList.remove('is-open');
+          });
+          updateScore();
+        });
+      }
+
+      document.addEventListener('DOMContentLoaded', function () {
+        updateValidateBtn();
+        const vBtn = document.getElementById('validate-comp-btn');
+        if (vBtn) {
+          vBtn.addEventListener('click', function () {
+            if (window.COIPNav) window.COIPNav.toggleValidated(COMP_ID);
+          });
+        }
+        initEqDemo();
+        initExos();
+      });
+
+      window.addEventListener('coip:progress-updated', updateValidateBtn);
+    })();
+  </script>
+</body>
+</html>

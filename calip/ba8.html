@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BA8 — Concevoir et utiliser la notion de fraction simple | CALIP · COIP</title>
+  <link rel="stylesheet" href="../style.css">
+  <style>
+    /* ======================================================================
+       Styles spécifiques à BA8 (Fractions simples, visualiseur SVG, exercices)
+       ====================================================================== */
+    .frac-parts-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1rem;
+      margin-bottom: 1rem;
+    }
+    .frac-term-card {
+      padding: 1rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--bg-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+    .frac-term-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+    .frac-term-top h3 { margin: 0; font-size: 1rem; }
+
+    .usual-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 0.75rem;
+      margin-top: 0.65rem;
+    }
+    .usual-card {
+      padding: 0.85rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: #ffffff;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+    .usual-frac {
+      font-size: 1.25rem;
+      font-weight: 900;
+      color: var(--ba);
+    }
+    .usual-name {
+      font-weight: 700;
+      font-size: 0.88rem;
+      color: var(--text-main);
+    }
+    .usual-dec {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    /* Visualiseur interactif de fraction */
+    .frac-sim-wrap {
+      display: grid;
+      grid-template-columns: 250px 1fr;
+      gap: 1.25rem;
+      align-items: center;
+    }
+    .frac-svg-box {
+      background: #0f172a;
+      border-radius: 14px;
+      padding: 0.85rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid #1e293b;
+    }
+    .frac-svg-box svg {
+      width: 210px;
+      height: 210px;
+      display: block;
+    }
+    .frac-controls {
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+    }
+    .frac-sliders {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.75rem;
+    }
+    .frac-slider-box {
+      padding: 0.75rem;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--bg-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+    .frac-slider-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+    .frac-slider-box input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+    .frac-readout {
+      padding: 0.85rem 1rem;
+      border-radius: 10px;
+      background: var(--ba-bg);
+      border: 1px solid var(--ba-border);
+      color: var(--text-main);
+      font-size: 0.92rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+    .frac-readout strong { color: var(--ba); font-size: 1.05rem; }
+
+    .exo-unit {
+      font-weight: 800;
+      color: var(--text-muted);
+      font-size: 0.92rem;
+    }
+
+    @media (max-width: 820px) {
+      .frac-sim-wrap, .frac-parts-grid { grid-template-columns: 1fr; }
+      .usual-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 520px) {
+      .frac-sliders, .usual-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="coip-layout">
+    <aside id="coip-sidebar"></aside>
+
+    <div class="coip-main">
+      <header class="coip-mobile-bar no-print">
+        <div class="brand">
+          <span class="sb-logo" style="width:30px;height:30px;font-size:0.7rem;">COIP</span>
+          <span>CALIP · BA8</span>
+        </div>
+        <button id="coip-open-sidebar" type="button" class="coip-burger" aria-label="Ouvrir le menu">☰ Menu</button>
+      </header>
+
+      <main class="coip-container">
+        <nav class="breadcrumb no-print" aria-label="Fil d'Ariane">
+          <a href="../index.html">Accueil COIP</a>
+          <span class="sep">›</span>
+          <a href="index.html">CALIP</a>
+          <span class="sep">›</span>
+          <span class="current">BA8 — Fractions simples</span>
+        </nav>
+
+        <!-- En-tête de compétence -->
+        <section class="card page-header">
+          <div>
+            <span class="badge badge-ba">BA — Base (Obligatoire) · BA8</span>
+            <h1>Concevoir et utiliser la notion de fraction simple pour résoudre des problèmes réels</h1>
+            <p>Comprendre le numérateur et le dénominateur, lire et représenter une fraction d'un tout, reconnaître les fractions usuelles et calculer la fraction d'une quantité.</p>
+          </div>
+          <div class="header-actions no-print">
+            <button type="button" class="btn btn-secondary" onclick="window.print()">🖨️ Imprimer cette fiche</button>
+            <button id="validate-comp-btn" type="button" class="btn btn-primary">✓ Valider BA8</button>
+          </div>
+        </section>
+
+        <!-- Onglets Fiche explicative / Exercices interactifs -->
+        <div class="tabs-bar no-print" role="tablist">
+          <button type="button" class="tab-btn is-active" data-tab-target="panel-cours" role="tab">📖 Fiche explicative</button>
+          <button type="button" class="tab-btn" data-tab-target="panel-exos" role="tab">✏️ Exercices interactifs</button>
+        </div>
+
+        <!-- ===============================================================
+             ONGLET 1 : FICHE EXPLICATIVE
+             =============================================================== -->
+        <div id="panel-cours" class="tab-panel is-active">
+          <!-- 1. Comprendre une fraction simple -->
+          <section class="card">
+            <h2>1. L'essentiel à retenir : numérateur, dénominateur et fractions usuelles</h2>
+            <p style="margin-top:0;color:var(--text-muted);">
+              Une fraction <strong>a / b</strong> (avec <strong>b ≠ 0</strong>) représente une part d'un tout découpé en <strong>parts égales</strong> :
+            </p>
+
+            <div class="frac-parts-grid">
+              <div class="frac-term-card" style="border-left:4px solid #2563eb;">
+                <div class="frac-term-top">
+                  <h3>Numérateur (a — en haut)</h3>
+                  <span class="badge badge-ba">Parts prises</span>
+                </div>
+                <p style="margin:0;font-size:0.88rem;color:var(--text-muted);">
+                  Indique <strong>combien de parts égales on prend</strong> ou on considère (ex. : 3 parts mangées sur 8).
+                </p>
+              </div>
+
+              <div class="frac-term-card" style="border-left:4px solid #059669;">
+                <div class="frac-term-top">
+                  <h3>Dénominateur (b — en bas)</h3>
+                  <span class="badge badge-ok">Parts égales du tout</span>
+                </div>
+                <p style="margin:0;font-size:0.88rem;color:var(--text-muted);">
+                  Indique en <strong>combien de parts égales</strong> l'unité complète est partagée (ex. : une pizza coupée en 8 parts égales).
+                </p>
+              </div>
+            </div>
+
+            <div class="usual-grid">
+              <div class="usual-card">
+                <span class="usual-frac">1 / 2</span>
+                <span class="usual-name">La moitié</span>
+                <span class="usual-dec">0,5 (÷ 2)</span>
+              </div>
+              <div class="usual-card">
+                <span class="usual-frac">1 / 3</span>
+                <span class="usual-name">Le tiers</span>
+                <span class="usual-dec">÷ 3</span>
+              </div>
+              <div class="usual-card">
+                <span class="usual-frac">1 / 4</span>
+                <span class="usual-name">Le quart</span>
+                <span class="usual-dec">0,25 (÷ 4)</span>
+              </div>
+              <div class="usual-card">
+                <span class="usual-frac">3 / 4</span>
+                <span class="usual-name">Les trois quarts</span>
+                <span class="usual-dec">0,75 (÷ 4 × 3)</span>
+              </div>
+            </div>
+
+            <div class="callout" style="margin-top:1rem;">
+              <strong>Prendre une fraction d'une quantité :</strong><br>
+              On <strong>divise</strong> d'abord la quantité par le <strong>dénominateur</strong> (pour trouver la valeur d'une part), puis on <strong>multiplie</strong> par le <strong>numérateur</strong>.<br>
+              <em>Exemple :</em> pour prendre <strong>3 / 4</strong> de <strong>20 €</strong> → <code>(20 ÷ 4) × 3 = 5 × 3 = 15 €</code>.
+            </div>
+          </section>
+
+          <!-- 2. Visualiseur interactif de fraction -->
+          <section class="card no-print">
+            <h2>2. Visualiseur interactif : parts d'un disque</h2>
+            <p style="margin-top:0;color:var(--text-muted);">
+              Réglez le nombre de parts égales (dénominateur) et le nombre de parts colorées (numérateur) pour voir la fraction et ce qu'il reste.
+            </p>
+
+            <div class="frac-sim-wrap">
+              <div class="frac-svg-box">
+                <svg id="ba8-pie-svg" viewBox="0 0 210 210" aria-label="Disque partagé en parts égales"></svg>
+              </div>
+
+              <div class="frac-controls">
+                <div class="frac-sliders">
+                  <div class="frac-slider-box">
+                    <div class="frac-slider-top">
+                      <span>Parts prises (numérateur)</span>
+                      <span id="frac-num-val">3</span>
+                    </div>
+                    <input type="range" id="frac-num-range" min="0" max="8" value="3">
+                  </div>
+
+                  <div class="frac-slider-box">
+                    <div class="frac-slider-top">
+                      <span>Parts totales (dénominateur)</span>
+                      <span id="frac-den-val">8</span>
+                    </div>
+                    <input type="range" id="frac-den-range" min="2" max="12" value="8">
+                  </div>
+                </div>
+
+                <div class="frac-readout" id="frac-readout">
+                  <strong>Fraction représentée : 3 / 8</strong>
+                  <span>Parts colorées : 3 sur 8 · Parts restantes : 5 sur 8 (5 / 8).</span>
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <!-- ===============================================================
+             ONGLET 2 : EXERCICES INTERACTIFS
+             =============================================================== -->
+        <div id="panel-exos" class="tab-panel">
+          <!-- Exercice 1 : Écrire une fraction simple (ex. 3/8 ou 5/8) -->
+          <section class="card">
+            <div class="page-header" style="margin-bottom:1rem;">
+              <div>
+                <h2 style="margin:0;">Exercice 1 : Écrire la fraction correspondante</h2>
+                <p style="margin:0.2rem 0 0;font-size:0.88rem;color:var(--text-muted);">Répondez sous la forme <code>numérateur/dénominateur</code> (ex. <code>3/8</code>).</p>
+              </div>
+              <div class="header-actions">
+                <span id="ex1-score" class="badge badge-ba">Score : 0 / 4</span>
+                <button type="button" class="btn btn-primary btn-sm" id="ex1-check-all">✓ Tout vérifier</button>
+                <button type="button" class="btn btn-secondary btn-sm" id="ex1-reset">Réinitialiser</button>
+              </div>
+            </div>
+            <div class="exo-list" id="ex1-container"></div>
+          </section>
+
+          <!-- Exercice 2 : Prendre une fraction d'une quantité -->
+          <section class="card">
+            <div class="page-header" style="margin-bottom:1rem;">
+              <div>
+                <h2 style="margin:0;">Exercice 2 : Calculer la fraction d'une quantité</h2>
+                <p style="margin:0.2rem 0 0;font-size:0.88rem;color:var(--text-muted);">Divisez d'abord par le dénominateur, puis multipliez par le numérateur.</p>
+              </div>
+              <div class="header-actions">
+                <span id="ex2-score" class="badge badge-ba">Score : 0 / 5</span>
+                <button type="button" class="btn btn-primary btn-sm" id="ex2-check-all">✓ Tout vérifier</button>
+                <button type="button" class="btn btn-secondary btn-sm" id="ex2-reset">Réinitialiser</button>
+              </div>
+            </div>
+            <div class="exo-list" id="ex2-container"></div>
+          </section>
+        </div>
+
+        <!-- Navigation bas de page -->
+        <nav class="pager-bar no-print">
+          <a href="ba7.html" class="btn btn-secondary">← Compétence précédente : BA7</a>
+          <a href="el1.html" class="btn btn-primary">Niveau suivant : EL1 →</a>
+        </nav>
+      </main>
+    </div>
+  </div>
+
+  <script src="../nav.js" data-root="../" data-discipline="calip" data-page="ba8"></script>
+  <script>
+    (function () {
+      const COMP_ID = 'BA8';
+
+      function updateValidateBtn() {
+        const btn = document.getElementById('validate-comp-btn');
+        if (!btn || !window.COIPNav) return;
+        const done = window.COIPNav.isValidated(COMP_ID);
+        btn.className = 'btn ' + (done ? 'btn-success' : 'btn-primary');
+        btn.textContent = done ? '✓ Compétence BA8 validée' : '✓ Valider BA8';
+      }
+
+      // 1. Visualiseur SVG de fraction
+      function polarToCartesian(cx, cy, r, angleDeg) {
+        const rad = (angleDeg - 90) * Math.PI / 180;
+        return {
+          x: cx + r * Math.cos(rad),
+          y: cy + r * Math.sin(rad)
+        };
+      }
+
+      function slicePath(cx, cy, r, startDeg, endDeg) {
+        const start = polarToCartesian(cx, cy, r, startDeg);
+        const end = polarToCartesian(cx, cy, r, endDeg);
+        const largeArc = (endDeg - startDeg) > 180 ? 1 : 0;
+        return [
+          'M', cx, cy,
+          'L', start.x.toFixed(2), start.y.toFixed(2),
+          'A', r, r, 0, largeArc, 1, end.x.toFixed(2), end.y.toFixed(2),
+          'Z'
+        ].join(' ');
+      }
+
+      function renderFractionPie() {
+        const denRange = document.getElementById('frac-den-range');
+        const numRange = document.getElementById('frac-num-range');
+        if (!denRange || !numRange) return;
+
+        const den = parseInt(denRange.value, 10);
+        numRange.max = den;
+        if (parseInt(numRange.value, 10) > den) {
+          numRange.value = den;
+        }
+        const num = parseInt(numRange.value, 10);
+
+        document.getElementById('frac-den-val').textContent = den;
+        document.getElementById('frac-num-val').textContent = num;
+
+        const svg = document.getElementById('ba8-pie-svg');
+        const cx = 105, cy = 105, r = 90;
+        const step = 360 / den;
+        let html = '';
+
+        if (num === den) {
+          html += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="#3b82f6" stroke="#0f172a" stroke-width="2"/>`;
+          for (let i = 0; i < den; i++) {
+            const p = polarToCartesian(cx, cy, r, i * step);
+            html += `<line x1="${cx}" y1="${cy}" x2="${p.x.toFixed(2)}" y2="${p.y.toFixed(2)}" stroke="#0f172a" stroke-width="2"/>`;
+          }
+        } else {
+          for (let i = 0; i < den; i++) {
+            const a1 = i * step;
+            const a2 = (i + 1) * step;
+            const filled = i < num;
+            html += `<path d="${slicePath(cx, cy, r, a1, a2)}" fill="${filled ? '#3b82f6' : '#1e293b'}" stroke="#0f172a" stroke-width="2"/>`;
+          }
+        }
+
+        html += `<circle cx="${cx}" cy="${cy}" r="3.5" fill="#ffffff"/>`;
+        svg.innerHTML = html;
+
+        const rem = den - num;
+        document.getElementById('frac-readout').innerHTML = `
+          <strong>Fraction représentée : ${num} / ${den}</strong>
+          <span>Parts colorées : <strong>${num}</strong> sur ${den} · Parts restantes : <strong>${rem}</strong> sur ${den} (<strong>${rem} / ${den}</strong>).</span>
+        `;
+      }
+
+      function initFractionSim() {
+        document.getElementById('frac-den-range').addEventListener('input', renderFractionPie);
+        document.getElementById('frac-num-range').addEventListener('input', renderFractionPie);
+        renderFractionPie();
+      }
+
+      // 2. Exercice 1 : Écrire une fraction simple
+      function parseFractionInput(raw) {
+        const s = raw.trim().replace(/\s+/g, '');
+        const m = s.match(/^(\d+)\s*\/\s*(\d+)$/);
+        if (!m) return null;
+        const n = parseInt(m[1], 10);
+        const d = parseInt(m[2], 10);
+        if (d === 0) return null;
+        return { n: n, d: d, val: n / d };
+      }
+
+      const EX1_DATA = [
+        {
+          q: 'Une pizza est coupée en 8 parts égales. Marc mange 3 parts. Quelle fraction de la pizza a-t-il mangée ?',
+          check: function (f) { return Math.abs(f.val - 3 / 8) < 1e-9; },
+          hint: '3 parts prises sur 8 parts égales → 3/8.'
+        },
+        {
+          q: 'Même pizza (8 parts égales, 3 parts mangées) : quelle fraction de la pizza reste-t-il ?',
+          check: function (f) { return Math.abs(f.val - 5 / 8) < 1e-9; },
+          hint: 'Il reste 8 − 3 = 5 parts sur 8 parts égales → 5/8.'
+        },
+        {
+          q: 'Une tablette de chocolat compte 10 carreaux. Léa en mange 4 carreaux. Quelle fraction de la tablette a-t-elle mangée ?',
+          check: function (f) { return Math.abs(f.val - 4 / 10) < 1e-9; },
+          hint: '4 carreaux sur 10 → 4/10 (ou 2/5).'
+        },
+        {
+          q: 'Sur un parcours de 6 km, un cycliste a déjà parcouru 3 km. Quelle fraction du trajet a-t-il effectuée ?',
+          check: function (f) { return Math.abs(f.val - 3 / 6) < 1e-9; },
+          hint: '3 km sur 6 km correspond à la moitié du trajet → 3/6 (ou 1/2).'
+        }
+      ];
+
+      // 3. Exercice 2 : Fraction d'une quantité
+      const EX2_DATA = [
+        {
+          q: 'Un réservoir de 60 L est rempli aux 3/4. Combien de litres contient-il ?',
+          ans: 45,
+          unit: 'L',
+          hint: 'Calculez (60 ÷ 4) × 3 = 15 × 3 = 45 L.'
+        },
+        {
+          q: 'Dans une classe de 24 élèves, 1/3 des élèves viennent en bus. Combien d’élèves cela représente-t-il ?',
+          ans: 8,
+          unit: 'élèves',
+          hint: 'Prendre 1/3 de 24 revient à diviser par 3 : 24 ÷ 3 = 8 élèves.'
+        },
+        {
+          q: 'Calculez les 3/4 de 20 € :',
+          ans: 15,
+          unit: '€',
+          hint: '20 ÷ 4 = 5 €, puis 5 × 3 = 15 €.'
+        },
+        {
+          q: 'Un rouleau mesure 30 m de tissu. On utilise 2/5 du rouleau. Quelle longueur utilise-t-on ?',
+          ans: 12,
+          unit: 'm',
+          hint: '30 ÷ 5 = 6 m (une part), puis 6 × 2 = 12 m.'
+        },
+        {
+          q: 'Une caisse contient 36 outils. 1/4 sont des tournevis. Combien y a-t-il de tournevis ?',
+          ans: 9,
+          unit: 'tournevis',
+          hint: 'Le quart de 36 : 36 ÷ 4 = 9 tournevis.'
+        }
+      ];
+
+      function initEx1() {
+        const container = document.getElementById('ex1-container');
+        if (!container) return;
+
+        container.innerHTML = EX1_DATA.map(function (ex, idx) {
+          return `
+            <div class="exo-item">
+              <div style="font-weight:700;">${idx + 1}. ${ex.q}</div>
+              <div class="exo-row">
+                <input type="text" class="exo-input" id="ex1-in-${idx}" placeholder="Ex. 3/8">
+                <button type="button" class="btn btn-primary btn-sm" data-ex1-one="${idx}">Vérifier</button>
+                <button type="button" class="btn btn-secondary btn-sm" data-ex1-hint="${idx}">💡 Indice</button>
+                <span class="exo-feedback" id="ex1-fb-${idx}"></span>
+              </div>
+              <div class="exo-hint" id="ex1-hint-${idx}">${ex.hint}</div>
+            </div>`;
+        }).join('');
+
+        function checkOne(idx) {
+          const inp = document.getElementById('ex1-in-' + idx);
+          const fb = document.getElementById('ex1-fb-' + idx);
+          const parsed = parseFractionInput(inp.value);
+          inp.classList.remove('is-ok', 'is-err');
+          if (!parsed) {
+            fb.className = 'exo-feedback is-err';
+            fb.textContent = 'Écrivez une fraction sous la forme a/b (ex. 3/8).';
+            return false;
+          }
+          const ok = EX1_DATA[idx].check(parsed);
+          inp.classList.add(ok ? 'is-ok' : 'is-err');
+          fb.className = 'exo-feedback ' + (ok ? 'is-ok' : 'is-err');
+          fb.textContent = ok ? '✓ Exact !' : '✗ Incorrect, réessayez.';
+          return ok;
+        }
+
+        function updateScore() {
+          let ok = 0;
+          EX1_DATA.forEach(function (_, idx) {
+            const inp = document.getElementById('ex1-in-' + idx);
+            if (inp && inp.classList.contains('is-ok')) ok++;
+          });
+          document.getElementById('ex1-score').textContent = 'Score : ' + ok + ' / ' + EX1_DATA.length;
+        }
+
+        container.querySelectorAll('[data-ex1-one]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            checkOne(parseInt(btn.dataset.ex1One, 10));
+            updateScore();
+          });
+        });
+
+        container.querySelectorAll('[data-ex1-hint]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            const el = document.getElementById('ex1-hint-' + btn.dataset.ex1Hint);
+            if (el) el.classList.toggle('is-open');
+          });
+        });
+
+        document.getElementById('ex1-check-all').addEventListener('click', function () {
+          EX1_DATA.forEach(function (_, idx) { checkOne(idx); });
+          updateScore();
+        });
+
+        document.getElementById('ex1-reset').addEventListener('click', function () {
+          EX1_DATA.forEach(function (_, idx) {
+            const inp = document.getElementById('ex1-in-' + idx);
+            const fb = document.getElementById('ex1-fb-' + idx);
+            const hint = document.getElementById('ex1-hint-' + idx);
+            inp.value = '';
+            inp.classList.remove('is-ok', 'is-err');
+            fb.textContent = '';
+            hint.classList.remove('is-open');
+          });
+          updateScore();
+        });
+      }
+
+      function initEx2() {
+        const container = document.getElementById('ex2-container');
+        if (!container) return;
+
+        container.innerHTML = EX2_DATA.map(function (ex, idx) {
+          return `
+            <div class="exo-item">
+              <div style="font-weight:700;">${idx + 1}. ${ex.q}</div>
+              <div class="exo-row">
+                <input type="text" inputmode="decimal" class="exo-input" id="ex2-in-${idx}" placeholder="Réponse">
+                <span class="exo-unit">${ex.unit}</span>
+                <button type="button" class="btn btn-primary btn-sm" data-ex2-one="${idx}">Vérifier</button>
+                <button type="button" class="btn btn-secondary btn-sm" data-ex2-hint="${idx}">💡 Indice</button>
+                <span class="exo-feedback" id="ex2-fb-${idx}"></span>
+              </div>
+              <div class="exo-hint" id="ex2-hint-${idx}">${ex.hint}</div>
+            </div>`;
+        }).join('');
+
+        function checkOne(idx) {
+          const inp = document.getElementById('ex2-in-' + idx);
+          const fb = document.getElementById('ex2-fb-' + idx);
+          const raw = inp.value.trim().replace(',', '.').replace(/\s+/g, '');
+          const num = parseFloat(raw);
+          inp.classList.remove('is-ok', 'is-err');
+          if (raw === '' || isNaN(num)) {
+            fb.className = 'exo-feedback is-err';
+            fb.textContent = 'Entrez un nombre.';
+            return false;
+          }
+          const ok = Math.abs(num - EX2_DATA[idx].ans) < 1e-6;
+          inp.classList.add(ok ? 'is-ok' : 'is-err');
+          fb.className = 'exo-feedback ' + (ok ? 'is-ok' : 'is-err');
+          fb.textContent = ok ? '✓ Exact !' : '✗ Incorrect, ouvrez l’indice si besoin.';
+          return ok;
+        }
+
+        function updateScore() {
+          let ok = 0;
+          EX2_DATA.forEach(function (_, idx) {
+            const inp = document.getElementById('ex2-in-' + idx);
+            if (inp && inp.classList.contains('is-ok')) ok++;
+          });
+          document.getElementById('ex2-score').textContent = 'Score : ' + ok + ' / ' + EX2_DATA.length;
+        }
+
+        container.querySelectorAll('[data-ex2-one]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            checkOne(parseInt(btn.dataset.ex2One, 10));
+            updateScore();
+          });
+        });
+
+        container.querySelectorAll('[data-ex2-hint]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            const el = document.getElementById('ex2-hint-' + btn.dataset.ex2Hint);
+            if (el) el.classList.toggle('is-open');
+          });
+        });
+
+        document.getElementById('ex2-check-all').addEventListener('click', function () {
+          EX2_DATA.forEach(function (_, idx) { checkOne(idx); });
+          updateScore();
+        });
+
+        document.getElementById('ex2-reset').addEventListener('click', function () {
+          EX2_DATA.forEach(function (_, idx) {
+            const inp = document.getElementById('ex2-in-' + idx);
+            const fb = document.getElementById('ex2-fb-' + idx);
+            const hint = document.getElementById('ex2-hint-' + idx);
+            inp.value = '';
+            inp.classList.remove('is-ok', 'is-err');
+            fb.textContent = '';
+            hint.classList.remove('is-open');
+          });
+          updateScore();
+        });
+      }
+
+      document.addEventListener('DOMContentLoaded', function () {
+        updateValidateBtn();
+        const vBtn = document.getElementById('validate-comp-btn');
+        if (vBtn) {
+          vBtn.addEventListener('click', function () {
+            if (window.COIPNav) window.COIPNav.toggleValidated(COMP_ID);
+          });
+        }
+        initFractionSim();
+        initEx1();
+        initEx2();
+      });
+
+      window.addEventListener('coip:progress-updated', updateValidateBtn);
+    })();
+  </script>
+</body>
+</html>

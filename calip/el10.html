@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EL10 — Interpréter des représentations graphiques | CALIP · COIP</title>
+  <link rel="stylesheet" href="../style.css">
+  <style>
+    /* ======================================================================
+       Styles spécifiques à EL10 (Interprétation de courbes, tendances, exercices)
+       ====================================================================== */
+    .trend-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.85rem;
+      margin-bottom: 1rem;
+    }
+    .trend-card {
+      padding: 1rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--bg-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+    .trend-card h3 {
+      margin: 0;
+      font-size: 0.98rem;
+      color: var(--el);
+    }
+
+    .temp-card {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 0.9rem;
+      margin-bottom: 1rem;
+    }
+    .temp-card svg {
+      width: 100%;
+      max-width: 580px;
+      height: auto;
+      display: block;
+      margin: 0 auto;
+    }
+
+    .exo-unit {
+      font-weight: 800;
+      color: var(--text-muted);
+      font-size: 0.92rem;
+    }
+
+    @media (max-width: 767px) {
+      .trend-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="coip-layout">
+    <aside id="coip-sidebar"></aside>
+
+    <div class="coip-main">
+      <header class="coip-mobile-bar no-print">
+        <div class="brand">
+          <span class="sb-logo" style="width:30px;height:30px;font-size:0.7rem;">COIP</span>
+          <span>CALIP · EL10</span>
+        </div>
+        <button id="coip-open-sidebar" type="button" class="coip-burger" aria-label="Ouvrir le menu">☰ Menu</button>
+      </header>
+
+      <main class="coip-container">
+        <nav class="breadcrumb no-print" aria-label="Fil d'Ariane">
+          <a href="../index.html">Accueil COIP</a>
+          <span class="sep">›</span>
+          <a href="index.html">CALIP</a>
+          <span class="sep">›</span>
+          <span class="current">EL10 — Interpréter des représentations graphiques</span>
+        </nav>
+
+        <!-- En-tête de compétence -->
+        <section class="card page-header">
+          <div>
+            <span class="badge badge-el">EL — Élémentaire · EL10</span>
+            <h1>Interpréter des représentations graphiques</h1>
+            <p>Analyser une évolution (hausse, baisse, stagnation), repérer le maximum et le minimum et calculer des écarts ou variations sur une courbe.</p>
+          </div>
+          <div class="header-actions no-print">
+            <button type="button" class="btn btn-secondary" onclick="window.print()">🖨️ Imprimer cette fiche</button>
+            <button id="validate-comp-btn" type="button" class="btn btn-primary">✓ Valider EL10</button>
+          </div>
+        </section>
+
+        <!-- Onglets Fiche explicative / Exercices interactifs -->
+        <div class="tabs-bar no-print" role="tablist">
+          <button type="button" class="tab-btn is-active" data-tab-target="panel-cours" role="tab">📖 Fiche explicative</button>
+          <button type="button" class="tab-btn" data-tab-target="panel-exos" role="tab">✏️ Exercices interactifs</button>
+        </div>
+
+        <!-- ===============================================================
+             ONGLET 1 : FICHE EXPLICATIVE
+             =============================================================== -->
+        <div id="panel-cours" class="tab-panel is-active">
+          <!-- 1. Tendances et extrema -->
+          <section class="card">
+            <h2>1. L'essentiel à retenir : analyser une courbe</h2>
+            <p style="margin-top:0;color:var(--text-muted);">
+              Interpréter un graphique, c'est expliquer <strong>comment évolue</strong> une grandeur et comparer ses variations entre deux moments.
+            </p>
+
+            <div class="trend-grid">
+              <div class="trend-card">
+                <h3>📈 Augmentation</h3>
+                <p style="margin:0;font-size:0.86rem;color:var(--text-muted);">
+                  La courbe monte de gauche à droite : la valeur augmente. On peut comparer la hausse sur chaque intervalle.
+                </p>
+              </div>
+              <div class="trend-card">
+                <h3>📉 Diminution / Stagnation</h3>
+                <p style="margin:0;font-size:0.86rem;color:var(--text-muted);">
+                  La courbe descend quand la valeur baisse, et reste horizontale lorsqu'elle est constante (stagnation).
+                </p>
+              </div>
+              <div class="trend-card">
+                <h3>🎯 Maximum, minimum et écart</h3>
+                <p style="margin:0;font-size:0.86rem;color:var(--text-muted);">
+                  <strong>Écart</strong> entre deux valeurs = <code>Valeur la plus haute − Valeur la plus basse</code>.
+                </p>
+              </div>
+            </div>
+
+            <div class="callout callout-tip">
+              <strong>Repère pour « augmenter le plus vite » :</strong> sur un même intervalle de temps (ex. tranches de 3 heures), la hausse la plus forte correspond au plus grand gain de degrés.
+            </div>
+          </section>
+        </div>
+
+        <!-- ===============================================================
+             ONGLET 2 : EXERCICES INTERACTIFS
+             =============================================================== -->
+        <div id="panel-exos" class="tab-panel">
+          <section class="card">
+            <div class="page-header" style="margin-bottom:0.85rem;">
+              <div>
+                <h2 style="margin:0;">Exercice : Température d'une ville sur une journée (EL10)</h2>
+                <p style="margin:0.2rem 0 0;font-size:0.88rem;color:var(--text-muted);">
+                  Relevés : 6h (8 °C), 9h (12 °C), 12h (19 °C), 15h (23 °C), 18h (20 °C), 21h (14 °C).
+                </p>
+              </div>
+              <div class="header-actions">
+                <span id="exo-global-score" class="badge badge-el">Score : 0 / 4</span>
+                <button type="button" class="btn btn-primary btn-sm" id="check-all-exos">✓ Tout vérifier</button>
+                <button type="button" class="btn btn-secondary btn-sm" id="reset-all-exos">Réinitialiser</button>
+              </div>
+            </div>
+
+            <div class="temp-card">
+              <svg id="el10-temp-svg" viewBox="0 0 560 230" aria-label="Courbe de température de 6h à 21h"></svg>
+            </div>
+
+            <div class="exo-list" id="el10-exos-container"></div>
+          </section>
+        </div>
+
+        <!-- Navigation bas de page -->
+        <nav class="pager-bar no-print">
+          <a href="el9.html" class="btn btn-secondary">← Compétence précédente : EL9</a>
+          <a href="av1.html" class="btn btn-primary">Niveau suivant : AV1 →</a>
+        </nav>
+      </main>
+    </div>
+  </div>
+
+  <script src="../nav.js" data-root="../" data-discipline="calip" data-page="el10"></script>
+  <script>
+    (function () {
+      const COMP_ID = 'EL10';
+
+      function updateValidateBtn() {
+        const btn = document.getElementById('validate-comp-btn');
+        if (!btn || !window.COIPNav) return;
+        const done = window.COIPNav.isValidated(COMP_ID);
+        btn.className = 'btn ' + (done ? 'btn-success' : 'btn-primary');
+        btn.textContent = done ? '✓ Compétence EL10 validée' : '✓ Valider EL10';
+      }
+
+      const TEMP_DATA = [
+        { label: '6h', val: 8 },
+        { label: '9h', val: 12 },
+        { label: '12h', val: 19 },
+        { label: '15h', val: 23 },
+        { label: '18h', val: 20 },
+        { label: '21h', val: 14 }
+      ];
+
+      function renderTempChart() {
+        const svg = document.getElementById('el10-temp-svg');
+        if (!svg) return;
+        const maxT = 25;
+        const left = 56, right = 525, top = 34, bottom = 182;
+        const hSpan = bottom - top;
+
+        let html = `<text x="290" y="16" text-anchor="middle" font-size="13" font-weight="800" fill="#0f172a">Évolution de la température sur une journée (°C)</text>`;
+
+        [0, 5, 10, 15, 20, 25].forEach(function (v) {
+          const y = bottom - (v / maxT) * hSpan;
+          html += `<line x1="${left}" y1="${y.toFixed(1)}" x2="${right}" y2="${y.toFixed(1)}" stroke="${v === 0 ? '#0f172a' : '#e2e8f0'}" stroke-width="${v === 0 ? 1.6 : 1}"/>`;
+          html += `<text x="${left - 8}" y="${(y + 4).toFixed(1)}" text-anchor="end" font-size="10.5" font-weight="700" fill="#475569">${v}°</text>`;
+        });
+        html += `<line x1="${left}" y1="${top - 6}" x2="${left}" y2="${bottom}" stroke="#0f172a" stroke-width="1.6"/>`;
+
+        const stepX = (right - left) / (TEMP_DATA.length - 1);
+        const pts = TEMP_DATA.map(function (d, i) {
+          const x = left + i * stepX;
+          const y = bottom - (d.val / maxT) * hSpan;
+          return { x: x, y: y, label: d.label, val: d.val };
+        });
+
+        const polyStr = pts.map(function (p) { return `${p.x.toFixed(1)},${p.y.toFixed(1)}`; }).join(' ');
+        html += `<polyline fill="none" stroke="#d97706" stroke-width="3" points="${polyStr}"/>`;
+
+        pts.forEach(function (p) {
+          html += `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="5" fill="#d97706" stroke="#ffffff" stroke-width="2"/>`;
+          html += `<text x="${p.x.toFixed(1)}" y="${(p.y - 9).toFixed(1)}" text-anchor="middle" font-size="11" font-weight="800" fill="#0f172a">${p.val}°C</text>`;
+          html += `<text x="${p.x.toFixed(1)}" y="${bottom + 18}" text-anchor="middle" font-size="11" font-weight="700" fill="#334155">${p.label}</text>`;
+        });
+
+        svg.innerHTML = html;
+      }
+
+      function parseNum(raw) {
+        if (!raw) return NaN;
+        return parseFloat(String(raw).trim().replace(',', '.').replace(/\s+/g, ''));
+      }
+
+      const EXOS = [
+        {
+          q: 'Quel est l’écart de température (en °C) entre le moment le plus froid (8 °C à 6h) et le moment le plus chaud (23 °C à 15h) ?',
+          type: 'num',
+          ans: 15,
+          unit: '°C',
+          hint: 'Faites 23 − 8 = 15 °C.'
+        },
+        {
+          q: 'Entre quelles heures la température augmente-t-elle le plus vite ? (ex. 9h et 12h ou 9h-12h)',
+          type: 'interval',
+          check: function (s) {
+            return (s.includes('9') && s.includes('12'));
+          },
+          unit: '',
+          hint: '6h→9h : +4 °C ; 9h→12h : +7 °C ; 12h→15h : +4 °C. C’est entre 9h et 12h (+7 °C).'
+        },
+        {
+          q: 'De combien de degrés la température baisse-t-elle entre 15h et 21h ?',
+          type: 'num',
+          ans: 9,
+          unit: '°C',
+          hint: 'À 15h il fait 23 °C, à 21h il fait 14 °C → 23 − 14 = 9 °C.'
+        },
+        {
+          q: 'Que fait la température après 15h ? (répondez par un mot : baisse, monte ou stagne)',
+          type: 'trend',
+          check: function (s) {
+            return s.includes('bais') || s.includes('descend') || s.includes('diminu');
+          },
+          unit: '',
+          hint: 'Après le maximum de 23 °C à 15h, la courbe descend (20 °C à 18h, puis 14 °C à 21h) : elle baisse.'
+        }
+      ];
+
+      function initExos() {
+        const container = document.getElementById('el10-exos-container');
+        if (!container) return;
+
+        container.innerHTML = EXOS.map(function (ex, idx) {
+          return `
+            <div class="exo-item">
+              <div style="font-weight:700;">${idx + 1}. ${ex.q}</div>
+              <div class="exo-row">
+                <input type="text" class="exo-input" id="exo-in-${idx}" placeholder="Réponse">
+                ${ex.unit ? `<span class="exo-unit">${ex.unit}</span>` : ''}
+                <button type="button" class="btn btn-primary btn-sm" data-check-one="${idx}">Vérifier</button>
+                <button type="button" class="btn btn-secondary btn-sm" data-hint-one="${idx}">💡 Indice</button>
+                <span class="exo-feedback" id="exo-fb-${idx}"></span>
+              </div>
+              <div class="exo-hint" id="exo-hint-${idx}">${ex.hint}</div>
+            </div>`;
+        }).join('');
+
+        function checkOne(idx) {
+          const ex = EXOS[idx];
+          const inp = document.getElementById('exo-in-' + idx);
+          const fb = document.getElementById('exo-fb-' + idx);
+          const raw = inp.value.trim();
+          inp.classList.remove('is-ok', 'is-err');
+
+          if (!raw) {
+            fb.className = 'exo-feedback is-err';
+            fb.textContent = 'Entrez une réponse.';
+            return false;
+          }
+
+          let ok = false;
+          if (ex.type === 'num') {
+            const num = parseNum(raw);
+            ok = !isNaN(num) && Math.abs(num - ex.ans) < 1e-6;
+          } else {
+            const norm = raw.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+            ok = ex.check(norm);
+          }
+
+          inp.classList.add(ok ? 'is-ok' : 'is-err');
+          fb.className = 'exo-feedback ' + (ok ? 'is-ok' : 'is-err');
+          fb.textContent = ok ? '✓ Exact !' : '✗ Incorrect, ouvrez l’indice si besoin.';
+          return ok;
+        }
+
+        function updateScore() {
+          let ok = 0;
+          EXOS.forEach(function (_, idx) {
+            const inp = document.getElementById('exo-in-' + idx);
+            if (inp && inp.classList.contains('is-ok')) ok++;
+          });
+          document.getElementById('exo-global-score').textContent = 'Score : ' + ok + ' / ' + EXOS.length;
+        }
+
+        container.querySelectorAll('[data-check-one]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            checkOne(parseInt(btn.dataset.checkOne, 10));
+            updateScore();
+          });
+        });
+
+        container.querySelectorAll('[data-hint-one]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            const el = document.getElementById('exo-hint-' + btn.dataset.hintOne);
+            if (el) el.classList.toggle('is-open');
+          });
+        });
+
+        document.getElementById('check-all-exos').addEventListener('click', function () {
+          EXOS.forEach(function (_, idx) { checkOne(idx); });
+          updateScore();
+        });
+
+        document.getElementById('reset-all-exos').addEventListener('click', function () {
+          EXOS.forEach(function (_, idx) {
+            const inp = document.getElementById('exo-in-' + idx);
+            const fb = document.getElementById('exo-fb-' + idx);
+            const hint = document.getElementById('exo-hint-' + idx);
+            inp.value = '';
+            inp.classList.remove('is-ok', 'is-err');
+            fb.textContent = '';
+            hint.classList.remove('is-open');
+          });
+          updateScore();
+        });
+      }
+
+      document.addEventListener('DOMContentLoaded', function () {
+        updateValidateBtn();
+        const vBtn = document.getElementById('validate-comp-btn');
+        if (vBtn) {
+          vBtn.addEventListener('click', function () {
+            if (window.COIPNav) window.COIPNav.toggleValidated(COMP_ID);
+          });
+        }
+        renderTempChart();
+        initExos();
+      });
+
+      window.addEventListener('coip:progress-updated', updateValidateBtn);
+    })();
+  </script>
+</body>
+</html>

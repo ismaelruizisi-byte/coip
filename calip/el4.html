@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EL4 — Transformer une fraction simple en nombre décimal et réciproquement | CALIP · COIP</title>
+  <link rel="stylesheet" href="../style.css">
+  <style>
+    /* ======================================================================
+       Styles spécifiques à EL4 (Fractions ↔ Décimaux, convertisseur, exercices)
+       ====================================================================== */
+    .dir-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.9rem;
+      margin-bottom: 1rem;
+    }
+    .dir-card {
+      padding: 1rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--bg-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+    }
+    .dir-card h3 {
+      margin: 0;
+      font-size: 1rem;
+      color: var(--el);
+    }
+
+    .ref-table-wrap { overflow-x: auto; }
+    .ref-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+    .ref-table th, .ref-table td {
+      padding: 0.55rem 0.75rem;
+      border: 1px solid var(--border);
+      text-align: left;
+    }
+    .ref-table th {
+      background: #0f172a;
+      color: #ffffff;
+      font-weight: 800;
+    }
+    .ref-table td { background: #ffffff; }
+
+    .lab-box {
+      padding: 1.15rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--bg-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+    }
+    .lab-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.65rem;
+    }
+    .lab-result {
+      padding: 0.75rem 0.95rem;
+      border-radius: 10px;
+      background: #0f172a;
+      color: #f8fafc;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+    .lab-result strong { color: #fcd34d; }
+
+    @media (max-width: 767px) {
+      .dir-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="coip-layout">
+    <aside id="coip-sidebar"></aside>
+
+    <div class="coip-main">
+      <header class="coip-mobile-bar no-print">
+        <div class="brand">
+          <span class="sb-logo" style="width:30px;height:30px;font-size:0.7rem;">COIP</span>
+          <span>CALIP · EL4</span>
+        </div>
+        <button id="coip-open-sidebar" type="button" class="coip-burger" aria-label="Ouvrir le menu">☰ Menu</button>
+      </header>
+
+      <main class="coip-container">
+        <nav class="breadcrumb no-print" aria-label="Fil d'Ariane">
+          <a href="../index.html">Accueil COIP</a>
+          <span class="sep">›</span>
+          <a href="index.html">CALIP</a>
+          <span class="sep">›</span>
+          <span class="current">EL4 — Fractions et décimaux</span>
+        </nav>
+
+        <!-- En-tête de compétence -->
+        <section class="card page-header">
+          <div>
+            <span class="badge badge-el">EL — Élémentaire · EL4</span>
+            <h1>Transformer une fraction simple en nombre décimal et réciproquement</h1>
+            <p>Passer d'une fraction simple à son écriture décimale par division, et écrire un nombre décimal sous forme de fraction (décimale puis simplifiée).</p>
+          </div>
+          <div class="header-actions no-print">
+            <button type="button" class="btn btn-secondary" onclick="window.print()">🖨️ Imprimer cette fiche</button>
+            <button id="validate-comp-btn" type="button" class="btn btn-primary">✓ Valider EL4</button>
+          </div>
+        </section>
+
+        <!-- Onglets Fiche explicative / Exercices interactifs -->
+        <div class="tabs-bar no-print" role="tablist">
+          <button type="button" class="tab-btn is-active" data-tab-target="panel-cours" role="tab">📖 Fiche explicative</button>
+          <button type="button" class="tab-btn" data-tab-target="panel-exos" role="tab">✏️ Exercices interactifs</button>
+        </div>
+
+        <!-- ===============================================================
+             ONGLET 1 : FICHE EXPLICATIVE
+             =============================================================== -->
+        <div id="panel-cours" class="tab-panel is-active">
+          <!-- 1. Les deux sens de transformation -->
+          <section class="card">
+            <h2>1. L'essentiel à retenir : deux allers-retours</h2>
+            <p style="margin-top:0;color:var(--text-muted);">
+              Une fraction simple et un nombre décimal peuvent représenter <strong>la même valeur</strong> sous deux écritures différentes.
+            </p>
+
+            <div class="dir-grid">
+              <div class="dir-card">
+                <h3>Fraction → Nombre décimal</h3>
+                <p style="margin:0;font-size:0.86rem;color:var(--text-muted);">
+                  On <strong>divise le numérateur par le dénominateur</strong> :
+                </p>
+                <div class="callout" style="margin:0;padding:0.65rem 0.8rem;">
+                  <code>1/2 = 1 ÷ 2 = 0,5</code> · <code>1/4 = 1 ÷ 4 = 0,25</code> · <code>3/4 = 0,75</code> · <code>1/5 = 0,2</code>
+                </div>
+              </div>
+
+              <div class="dir-card">
+                <h3>Nombre décimal → Fraction</h3>
+                <p style="margin:0;font-size:0.86rem;color:var(--text-muted);">
+                  On regarde le nombre de chiffres après la virgule (<strong>1 chiffre = sur 10</strong>, <strong>2 chiffres = sur 100</strong>), puis on simplifie si possible :
+                </p>
+                <div class="callout callout-tip" style="margin:0;padding:0.65rem 0.8rem;">
+                  <code>0,4 = 4/10 = 2/5</code> · <code>0,25 = 25/100 = 1/4</code>
+                </div>
+              </div>
+            </div>
+
+            <!-- Tableau des correspondances fréquentes -->
+            <div class="ref-table-wrap">
+              <table class="ref-table">
+                <thead>
+                  <tr>
+                    <th>Fraction simple</th>
+                    <th>Fraction décimale</th>
+                    <th>Nombre décimal</th>
+                    <th>Repère courant</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><code>1/2</code></td>
+                    <td><code>5/10</code></td>
+                    <td><strong>0,5</strong></td>
+                    <td>La moitié</td>
+                  </tr>
+                  <tr>
+                    <td><code>1/4</code></td>
+                    <td><code>25/100</code></td>
+                    <td><strong>0,25</strong></td>
+                    <td>Un quart</td>
+                  </tr>
+                  <tr>
+                    <td><code>3/4</code></td>
+                    <td><code>75/100</code></td>
+                    <td><strong>0,75</strong></td>
+                    <td>Trois quarts</td>
+                  </tr>
+                  <tr>
+                    <td><code>1/5</code></td>
+                    <td><code>2/10</code></td>
+                    <td><strong>0,2</strong></td>
+                    <td>Un cinquième</td>
+                  </tr>
+                  <tr>
+                    <td><code>3/5</code></td>
+                    <td><code>6/10</code></td>
+                    <td><strong>0,6</strong></td>
+                    <td>Trois cinquièmes</td>
+                  </tr>
+                  <tr>
+                    <td><code>5/2</code></td>
+                    <td><code>25/10</code></td>
+                    <td><strong>2,5</strong></td>
+                    <td>Deux et demi</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <!-- 2. Atelier interactif de conversion -->
+          <section class="card no-print">
+            <h2>2. Convertisseur interactif : Fraction ↔ Décimal</h2>
+            <p style="margin-top:0;color:var(--text-muted);">
+              Testez une fraction (ex. <code>3/4</code>) ou un nombre décimal (ex. <code>0,4</code>) pour voir l'équivalence et la simplification.
+            </p>
+
+            <div class="lab-box">
+              <div class="lab-row">
+                <label for="el4-in" style="font-weight:800;font-size:0.88rem;">Valeur :</label>
+                <input type="text" class="exo-input" id="el4-in" value="3/4" placeholder="Ex. 3/4 ou 0,4">
+                <button type="button" class="btn btn-primary btn-sm" id="el4-go">Convertir</button>
+                <button type="button" class="btn btn-secondary btn-sm" data-el4-ex="1/4">1/4</button>
+                <button type="button" class="btn btn-secondary btn-sm" data-el4-ex="3/5">3/5</button>
+                <button type="button" class="btn btn-secondary btn-sm" data-el4-ex="0,4">0,4</button>
+                <button type="button" class="btn btn-secondary btn-sm" data-el4-ex="1,5">1,5</button>
+              </div>
+              <div class="lab-result" id="el4-out">
+                <strong>3/4</strong> = <strong>0,75</strong> (division : 3 ÷ 4 = 0,75).
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <!-- ===============================================================
+             ONGLET 2 : EXERCICES INTERACTIFS
+             =============================================================== -->
+        <div id="panel-exos" class="tab-panel">
+          <!-- Exercice 1 : Fraction -> Décimal -->
+          <section class="card">
+            <div class="page-header" style="margin-bottom:1rem;">
+              <div>
+                <h2 style="margin:0;">Exercice 1 : Transformer une fraction simple en nombre décimal</h2>
+                <p style="margin:0.2rem 0 0;font-size:0.88rem;color:var(--text-muted);">Virgule et point sont acceptés (ex. <code>0,25</code> ou <code>0.25</code>).</p>
+              </div>
+              <div class="header-actions">
+                <span id="ex1-score" class="badge badge-el">Score : 0 / 4</span>
+                <button type="button" class="btn btn-primary btn-sm" id="ex1-check-all">✓ Tout vérifier</button>
+                <button type="button" class="btn btn-secondary btn-sm" id="ex1-reset">Réinitialiser</button>
+              </div>
+            </div>
+            <div class="exo-list" id="ex1-container"></div>
+          </section>
+
+          <!-- Exercice 2 : Décimal -> Fraction -->
+          <section class="card">
+            <div class="page-header" style="margin-bottom:1rem;">
+              <div>
+                <h2 style="margin:0;">Exercice 2 : Transformer un nombre décimal en fraction</h2>
+                <p style="margin:0.2rem 0 0;font-size:0.88rem;color:var(--text-muted);">Écrivez la fraction sous la forme <code>a/b</code> (les fractions équivalentes ou simplifiées sont acceptées).</p>
+              </div>
+              <div class="header-actions">
+                <span id="ex2-score" class="badge badge-el">Score : 0 / 4</span>
+                <button type="button" class="btn btn-primary btn-sm" id="ex2-check-all">✓ Tout vérifier</button>
+                <button type="button" class="btn btn-secondary btn-sm" id="ex2-reset">Réinitialiser</button>
+              </div>
+            </div>
+            <div class="exo-list" id="ex2-container"></div>
+          </section>
+        </div>
+
+        <!-- Navigation bas de page -->
+        <nav class="pager-bar no-print">
+          <a href="el3.html" class="btn btn-secondary">← Compétence précédente : EL3</a>
+          <a href="el5.html" class="btn btn-primary">Compétence suivante : EL5 →</a>
+        </nav>
+      </main>
+    </div>
+  </div>
+
+  <script src="../nav.js" data-root="../" data-discipline="calip" data-page="el4"></script>
+  <script>
+    (function () {
+      const COMP_ID = 'EL4';
+
+      function updateValidateBtn() {
+        const btn = document.getElementById('validate-comp-btn');
+        if (!btn || !window.COIPNav) return;
+        const done = window.COIPNav.isValidated(COMP_ID);
+        btn.className = 'btn ' + (done ? 'btn-success' : 'btn-primary');
+        btn.textContent = done ? '✓ Compétence EL4 validée' : '✓ Valider EL4';
+      }
+
+      function gcd(a, b) {
+        a = Math.abs(a); b = Math.abs(b);
+        while (b !== 0) {
+          const t = b;
+          b = a % b;
+          a = t;
+        }
+        return a || 1;
+      }
+
+      function fmtFr(n) {
+        return String(Math.round(n * 1e6) / 1e6).replace('.', ',');
+      }
+
+      function parseFrac(raw) {
+        const m = String(raw).trim().replace(/\s+/g, '').match(/^(\d+)\s*\/\s*(\d+)$/);
+        if (!m) return null;
+        const n = parseInt(m[1], 10);
+        const d = parseInt(m[2], 10);
+        if (d === 0) return null;
+        return { n: n, d: d, val: n / d };
+      }
+
+      function parseDec(raw) {
+        const s = String(raw).trim().replace(',', '.').replace(/\s+/g, '');
+        if (!s || !/^-?\d+(\.\d+)?$/.test(s)) return null;
+        const val = parseFloat(s);
+        const parts = s.split('.');
+        const decLen = parts[1] ? parts[1].length : 0;
+        const den = Math.pow(10, decLen);
+        const num = Math.round(val * den);
+        const g = gcd(num, den);
+        return {
+          val: val,
+          rawNum: num,
+          rawDen: den,
+          simpNum: num / g,
+          simpDen: den / g
+        };
+      }
+
+      // 1. Convertisseur interactif
+      function runConverter() {
+        const raw = document.getElementById('el4-in').value.trim();
+        const out = document.getElementById('el4-out');
+        if (!raw) {
+          out.textContent = 'Entrez une fraction (ex. 3/4) ou un nombre décimal (ex. 0,4).';
+          return;
+        }
+        const f = parseFrac(raw);
+        if (f) {
+          out.innerHTML = `<strong>${f.n}/${f.d}</strong> = <strong>${fmtFr(f.val)}</strong> (division : ${f.n} ÷ ${f.d} = ${fmtFr(f.val)}).`;
+          return;
+        }
+        const d = parseDec(raw);
+        if (d) {
+          const simpStr = `${d.simpNum}/${d.simpDen}`;
+          const rawStr = `${d.rawNum}/${d.rawDen}`;
+          const extra = simpStr !== rawStr ? ` → simplifiée : <strong>${simpStr}</strong>` : '';
+          out.innerHTML = `<strong>${raw}</strong> = <strong>${rawStr}</strong>${extra} (valeur décimale : <strong>${fmtFr(d.val)}</strong>).`;
+          return;
+        }
+        out.textContent = 'Format non reconnu : utilisez a/b (ex. 3/4) ou un décimal (ex. 0,4).';
+      }
+
+      function initConverter() {
+        document.getElementById('el4-go').addEventListener('click', runConverter);
+        document.getElementById('el4-in').addEventListener('keydown', function (e) {
+          if (e.key === 'Enter') runConverter();
+        });
+        document.querySelectorAll('[data-el4-ex]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            document.getElementById('el4-in').value = btn.dataset.el4Ex;
+            runConverter();
+          });
+        });
+        runConverter();
+      }
+
+      // 2. Exercice 1 : Fraction -> Décimal
+      const EX1_DATA = [
+        { q: 'Transformez 1/4 en nombre décimal :', ans: 0.25, hint: 'Divisez 1 par 4 : 1 ÷ 4 = 0,25.' },
+        { q: 'Transformez 3/5 en nombre décimal :', ans: 0.6, hint: '3/5 = 6/10 = 0,6 (ou 3 ÷ 5 = 0,6).' },
+        { q: 'Transformez 7/10 en nombre décimal :', ans: 0.7, hint: '7 dixièmes s’écrit 0,7.' },
+        { q: 'Transformez 5/2 en nombre décimal :', ans: 2.5, hint: 'Divisez 5 par 2 : 5 ÷ 2 = 2,5.' }
+      ];
+
+      // 3. Exercice 2 : Décimal -> Fraction
+      const EX2_DATA = [
+        { q: 'Transformez 0,5 en fraction (simplifiée si possible) :', ansVal: 0.5, hint: '0,5 = 5/10, qui se simplifie en 1/2.' },
+        { q: 'Transformez 0,25 en fraction (simplifiée si possible) :', ansVal: 0.25, hint: '0,25 = 25/100, qui se simplifie en 1/4.' },
+        { q: 'Transformez 0,3 en fraction :', ansVal: 0.3, hint: '3 dixièmes → 3/10.' },
+        { q: 'Transformez 1,5 en fraction (simplifiée si possible) :', ansVal: 1.5, hint: '1,5 = 15/10, qui se simplifie en 3/2.' }
+      ];
+
+      function initEx1() {
+        const container = document.getElementById('ex1-container');
+        if (!container) return;
+
+        container.innerHTML = EX1_DATA.map(function (ex, idx) {
+          return `
+            <div class="exo-item">
+              <div style="font-weight:700;">${idx + 1}. ${ex.q}</div>
+              <div class="exo-row">
+                <input type="text" inputmode="decimal" class="exo-input" id="ex1-in-${idx}" placeholder="Ex. 0,25">
+                <button type="button" class="btn btn-primary btn-sm" data-ex1-one="${idx}">Vérifier</button>
+                <button type="button" class="btn btn-secondary btn-sm" data-ex1-hint="${idx}">💡 Indice</button>
+                <span class="exo-feedback" id="ex1-fb-${idx}"></span>
+              </div>
+              <div class="exo-hint" id="ex1-hint-${idx}">${ex.hint}</div>
+            </div>`;
+        }).join('');
+
+        function checkOne(idx) {
+          const inp = document.getElementById('ex1-in-' + idx);
+          const fb = document.getElementById('ex1-fb-' + idx);
+          const d = parseDec(inp.value);
+          inp.classList.remove('is-ok', 'is-err');
+          if (!d) {
+            fb.className = 'exo-feedback is-err';
+            fb.textContent = 'Entrez un nombre décimal.';
+            return false;
+          }
+          const ok = Math.abs(d.val - EX1_DATA[idx].ans) < 1e-6;
+          inp.classList.add(ok ? 'is-ok' : 'is-err');
+          fb.className = 'exo-feedback ' + (ok ? 'is-ok' : 'is-err');
+          fb.textContent = ok ? '✓ Exact !' : '✗ Incorrect, divisez le numérateur par le dénominateur.';
+          return ok;
+        }
+
+        function updateScore() {
+          let ok = 0;
+          EX1_DATA.forEach(function (_, idx) {
+            const inp = document.getElementById('ex1-in-' + idx);
+            if (inp && inp.classList.contains('is-ok')) ok++;
+          });
+          document.getElementById('ex1-score').textContent = 'Score : ' + ok + ' / ' + EX1_DATA.length;
+        }
+
+        container.querySelectorAll('[data-ex1-one]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            checkOne(parseInt(btn.dataset.ex1One, 10));
+            updateScore();
+          });
+        });
+
+        container.querySelectorAll('[data-ex1-hint]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            const el = document.getElementById('ex1-hint-' + btn.dataset.ex1Hint);
+            if (el) el.classList.toggle('is-open');
+          });
+        });
+
+        document.getElementById('ex1-check-all').addEventListener('click', function () {
+          EX1_DATA.forEach(function (_, idx) { checkOne(idx); });
+          updateScore();
+        });
+
+        document.getElementById('ex1-reset').addEventListener('click', function () {
+          EX1_DATA.forEach(function (_, idx) {
+            const inp = document.getElementById('ex1-in-' + idx);
+            const fb = document.getElementById('ex1-fb-' + idx);
+            const hint = document.getElementById('ex1-hint-' + idx);
+            inp.value = '';
+            inp.classList.remove('is-ok', 'is-err');
+            fb.textContent = '';
+            hint.classList.remove('is-open');
+          });
+          updateScore();
+        });
+      }
+
+      function initEx2() {
+        const container = document.getElementById('ex2-container');
+        if (!container) return;
+
+        container.innerHTML = EX2_DATA.map(function (ex, idx) {
+          return `
+            <div class="exo-item">
+              <div style="font-weight:700;">${idx + 1}. ${ex.q}</div>
+              <div class="exo-row">
+                <input type="text" class="exo-input" id="ex2-in-${idx}" placeholder="Ex. 1/2">
+                <button type="button" class="btn btn-primary btn-sm" data-ex2-one="${idx}">Vérifier</button>
+                <button type="button" class="btn btn-secondary btn-sm" data-ex2-hint="${idx}">💡 Indice</button>
+                <span class="exo-feedback" id="ex2-fb-${idx}"></span>
+              </div>
+              <div class="exo-hint" id="ex2-hint-${idx}">${ex.hint}</div>
+            </div>`;
+        }).join('');
+
+        function checkOne(idx) {
+          const inp = document.getElementById('ex2-in-' + idx);
+          const fb = document.getElementById('ex2-fb-' + idx);
+          const f = parseFrac(inp.value);
+          inp.classList.remove('is-ok', 'is-err');
+          if (!f) {
+            fb.className = 'exo-feedback is-err';
+            fb.textContent = 'Écrivez une fraction sous la forme a/b (ex. 1/2).';
+            return false;
+          }
+          const ok = Math.abs(f.val - EX2_DATA[idx].ansVal) < 1e-6;
+          inp.classList.add(ok ? 'is-ok' : 'is-err');
+          fb.className = 'exo-feedback ' + (ok ? 'is-ok' : 'is-err');
+          fb.textContent = ok ? '✓ Exact !' : '✗ Incorrect, ouvrez l’indice si besoin.';
+          return ok;
+        }
+
+        function updateScore() {
+          let ok = 0;
+          EX2_DATA.forEach(function (_, idx) {
+            const inp = document.getElementById('ex2-in-' + idx);
+            if (inp && inp.classList.contains('is-ok')) ok++;
+          });
+          document.getElementById('ex2-score').textContent = 'Score : ' + ok + ' / ' + EX2_DATA.length;
+        }
+
+        container.querySelectorAll('[data-ex2-one]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            checkOne(parseInt(btn.dataset.ex2One, 10));
+            updateScore();
+          });
+        });
+
+        container.querySelectorAll('[data-ex2-hint]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            const el = document.getElementById('ex2-hint-' + btn.dataset.ex2Hint);
+            if (el) el.classList.toggle('is-open');
+          });
+        });
+
+        document.getElementById('ex2-check-all').addEventListener('click', function () {
+          EX2_DATA.forEach(function (_, idx) { checkOne(idx); });
+          updateScore();
+        });
+
+        document.getElementById('ex2-reset').addEventListener('click', function () {
+          EX2_DATA.forEach(function (_, idx) {
+            const inp = document.getElementById('ex2-in-' + idx);
+            const fb = document.getElementById('ex2-fb-' + idx);
+            const hint = document.getElementById('ex2-hint-' + idx);
+            inp.value = '';
+            inp.classList.remove('is-ok', 'is-err');
+            fb.textContent = '';
+            hint.classList.remove('is-open');
+          });
+          updateScore();
+        });
+      }
+
+      document.addEventListener('DOMContentLoaded', function () {
+        updateValidateBtn();
+        const vBtn = document.getElementById('validate-comp-btn');
+        if (vBtn) {
+          vBtn.addEventListener('click', function () {
+            if (window.COIPNav) window.COIPNav.toggleValidated(COMP_ID);
+          });
+        }
+        initConverter();
+        initEx1();
+        initEx2();
+      });
+
+      window.addEventListener('coip:progress-updated', updateValidateBtn);
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AV1 — Construire des représentations graphiques | CALIP · COIP</title>
+  <link rel="stylesheet" href="../style.css">
+  <style>
+    /* ======================================================================
+       Styles spécifiques à AV1 (Construction de graphiques, atelier, exercices)
+       ====================================================================== */
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 0.85rem;
+      margin-bottom: 1rem;
+    }
+    .step-card {
+      padding: 1rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--bg-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+    .step-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 26px;
+      height: 26px;
+      border-radius: 999px;
+      background: var(--av);
+      color: #ffffff;
+      font-weight: 900;
+      font-size: 0.82rem;
+    }
+    .step-card h3 {
+      margin: 0;
+      font-size: 0.96rem;
+      color: var(--text-main);
+    }
+
+    .builder-lab {
+      padding: 1.15rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--bg-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 0.9rem;
+    }
+    .builder-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .builder-svg-card {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 0.85rem;
+    }
+    .builder-svg-card svg {
+      width: 100%;
+      max-width: 560px;
+      height: auto;
+      display: block;
+      margin: 0 auto;
+    }
+
+    .paper-task {
+      padding: 1rem 1.1rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--bg-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+    }
+    .paper-task.is-done {
+      border-color: var(--ok-border);
+      background: var(--ok-bg);
+    }
+    .check-step {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.55rem;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+    .check-step input {
+      margin-top: 0.22rem;
+      width: 16px;
+      height: 16px;
+      accent-color: var(--ok);
+      cursor: pointer;
+    }
+
+    @media (max-width: 900px) {
+      .steps-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 560px) {
+      .steps-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="coip-layout">
+    <aside id="coip-sidebar"></aside>
+
+    <div class="coip-main">
+      <header class="coip-mobile-bar no-print">
+        <div class="brand">
+          <span class="sb-logo" style="width:30px;height:30px;font-size:0.7rem;">COIP</span>
+          <span>CALIP · AV1</span>
+        </div>
+        <button id="coip-open-sidebar" type="button" class="coip-burger" aria-label="Ouvrir le menu">☰ Menu</button>
+      </header>
+
+      <main class="coip-container">
+        <nav class="breadcrumb no-print" aria-label="Fil d'Ariane">
+          <a href="../index.html">Accueil COIP</a>
+          <span class="sep">›</span>
+          <a href="index.html">CALIP</a>
+          <span class="sep">›</span>
+          <span class="current">AV1 — Construire des représentations graphiques</span>
+        </nav>
+
+        <!-- En-tête de compétence -->
+        <section class="card page-header">
+          <div>
+            <span class="badge badge-av">AV — Avancé · AV1</span>
+            <h1>Construire des représentations graphiques</h1>
+            <p>Choisir la représentation adaptée aux données, tracer des axes avec échelle régulière et unités, et construire un diagramme en bâtons ou une courbe.</p>
+          </div>
+          <div class="header-actions no-print">
+            <button type="button" class="btn btn-secondary" onclick="window.print()">🖨️ Imprimer cette fiche</button>
+            <button id="validate-comp-btn" type="button" class="btn btn-primary">✓ Valider AV1</button>
+          </div>
+        </section>
+
+        <!-- Onglets Fiche explicative / Exercices interactifs -->
+        <div class="tabs-bar no-print" role="tablist">
+          <button type="button" class="tab-btn is-active" data-tab-target="panel-cours" role="tab">📖 Fiche explicative</button>
+          <button type="button" class="tab-btn" data-tab-target="panel-exos" role="tab">✏️ Exercices interactifs</button>
+        </div>
+
+        <!-- ===============================================================
+             ONGLET 1 : FICHE EXPLICATIVE
+             =============================================================== -->
+        <div id="panel-cours" class="tab-panel is-active">
+          <!-- 1. Méthode de construction -->
+          <section class="card">
+            <h2>1. L'essentiel à retenir : réussir la construction d'un graphique</h2>
+            <p style="margin-top:0;color:var(--text-muted);">
+              Un bon graphique est clair, proportionnel et lisible sans ambiguïté. Suivez ces <strong>4 étapes clés</strong> :
+            </p>
+
+            <div class="steps-grid">
+              <div class="step-card">
+                <span class="step-num">1</span>
+                <h3>Choisir le type</h3>
+                <p><strong>Bâtons</strong> pour comparer des catégories ; <strong>courbe</strong> pour suivre une évolution dans le temps.</p>
+              </div>
+              <div class="step-card">
+                <span class="step-num">2</span>
+                <h3>Tracer les axes</h3>
+                <p>Deux axes perpendiculaires avec légendes et <strong>unités</strong> (ex. : en €, abonnés, mois).</p>
+              </div>
+              <div class="step-card">
+                <span class="step-num">3</span>
+                <h3>Fixer l'échelle</h3>
+                <p>Graduations régulières (ex. : de 50 en 50 € ou de 100 en 100 abonnés) depuis 0.</p>
+              </div>
+              <div class="step-card">
+                <span class="step-num">4</span>
+                <h3>Placer &amp; titrer</h3>
+                <p>Tracez les barres ou points avec précision et ajoutez un <strong>titre explicite</strong>.</p>
+              </div>
+            </div>
+          </section>
+
+          <!-- 2. Atelier interactif de prévisualisation de graphique -->
+          <section class="card no-print">
+            <h2>2. Atelier interactif : prévisualiser les deux jeux de données</h2>
+            <p style="margin-top:0;color:var(--text-muted);">
+              Basculez entre le <strong>budget mensuel</strong> (diagramme en bâtons) et l'<strong>évolution des abonnés</strong> (courbe) pour vérifier l'échelle et les graduations.
+            </p>
+
+            <div class="builder-lab">
+              <div class="builder-row">
+                <button type="button" class="btn btn-primary btn-sm" id="av1-ds-budget">Budget étudiant (Bâtons)</button>
+                <button type="button" class="btn btn-secondary btn-sm" id="av1-ds-subs">Abonnés sur 5 mois (Courbe)</button>
+              </div>
+              <div class="builder-svg-card">
+                <svg id="av1-preview-svg" viewBox="0 0 540 235" aria-label="Prévisualisation graphique AV1"></svg>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <!-- ===============================================================
+             ONGLET 2 : EXERCICES INTERACTIFS
+             =============================================================== -->
+        <div id="panel-exos" class="tab-panel">
+          <section class="card">
+            <div class="page-header" style="margin-bottom:1rem;">
+              <div>
+                <h2 style="margin:0;">Travaux pratiques de construction graphique sur feuille (AV1)</h2>
+                <p style="margin:0.2rem 0 0;font-size:0.88rem;color:var(--text-muted);">
+                  Réalisez ces deux graphiques sur papier millimétré ou quadrillé, puis cochez chaque critère respecté.
+                </p>
+              </div>
+              <span id="paper-score" class="badge badge-av">0 / 8 critères</span>
+            </div>
+
+            <div class="exo-list">
+              <!-- Graphique 1 : Budget mensuel -->
+              <div class="paper-task">
+                <div style="font-weight:800;">Graphique 1 — Budget mensuel d'un étudiant (Diagramme en bâtons)</div>
+                <p style="margin:0;font-size:0.86rem;color:var(--text-muted);">
+                  Données : Logement (500 €), Alimentation (250 €), Transports (50 €), Loisirs (100 €), Épargne (100 €). Échelle verticale : 1 cm = 50 €.
+                </p>
+                <label class="check-step"><input type="checkbox" class="paper-cb"><span>J'ai tracé les axes avec un titre général et les noms/unités des axes (catégories en bas, montant en € à gauche).</span></label>
+                <label class="check-step"><input type="checkbox" class="paper-cb"><span>J'ai gradué l'axe vertical régulièrement de 50 en 50 € (0, 50, 100… jusqu'à 500 €).</span></label>
+                <label class="check-step"><input type="checkbox" class="paper-cb"><span>Les 5 barres ont des largeurs identiques, des espacements réguliers et les bonnes hauteurs (10 cm, 5 cm, 1 cm, 2 cm, 2 cm).</span></label>
+                <label class="check-step"><input type="checkbox" class="paper-cb"><span>J'ai indiqué les valeurs au-dessus des barres ou vérifié la cohérence avec le total (1 000 €).</span></label>
+              </div>
+
+              <!-- Graphique 2 : Évolution des abonnés -->
+              <div class="paper-task">
+                <div style="font-weight:800;">Graphique 2 — Évolution des abonnés sur 5 mois (Courbe)</div>
+                <p style="margin:0;font-size:0.86rem;color:var(--text-muted);">
+                  Données : Mois 1 (120), Mois 2 (180), Mois 3 (210), Mois 4 (300), Mois 5 (450).
+                </p>
+                <label class="check-step"><input type="checkbox" class="paper-cb"><span>J'ai placé les 5 mois (M1 à M5) à intervalles réguliers sur l'axe horizontal.</span></label>
+                <label class="check-step"><input type="checkbox" class="paper-cb"><span>J'ai choisi une échelle verticale régulière permettant de lire facilement 120, 180, 210, 300 et 450.</span></label>
+                <label class="check-step"><input type="checkbox" class="paper-cb"><span>J'ai marqué chaque point avec précision et relié les points successifs par des segments droits.</span></label>
+                <label class="check-step"><input type="checkbox" class="paper-cb"><span>Mon graphique possède un titre clair et l'unité « abonnés » est précisée.</span></label>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <!-- Navigation bas de page -->
+        <nav class="pager-bar no-print">
+          <a href="el10.html" class="btn btn-secondary">← Compétence précédente : EL10</a>
+          <a href="av2.html" class="btn btn-primary">Compétence suivante : AV2 →</a>
+        </nav>
+      </main>
+    </div>
+  </div>
+
+  <script src="../nav.js" data-root="../" data-discipline="calip" data-page="av1"></script>
+  <script>
+    (function () {
+      const COMP_ID = 'AV1';
+
+      function updateValidateBtn() {
+        const btn = document.getElementById('validate-comp-btn');
+        if (!btn || !window.COIPNav) return;
+        const done = window.COIPNav.isValidated(COMP_ID);
+        btn.className = 'btn ' + (done ? 'btn-success' : 'btn-primary');
+        btn.textContent = done ? '✓ Compétence AV1 validée' : '✓ Valider AV1';
+      }
+
+      const BUDGET_DATA = [
+        { lbl: 'Logement', val: 500 },
+        { lbl: 'Alimentation', val: 250 },
+        { lbl: 'Transports', val: 50 },
+        { lbl: 'Loisirs', val: 100 },
+        { lbl: 'Épargne', val: 100 }
+      ];
+
+      const SUBS_DATA = [
+        { lbl: 'Mois 1', val: 120 },
+        { lbl: 'Mois 2', val: 180 },
+        { lbl: 'Mois 3', val: 210 },
+        { lbl: 'Mois 4', val: 300 },
+        { lbl: 'Mois 5', val: 450 }
+      ];
+
+      let activeDs = 'budget';
+
+      function renderPreview() {
+        const svg = document.getElementById('av1-preview-svg');
+        if (!svg) return;
+
+        const left = 62, right = 510, top = 36, bottom = 185;
+        const hSpan = bottom - top;
+        let html = '';
+
+        if (activeDs === 'budget') {
+          const maxV = 500;
+          html += `<text x="285" y="16" text-anchor="middle" font-size="13" font-weight="800" fill="#0f172a">Budget mensuel d'un étudiant (€)</text>`;
+          [0, 100, 200, 300, 400, 500].forEach(function (v) {
+            const y = bottom - (v / maxV) * hSpan;
+            html += `<line x1="${left}" y1="${y.toFixed(1)}" x2="${right}" y2="${y.toFixed(1)}" stroke="${v === 0 ? '#0f172a' : '#e2e8f0'}" stroke-width="${v === 0 ? 1.6 : 1}"/>`;
+            html += `<text x="${left - 8}" y="${(y + 4).toFixed(1)}" text-anchor="end" font-size="10.5" font-weight="700" fill="#475569">${v} €</text>`;
+          });
+          html += `<line x1="${left}" y1="${top - 6}" x2="${left}" y2="${bottom}" stroke="#0f172a" stroke-width="1.6"/>`;
+
+          const slotW = (right - left) / BUDGET_DATA.length;
+          const barW = 46;
+          BUDGET_DATA.forEach(function (d, i) {
+            const cx = left + slotW * (i + 0.5);
+            const bh = (d.val / maxV) * hSpan;
+            const x = cx - barW / 2;
+            const y = bottom - bh;
+            html += `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${barW}" height="${bh.toFixed(1)}" rx="4" fill="#dc2626" fill-opacity="0.82"/>`;
+            html += `<text x="${cx.toFixed(1)}" y="${(y - 6).toFixed(1)}" text-anchor="middle" font-size="10.5" font-weight="800" fill="#0f172a">${d.val} €</text>`;
+            html += `<text x="${cx.toFixed(1)}" y="${bottom + 18}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#334155">${d.lbl}</text>`;
+          });
+        } else {
+          const maxV = 500;
+          html += `<text x="285" y="16" text-anchor="middle" font-size="13" font-weight="800" fill="#0f172a">Évolution des abonnés sur 5 mois</text>`;
+          [0, 100, 200, 300, 400, 500].forEach(function (v) {
+            const y = bottom - (v / maxV) * hSpan;
+            html += `<line x1="${left}" y1="${y.toFixed(1)}" x2="${right}" y2="${y.toFixed(1)}" stroke="${v === 0 ? '#0f172a' : '#e2e8f0'}" stroke-width="${v === 0 ? 1.6 : 1}"/>`;
+            html += `<text x="${left - 8}" y="${(y + 4).toFixed(1)}" text-anchor="end" font-size="10.5" font-weight="700" fill="#475569">${v}</text>`;
+          });
+          html += `<line x1="${left}" y1="${top - 6}" x2="${left}" y2="${bottom}" stroke="#0f172a" stroke-width="1.6"/>`;
+
+          const stepX = (right - left) / (SUBS_DATA.length - 1);
+          const pts = SUBS_DATA.map(function (d, i) {
+            const x = left + i * stepX;
+            const y = bottom - (d.val / maxV) * hSpan;
+            return { x: x, y: y, lbl: d.lbl, val: d.val };
+          });
+          const poly = pts.map(function (p) { return `${p.x.toFixed(1)},${p.y.toFixed(1)}`; }).join(' ');
+          html += `<polyline fill="none" stroke="#dc2626" stroke-width="3" points="${poly}"/>`;
+          pts.forEach(function (p) {
+            html += `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="5" fill="#dc2626" stroke="#ffffff" stroke-width="2"/>`;
+            html += `<text x="${p.x.toFixed(1)}" y="${(yText = p.y - 9).toFixed(1)}" text-anchor="middle" font-size="10.5" font-weight="800" fill="#0f172a">${p.val}</text>`;
+            html += `<text x="${p.x.toFixed(1)}" y="${bottom + 18}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#334155">${p.lbl}</text>`;
+          });
+        }
+
+        svg.innerHTML = html;
+      }
+
+      function initPreview() {
+        const bBtn = document.getElementById('av1-ds-budget');
+        const sBtn = document.getElementById('av1-ds-subs');
+        bBtn.addEventListener('click', function () {
+          activeDs = 'budget';
+          bBtn.className = 'btn btn-primary btn-sm';
+          sBtn.className = 'btn btn-secondary btn-sm';
+          renderPreview();
+        });
+        sBtn.addEventListener('click', function () {
+          activeDs = 'subs';
+          sBtn.className = 'btn btn-primary btn-sm';
+          bBtn.className = 'btn btn-secondary btn-sm';
+          renderPreview();
+        });
+        renderPreview();
+      }
+
+      function initPaperChecklist() {
+        const boxes = document.querySelectorAll('.paper-cb');
+        function updatePaper() {
+          let done = 0;
+          boxes.forEach(function (cb) { if (cb.checked) done++; });
+          document.getElementById('paper-score').textContent = done + ' / ' + boxes.length + ' critères';
+
+          document.querySelectorAll('.paper-task').forEach(function (task) {
+            const taskCbs = task.querySelectorAll('.paper-cb');
+            const allChecked = Array.from(taskCbs).every(function (c) { return c.checked; });
+            task.classList.toggle('is-done', allChecked);
+          });
+        }
+        boxes.forEach(function (cb) { cb.addEventListener('change', updatePaper); });
+        updatePaper();
+      }
+
+      document.addEventListener('DOMContentLoaded', function () {
+        updateValidateBtn();
+        const vBtn = document.getElementById('validate-comp-btn');
+        if (vBtn) {
+          vBtn.addEventListener('click', function () {
+            if (window.COIPNav) window.COIPNav.toggleValidated(COMP_ID);
+          });
+        }
+        initPreview();
+        initPaperChecklist();
+      });
+
+      window.addEventListener('coip:progress-updated', updateValidateBtn);
+    })();
+  </script>
+</body>
+</html>

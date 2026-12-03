@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EL2 — Calculer mentalement (+, −, ×) | CALIP · COIP</title>
+  <link rel="stylesheet" href="../style.css">
+  <style>
+    /* ======================================================================
+       Styles spécifiques à EL2 (Calcul mental, astuces, entraînement rapide)
+       ====================================================================== */
+    .trick-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.9rem;
+      margin-bottom: 1rem;
+    }
+    .trick-card {
+      padding: 1rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--bg-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+    .trick-card h3 {
+      margin: 0;
+      font-size: 0.98rem;
+      color: var(--el);
+    }
+    .trick-example {
+      padding: 0.45rem 0.65rem;
+      border-radius: 8px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .mental-lab {
+      padding: 1.15rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--bg-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+    }
+    .mental-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+    .mental-expr {
+      font-size: 1.7rem;
+      font-weight: 900;
+      color: var(--text-main);
+    }
+    .mental-steps {
+      padding: 0.75rem 0.95rem;
+      border-radius: 10px;
+      background: #0f172a;
+      color: #f8fafc;
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+    .mental-steps strong { color: #fcd34d; }
+
+    .exo-unit {
+      font-weight: 800;
+      color: var(--text-muted);
+      font-size: 0.92rem;
+    }
+
+    @media (max-width: 767px) {
+      .trick-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="coip-layout">
+    <aside id="coip-sidebar"></aside>
+
+    <div class="coip-main">
+      <header class="coip-mobile-bar no-print">
+        <div class="brand">
+          <span class="sb-logo" style="width:30px;height:30px;font-size:0.7rem;">COIP</span>
+          <span>CALIP · EL2</span>
+        </div>
+        <button id="coip-open-sidebar" type="button" class="coip-burger" aria-label="Ouvrir le menu">☰ Menu</button>
+      </header>
+
+      <main class="coip-container">
+        <nav class="breadcrumb no-print" aria-label="Fil d'Ariane">
+          <a href="../index.html">Accueil COIP</a>
+          <span class="sep">›</span>
+          <a href="index.html">CALIP</a>
+          <span class="sep">›</span>
+          <span class="current">EL2 — Calculer mentalement (+, −, ×)</span>
+        </nav>
+
+        <!-- En-tête de compétence -->
+        <section class="card page-header">
+          <div>
+            <span class="badge badge-el">EL — Élémentaire · EL2</span>
+            <h1>Calculer mentalement (+, −, ×)</h1>
+            <p>Décomposer les nombres, utiliser les astuces de multiplication par 10, 100, 1 000, par 5 et par 9 pour calculer vite et juste sans poser.</p>
+          </div>
+          <div class="header-actions no-print">
+            <button type="button" class="btn btn-secondary" onclick="window.print()">🖨️ Imprimer cette fiche</button>
+            <button id="validate-comp-btn" type="button" class="btn btn-primary">✓ Valider EL2</button>
+          </div>
+        </section>
+
+        <!-- Onglets Fiche explicative / Exercices interactifs -->
+        <div class="tabs-bar no-print" role="tablist">
+          <button type="button" class="tab-btn is-active" data-tab-target="panel-cours" role="tab">📖 Fiche explicative</button>
+          <button type="button" class="tab-btn" data-tab-target="panel-exos" role="tab">✏️ Exercices interactifs</button>
+        </div>
+
+        <!-- ===============================================================
+             ONGLET 1 : FICHE EXPLICATIVE
+             =============================================================== -->
+        <div id="panel-cours" class="tab-panel is-active">
+          <!-- 1. Astuces de calcul mental -->
+          <section class="card">
+            <h2>1. L'essentiel à retenir : les astuces de calcul mental</h2>
+            <p style="margin-top:0;color:var(--text-muted);">
+              Calculer mentalement ne consiste pas à deviner : on découpe le calcul en étapes simples.
+            </p>
+
+            <div class="trick-grid">
+              <div class="trick-card">
+                <h3>Décomposer pour additionner ou soustraire</h3>
+                <p style="margin:0;font-size:0.86rem;color:var(--text-muted);">
+                  Séparez les dizaines et les unités, ou passez par un palier rond (19 = 20 − 1).
+                </p>
+                <div class="trick-example">47 + 36 = (47 + 30) + 6 = 77 + 6 = 83</div>
+                <div class="trick-example">54 + 19 = 54 + 20 − 1 = 73</div>
+              </div>
+
+              <div class="trick-card">
+                <h3>Multiplier par 10, 100, 1 000</h3>
+                <p style="margin:0;font-size:0.86rem;color:var(--text-muted);">
+                  Décalez la virgule vers la droite de 1, 2 ou 3 rangs (et ajoutez des zéros si besoin).
+                </p>
+                <div class="trick-example">14 × 100 = 1 400 · 3,5 × 10 = 35</div>
+              </div>
+
+              <div class="trick-card">
+                <h3>Multiplier par 5</h3>
+                <p style="margin:0;font-size:0.86rem;color:var(--text-muted);">
+                  Comme <code>5 = 10 ÷ 2</code>, on multiplie d'abord par <strong>10</strong>, puis on prend la <strong>moitié (÷ 2)</strong>.
+                </p>
+                <div class="trick-example">24 × 5 = (24 × 10) ÷ 2 = 240 ÷ 2 = 120</div>
+              </div>
+
+              <div class="trick-card">
+                <h3>Multiplier par 9</h3>
+                <p style="margin:0;font-size:0.86rem;color:var(--text-muted);">
+                  Comme <code>9 = 10 − 1</code>, on multiplie d'abord par <strong>10</strong>, puis on enlève <strong>1 fois</strong> le nombre.
+                </p>
+                <div class="trick-example">15 × 9 = (15 × 10) − 15 = 150 − 15 = 135</div>
+              </div>
+            </div>
+          </section>
+
+          <!-- 2. Atelier pas-à-pas interactif -->
+          <section class="card no-print">
+            <h2>2. Coach de calcul mental : voir la décomposition</h2>
+            <p style="margin-top:0;color:var(--text-muted);">
+              Cliquez sur une astuce pour voir comment décomposer le calcul de tête.
+            </p>
+
+            <div class="mental-lab">
+              <div class="mental-top">
+                <div class="mental-expr" id="coach-expr">18 × 5 = 90</div>
+                <div class="exo-row">
+                  <button type="button" class="btn btn-secondary btn-sm" data-coach="decomp">Décomposition (+)</button>
+                  <button type="button" class="btn btn-secondary btn-sm" data-coach="ten">× 10 / × 100</button>
+                  <button type="button" class="btn btn-secondary btn-sm" data-coach="five">× 5</button>
+                  <button type="button" class="btn btn-secondary btn-sm" data-coach="nine">× 9</button>
+                </div>
+              </div>
+              <div class="mental-steps" id="coach-steps">
+                Astuce × 5 : <strong>18 × 10 = 180</strong>, puis moitié de 180 → <strong>180 ÷ 2 = 90</strong>.
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <!-- ===============================================================
+             ONGLET 2 : EXERCICES INTERACTIFS
+             =============================================================== -->
+        <div id="panel-exos" class="tab-panel">
+          <section class="card">
+            <div class="page-header" style="margin-bottom:1rem;">
+              <div>
+                <h2 style="margin:0;">Exercices de calcul mental auto-corrigés (EL2)</h2>
+                <p style="margin:0.2rem 0 0;font-size:0.88rem;color:var(--text-muted);">
+                  Entraînez-vous sans poser d'opération. Virgule et point sont acceptés pour les nombres décimaux.
+                </p>
+              </div>
+              <div class="header-actions">
+                <span id="exo-global-score" class="badge badge-el">Score : 0 / 8</span>
+                <button type="button" class="btn btn-primary btn-sm" id="check-all-exos">✓ Tout vérifier</button>
+                <button type="button" class="btn btn-secondary btn-sm" id="reset-all-exos">Réinitialiser</button>
+              </div>
+            </div>
+
+            <div class="exo-list" id="el2-exos-container"></div>
+          </section>
+        </div>
+
+        <!-- Navigation bas de page -->
+        <nav class="pager-bar no-print">
+          <a href="el1.html" class="btn btn-secondary">← Compétence précédente : EL1</a>
+          <a href="el3.html" class="btn btn-primary">Compétence suivante : EL3 →</a>
+        </nav>
+      </main>
+    </div>
+  </div>
+
+  <script src="../nav.js" data-root="../" data-discipline="calip" data-page="el2"></script>
+  <script>
+    (function () {
+      const COMP_ID = 'EL2';
+
+      function updateValidateBtn() {
+        const btn = document.getElementById('validate-comp-btn');
+        if (!btn || !window.COIPNav) return;
+        const done = window.COIPNav.isValidated(COMP_ID);
+        btn.className = 'btn ' + (done ? 'btn-success' : 'btn-primary');
+        btn.textContent = done ? '✓ Compétence EL2 validée' : '✓ Valider EL2';
+      }
+
+      // 1. Coach de calcul mental
+      const COACH_CASES = {
+        decomp: {
+          expr: '68 + 25 = 93',
+          steps: 'Décomposition : <strong>68 + 20 = 88</strong>, puis <strong>88 + 5 = 93</strong>.'
+        },
+        ten: {
+          expr: '3,5 × 10 = 35',
+          steps: 'Multiplier par 10 : on décale la virgule d’<strong>1 rang vers la droite</strong> → <strong>35</strong>.'
+        },
+        five: {
+          expr: '18 × 5 = 90',
+          steps: 'Astuce × 5 : <strong>18 × 10 = 180</strong>, puis moitié de 180 → <strong>180 ÷ 2 = 90</strong>.'
+        },
+        nine: {
+          expr: '12 × 9 = 108',
+          steps: 'Astuce × 9 : <strong>12 × 10 = 120</strong>, puis on enlève 12 → <strong>120 − 12 = 108</strong>.'
+        }
+      };
+
+      function initCoach() {
+        document.querySelectorAll('[data-coach]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            const item = COACH_CASES[btn.dataset.coach];
+            if (!item) return;
+            document.getElementById('coach-expr').textContent = item.expr;
+            document.getElementById('coach-steps').innerHTML = item.steps;
+          });
+        });
+      }
+
+      // 2. Exercices auto-corrigés EL2
+      const EXOS = [
+        { q: 'Calculez mentalement : 68 + 25 =', ans: 93, unit: '', hint: '68 + 20 = 88, puis 88 + 5 = 93.' },
+        { q: 'Calculez mentalement : 100 − 37 =', ans: 63, unit: '', hint: '100 − 30 = 70, puis 70 − 7 = 63.' },
+        { q: 'Calculez mentalement : 54 + 19 =', ans: 73, unit: '', hint: '54 + 20 = 74, puis retirez 1 → 73.' },
+        { q: 'Calculez mentalement : 14 × 100 =', ans: 1400, unit: '', hint: 'Ajoutez deux zéros à 14 → 1 400.' },
+        { q: 'Calculez mentalement : 3,5 × 10 =', ans: 35, unit: '', hint: 'Décalez la virgule d’un rang vers la droite → 35.' },
+        { q: 'Calculez mentalement : 18 × 5 =', ans: 90, unit: '', hint: '18 × 10 = 180, puis divisez par 2 → 90.' },
+        { q: 'Calculez mentalement : 12 × 9 =', ans: 108, unit: '', hint: '12 × 10 = 120, puis faites 120 − 12 = 108.' },
+        { q: 'Problème : Un article coûte 19 €. Quel est le prix de 4 articles ?', ans: 76, unit: '€', hint: '4 × 20 € = 80 €, puis retirez 4 × 1 € = 4 € → 76 €.' }
+      ];
+
+      function initExos() {
+        const container = document.getElementById('el2-exos-container');
+        if (!container) return;
+
+        container.innerHTML = EXOS.map(function (ex, idx) {
+          return `
+            <div class="exo-item">
+              <div style="font-weight:700;">${idx + 1}. ${ex.q}</div>
+              <div class="exo-row">
+                <input type="text" inputmode="decimal" class="exo-input" id="exo-in-${idx}" placeholder="Réponse">
+                ${ex.unit ? `<span class="exo-unit">${ex.unit}</span>` : ''}
+                <button type="button" class="btn btn-primary btn-sm" data-check-one="${idx}">Vérifier</button>
+                <button type="button" class="btn btn-secondary btn-sm" data-hint-one="${idx}">💡 Indice</button>
+                <span class="exo-feedback" id="exo-fb-${idx}"></span>
+              </div>
+              <div class="exo-hint" id="exo-hint-${idx}">${ex.hint}</div>
+            </div>`;
+        }).join('');
+
+        function checkOne(idx) {
+          const inp = document.getElementById('exo-in-' + idx);
+          const fb = document.getElementById('exo-fb-' + idx);
+          const raw = inp.value.trim().replace(',', '.').replace(/\s+/g, '');
+          const num = parseFloat(raw);
+          inp.classList.remove('is-ok', 'is-err');
+          if (raw === '' || isNaN(num)) {
+            fb.className = 'exo-feedback is-err';
+            fb.textContent = 'Entrez un nombre.';
+            return false;
+          }
+          const ok = Math.abs(num - EXOS[idx].ans) < 1e-6;
+          inp.classList.add(ok ? 'is-ok' : 'is-err');
+          fb.className = 'exo-feedback ' + (ok ? 'is-ok' : 'is-err');
+          fb.textContent = ok ? '✓ Exact !' : '✗ Incorrect, utilisez l’astuce de calcul mental.';
+          return ok;
+        }
+
+        function updateScore() {
+          let ok = 0;
+          EXOS.forEach(function (_, idx) {
+            const inp = document.getElementById('exo-in-' + idx);
+            if (inp && inp.classList.contains('is-ok')) ok++;
+          });
+          document.getElementById('exo-global-score').textContent = 'Score : ' + ok + ' / ' + EXOS.length;
+        }
+
+        container.querySelectorAll('[data-check-one]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            checkOne(parseInt(btn.dataset.checkOne, 10));
+            updateScore();
+          });
+        });
+
+        container.querySelectorAll('[data-hint-one]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            const el = document.getElementById('exo-hint-' + btn.dataset.hintOne);
+            if (el) el.classList.toggle('is-open');
+          });
+        });
+
+        document.getElementById('check-all-exos').addEventListener('click', function () {
+          EXOS.forEach(function (_, idx) { checkOne(idx); });
+          updateScore();
+        });
+
+        document.getElementById('reset-all-exos').addEventListener('click', function () {
+          EXOS.forEach(function (_, idx) {
+            const inp = document.getElementById('exo-in-' + idx);
+            const fb = document.getElementById('exo-fb-' + idx);
+            const hint = document.getElementById('exo-hint-' + idx);
+            inp.value = '';
+            inp.classList.remove('is-ok', 'is-err');
+            fb.textContent = '';
+            hint.classList.remove('is-open');
+          });
+          updateScore();
+        });
+      }
+
+      document.addEventListener('DOMContentLoaded', function () {
+        updateValidateBtn();
+        const vBtn = document.getElementById('validate-comp-btn');
+        if (vBtn) {
+          vBtn.addEventListener('click', function () {
+            if (window.COIPNav) window.COIPNav.toggleValidated(COMP_ID);
+          });
+        }
+        initCoach();
+        initExos();
+      });
+
+      window.addEventListener('coip:progress-updated', updateValidateBtn);
+    })();
+  </script>
+</body>
+</html>

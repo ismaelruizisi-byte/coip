@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EL1 — Comparer les nombres (entiers, décimaux) | CALIP · COIP</title>
+  <link rel="stylesheet" href="../style.css">
+  <style>
+    /* ======================================================================
+       Styles spécifiques à EL1 (Comparaison, rangement, comparateur interactif)
+       ====================================================================== */
+    .sym-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.85rem;
+      margin-bottom: 1rem;
+    }
+    .sym-card {
+      padding: 1rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--bg-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+    .sym-sign {
+      font-size: 1.5rem;
+      font-weight: 900;
+      color: var(--el);
+      line-height: 1.1;
+    }
+    .sym-card h3 {
+      margin: 0;
+      font-size: 0.98rem;
+      color: var(--text-main);
+    }
+
+    .comp-lab {
+      padding: 1.15rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--bg-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 0.9rem;
+    }
+    .comp-lab-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 0.75rem;
+    }
+    .comp-symbol-badge {
+      min-width: 58px;
+      height: 46px;
+      border-radius: 10px;
+      background: var(--el-bg);
+      border: 2px solid var(--el-border);
+      color: var(--el);
+      font-size: 1.4rem;
+      font-weight: 900;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .comp-explain {
+      padding: 0.75rem 0.95rem;
+      border-radius: 10px;
+      background: #0f172a;
+      color: #f8fafc;
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+    .comp-explain strong { color: #fcd34d; }
+
+    .sym-choice-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+    }
+    .sym-btn {
+      min-width: 48px;
+      padding: 0.38rem 0.7rem;
+      border-radius: 8px;
+      border: 1.5px solid var(--border-strong);
+      background: #ffffff;
+      color: var(--text-main);
+      font-size: 0.95rem;
+      font-weight: 800;
+      transition: all 0.15s;
+    }
+    .sym-btn:hover { background: var(--el-bg); border-color: var(--el-border); }
+    .sym-btn.is-ok { background: var(--ok-bg); border-color: var(--ok); color: #065f46; }
+    .sym-btn.is-err { background: var(--err-bg); border-color: var(--err); color: #991b1b; }
+
+    @media (max-width: 767px) {
+      .sym-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="coip-layout">
+    <aside id="coip-sidebar"></aside>
+
+    <div class="coip-main">
+      <header class="coip-mobile-bar no-print">
+        <div class="brand">
+          <span class="sb-logo" style="width:30px;height:30px;font-size:0.7rem;">COIP</span>
+          <span>CALIP · EL1</span>
+        </div>
+        <button id="coip-open-sidebar" type="button" class="coip-burger" aria-label="Ouvrir le menu">☰ Menu</button>
+      </header>
+
+      <main class="coip-container">
+        <nav class="breadcrumb no-print" aria-label="Fil d'Ariane">
+          <a href="../index.html">Accueil COIP</a>
+          <span class="sep">›</span>
+          <a href="index.html">CALIP</a>
+          <span class="sep">›</span>
+          <span class="current">EL1 — Comparer les nombres</span>
+        </nav>
+
+        <!-- En-tête de compétence -->
+        <section class="card page-header">
+          <div>
+            <span class="badge badge-el">EL — Élémentaire · EL1</span>
+            <h1>Comparer les nombres (entiers, décimaux)</h1>
+            <p>Utiliser les symboles &lt;, &gt; et =, comparer des nombres décimaux chiffre par chiffre et ranger une liste dans l'ordre croissant ou décroissant.</p>
+          </div>
+          <div class="header-actions no-print">
+            <button type="button" class="btn btn-secondary" onclick="window.print()">🖨️ Imprimer cette fiche</button>
+            <button id="validate-comp-btn" type="button" class="btn btn-primary">✓ Valider EL1</button>
+          </div>
+        </section>
+
+        <!-- Onglets Fiche explicative / Exercices interactifs -->
+        <div class="tabs-bar no-print" role="tablist">
+          <button type="button" class="tab-btn is-active" data-tab-target="panel-cours" role="tab">📖 Fiche explicative</button>
+          <button type="button" class="tab-btn" data-tab-target="panel-exos" role="tab">✏️ Exercices interactifs</button>
+        </div>
+
+        <!-- ===============================================================
+             ONGLET 1 : FICHE EXPLICATIVE
+             =============================================================== -->
+        <div id="panel-cours" class="tab-panel is-active">
+          <!-- 1. Symboles et méthode -->
+          <section class="card">
+            <h2>1. L'essentiel à retenir : symboles et méthode de comparaison</h2>
+
+            <div class="sym-grid">
+              <div class="sym-card">
+                <span class="sym-sign">&lt;</span>
+                <h3>Plus petit que</h3>
+                <p style="margin:0;font-size:0.86rem;color:var(--text-muted);">
+                  La pointe vise le plus petit : <code>3,05 &lt; 3,45</code>.
+                </p>
+              </div>
+              <div class="sym-card">
+                <span class="sym-sign">&gt;</span>
+                <h3>Plus grand que</h3>
+                <p style="margin:0;font-size:0.86rem;color:var(--text-muted);">
+                  L'ouverture est côté le plus grand : <code>12,4 &gt; 12,35</code>.
+                </p>
+              </div>
+              <div class="sym-card">
+                <span class="sym-sign">=</span>
+                <h3>Égal à</h3>
+                <p style="margin:0;font-size:0.86rem;color:var(--text-muted);">
+                  Même valeur numérique : <code>0,8 = 0,80</code>.
+                </p>
+              </div>
+            </div>
+
+            <div class="callout">
+              <strong>Méthode en 2 étapes pour comparer des nombres décimaux :</strong>
+              <ol style="margin:0.4rem 0 0;padding-left:1.2rem;display:flex;flex-direction:column;gap:0.35rem;">
+                <li><strong>Comparez d'abord la partie entière</strong> (avant la virgule). Celui qui a la plus grande partie entière est le plus grand.</li>
+                <li><strong>En cas d'égalité, comparez chiffre par chiffre après la virgule</strong> : d'abord les <strong>dixièmes</strong> (1er chiffre), puis les <strong>centièmes</strong> (2e chiffre), puis les <strong>millièmes</strong> (3e chiffre).</li>
+              </ol>
+            </div>
+
+            <div class="callout callout-warn" style="margin-top:0.85rem;">
+              <strong>Piège classique à éviter :</strong> ce n'est pas le nombre qui a le plus de chiffres après la virgule qui est le plus grand ! Ajoutez des zéros à droite pour aligner les décimales : <code>7,1 = 7,10</code> et <code>7,09</code> → <code>7,09 &lt; 7,10</code> (car 9 centièmes &lt; 10 centièmes).
+            </div>
+
+            <div class="callout callout-tip" style="margin-top:0.85rem;">
+              <strong>Ordre croissant vs ordre décroissant :</strong><br>
+              • <strong>Ordre croissant</strong> : du <strong>plus petit au plus grand</strong> (on monte, comme un escalier : <code>3,05 &lt; 3,15 &lt; 3,405 &lt; 3,45 &lt; 3,5</code>).<br>
+              • <strong>Ordre décroissant</strong> : du <strong>plus grand au plus petit</strong> (on descend).
+            </div>
+          </section>
+
+          <!-- 2. Comparateur interactif -->
+          <section class="card no-print">
+            <h2>2. Comparateur interactif de nombres décimaux</h2>
+            <p style="margin-top:0;color:var(--text-muted);">
+              Modifiez deux nombres pour observer le symbole exact et l'explication pas à pas.
+            </p>
+
+            <div class="comp-lab">
+              <div class="comp-lab-row">
+                <input type="text" inputmode="decimal" class="exo-input" id="lab-a" value="7,09" aria-label="Premier nombre">
+                <span class="comp-symbol-badge" id="lab-sym">&lt;</span>
+                <input type="text" inputmode="decimal" class="exo-input" id="lab-b" value="7,1" aria-label="Deuxième nombre">
+                <button type="button" class="btn btn-secondary btn-sm" data-lab-pair="12,4|12,35">Ex. 12,4 / 12,35</button>
+                <button type="button" class="btn btn-secondary btn-sm" data-lab-pair="0,8|0,80">Ex. 0,8 / 0,80</button>
+                <button type="button" class="btn btn-secondary btn-sm" data-lab-pair="3,405|3,45">Ex. 3,405 / 3,45</button>
+              </div>
+              <div class="comp-explain" id="lab-explain">
+                <strong>7,09 &lt; 7,1</strong> : parties entières égales (7), dixièmes : 0 &lt; 1 (soit 7,09 &lt; 7,10).
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <!-- ===============================================================
+             ONGLET 2 : EXERCICES INTERACTIFS
+             =============================================================== -->
+        <div id="panel-exos" class="tab-panel">
+          <!-- Exercice 1 : Compléter avec <, > ou = -->
+          <section class="card">
+            <div class="page-header" style="margin-bottom:1rem;">
+              <div>
+                <h2 style="margin:0;">Exercice 1 : Choisir le bon symbole (&lt;, &gt; ou =)</h2>
+                <p style="margin:0.2rem 0 0;font-size:0.88rem;color:var(--text-muted);">Cliquez sur le symbole qui convient pour chaque paire de nombres.</p>
+              </div>
+              <span id="ex1-score" class="badge badge-el">0 / 6</span>
+            </div>
+            <div class="exo-list" id="ex1-container"></div>
+          </section>
+
+          <!-- Exercice 2 : Ranger dans l'ordre croissant -->
+          <section class="card">
+            <div class="page-header" style="margin-bottom:1rem;">
+              <div>
+                <h2 style="margin:0;">Exercice 2 : Ranger dans l'ordre croissant (du plus petit au plus grand)</h2>
+                <p style="margin:0.2rem 0 0;font-size:0.88rem;color:var(--text-muted);">Séparez les nombres par des points-virgules (<code>;</code>) ou des virgules/espaces.</p>
+              </div>
+              <div class="header-actions">
+                <span id="ex2-score" class="badge badge-el">Score : 0 / 2</span>
+                <button type="button" class="btn btn-primary btn-sm" id="ex2-check-all">✓ Tout vérifier</button>
+                <button type="button" class="btn btn-secondary btn-sm" id="ex2-reset">Réinitialiser</button>
+              </div>
+            </div>
+            <div class="exo-list" id="ex2-container"></div>
+          </section>
+        </div>
+
+        <!-- Navigation bas de page -->
+        <nav class="pager-bar no-print">
+          <a href="ba8.html" class="btn btn-secondary">← Compétence précédente : BA8</a>
+          <a href="el2.html" class="btn btn-primary">Compétence suivante : EL2 →</a>
+        </nav>
+      </main>
+    </div>
+  </div>
+
+  <script src="../nav.js" data-root="../" data-discipline="calip" data-page="el1"></script>
+  <script>
+    (function () {
+      const COMP_ID = 'EL1';
+
+      function updateValidateBtn() {
+        const btn = document.getElementById('validate-comp-btn');
+        if (!btn || !window.COIPNav) return;
+        const done = window.COIPNav.isValidated(COMP_ID);
+        btn.className = 'btn ' + (done ? 'btn-success' : 'btn-primary');
+        btn.textContent = done ? '✓ Compétence EL1 validée' : '✓ Valider EL1';
+      }
+
+      function parseNum(raw) {
+        if (!raw) return NaN;
+        const cleaned = String(raw).trim().replace(',', '.').replace(/\s+/g, '');
+        return parseFloat(cleaned);
+      }
+
+      // 1. Comparateur interactif
+      function updateLab() {
+        const rawA = document.getElementById('lab-a').value.trim();
+        const rawB = document.getElementById('lab-b').value.trim();
+        const a = parseNum(rawA);
+        const b = parseNum(rawB);
+        const symEl = document.getElementById('lab-sym');
+        const expEl = document.getElementById('lab-explain');
+
+        if (isNaN(a) || isNaN(b)) {
+          symEl.textContent = '?';
+          expEl.innerHTML = 'Entrez deux nombres valides (ex. <code>7,09</code> et <code>7,1</code>).';
+          return;
+        }
+
+        const diff = a - b;
+        let sym = '=';
+        if (Math.abs(diff) < 1e-9) sym = '=';
+        else if (a < b) sym = '&lt;';
+        else sym = '&gt;';
+
+        symEl.innerHTML = sym;
+
+        const intA = Math.trunc(a);
+        const intB = Math.trunc(b);
+        let detail = '';
+        if (Math.abs(diff) < 1e-9) {
+          detail = `les deux nombres ont exactement la même valeur (${rawA} = ${rawB}).`;
+        } else if (intA !== intB) {
+          detail = `parties entières différentes : ${intA} et ${intB} (on regarde d'abord avant la virgule).`;
+        } else {
+          detail = `parties entières égales (${intA}), on compare donc après la virgule.`;
+        }
+
+        expEl.innerHTML = `<strong>${rawA || a} ${sym} ${rawB || b}</strong> : ${detail}`;
+      }
+
+      function initLab() {
+        document.getElementById('lab-a').addEventListener('input', updateLab);
+        document.getElementById('lab-b').addEventListener('input', updateLab);
+        document.querySelectorAll('[data-lab-pair]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            const parts = btn.dataset.labPair.split('|');
+            document.getElementById('lab-a').value = parts[0];
+            document.getElementById('lab-b').value = parts[1];
+            updateLab();
+          });
+        });
+        updateLab();
+      }
+
+      // 2. Exercice 1 : <, > ou =
+      const EX1_ITEMS = [
+        { a: '12,4', b: '12,35', ans: '>', why: '12,40 > 12,35 (40 centièmes > 35 centièmes).' },
+        { a: '0,8', b: '0,80', ans: '=', why: '0,8 et 0,80 représentent la même valeur.' },
+        { a: '7,09', b: '7,1', ans: '<', why: '7,09 < 7,10 (9 centièmes < 10 centièmes).' },
+        { a: '45', b: '38', ans: '>', why: '45 est plus grand que 38.' },
+        { a: '5,6', b: '5,62', ans: '<', why: '5,60 < 5,62 (0 centième < 2 centièmes).' },
+        { a: '9,15', b: '9,150', ans: '=', why: 'Ajouter un zéro à droite d’un décimal ne change pas sa valeur.' }
+      ];
+
+      function initEx1() {
+        const container = document.getElementById('ex1-container');
+        if (!container) return;
+        const scores = new Array(EX1_ITEMS.length).fill(null);
+
+        container.innerHTML = EX1_ITEMS.map(function (item, idx) {
+          return `
+            <div class="exo-item">
+              <div style="font-weight:700;">${idx + 1}. <code>${item.a}</code> &nbsp; [ ? ] &nbsp; <code>${item.b}</code></div>
+              <div class="sym-choice-row">
+                <button type="button" class="sym-btn" data-ex1="${idx}" data-sym="<">&lt;</button>
+                <button type="button" class="sym-btn" data-ex1="${idx}" data-sym="=">=</button>
+                <button type="button" class="sym-btn" data-ex1="${idx}" data-sym=">">&gt;</button>
+                <span class="exo-feedback" id="ex1-fb-${idx}"></span>
+              </div>
+            </div>`;
+        }).join('');
+
+        container.querySelectorAll('[data-ex1]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            const idx = parseInt(btn.dataset.ex1, 10);
+            const chosen = btn.dataset.sym;
+            const ok = chosen === EX1_ITEMS[idx].ans;
+            scores[idx] = ok;
+
+            container.querySelectorAll(`[data-ex1="${idx}"]`).forEach(function (b) {
+              b.classList.remove('is-ok', 'is-err');
+            });
+            btn.classList.add(ok ? 'is-ok' : 'is-err');
+
+            const fb = document.getElementById('ex1-fb-' + idx);
+            fb.className = 'exo-feedback ' + (ok ? 'is-ok' : 'is-err');
+            fb.textContent = (ok ? '✓ ' : '✗ ') + EX1_ITEMS[idx].why;
+
+            const totalOk = scores.filter(Boolean).length;
+            document.getElementById('ex1-score').textContent = totalOk + ' / ' + EX1_ITEMS.length;
+          });
+        });
+      }
+
+      // 3. Exercice 2 : Ordre croissant
+      const EX2_ITEMS = [
+        {
+          prompt: 'Rangez dans l’ordre croissant : 3,45 ; 3,5 ; 3,05 ; 3,405 ; 3,15',
+          expected: [3.05, 3.15, 3.405, 3.45, 3.5],
+          hint: 'Alignez les décimales : 3,050 < 3,150 < 3,405 < 3,450 < 3,500.'
+        },
+        {
+          prompt: 'Rangez dans l’ordre croissant : 1,2 ; 0,95 ; 1,05 ; 1,18 ; 0,8',
+          expected: [0.8, 0.95, 1.05, 1.18, 1.2],
+          hint: 'D’abord les nombres < 1 (0,8 < 0,95), puis ceux ≥ 1 (1,05 < 1,18 < 1,20).'
+        }
+      ];
+
+      function parseSequence(raw) {
+        if (!raw) return [];
+        const parts = raw.split(/[;,]+|\s+/).map(function (s) { return s.trim(); }).filter(Boolean);
+        return parts.map(parseNum);
+      }
+
+      function initEx2() {
+        const container = document.getElementById('ex2-container');
+        if (!container) return;
+
+        container.innerHTML = EX2_ITEMS.map(function (ex, idx) {
+          return `
+            <div class="exo-item">
+              <div style="font-weight:700;">${idx + 1}. ${ex.prompt}</div>
+              <div class="exo-row">
+                <input type="text" class="exo-input" style="width:260px;" id="ex2-in-${idx}" placeholder="Ex. 3,05 ; 3,15 ; ...">
+                <button type="button" class="btn btn-primary btn-sm" data-ex2-one="${idx}">Vérifier</button>
+                <button type="button" class="btn btn-secondary btn-sm" data-ex2-hint="${idx}">💡 Indice</button>
+                <span class="exo-feedback" id="ex2-fb-${idx}"></span>
+              </div>
+              <div class="exo-hint" id="ex2-hint-${idx}">${ex.hint}</div>
+            </div>`;
+        }).join('');
+
+        function checkOne(idx) {
+          const inp = document.getElementById('ex2-in-' + idx);
+          const fb = document.getElementById('ex2-fb-' + idx);
+          const seq = parseSequence(inp.value);
+          const exp = EX2_ITEMS[idx].expected;
+          inp.classList.remove('is-ok', 'is-err');
+
+          if (seq.length !== exp.length || seq.some(isNaN)) {
+            fb.className = 'exo-feedback is-err';
+            fb.textContent = `Entrez les ${exp.length} nombres séparés par des points-virgules (ex. ${exp.map(function (n) { return String(n).replace('.', ','); }).join(' ; ')}).`;
+            return false;
+          }
+
+          const ok = seq.every(function (v, i) { return Math.abs(v - exp[i]) < 1e-6; });
+          inp.classList.add(ok ? 'is-ok' : 'is-err');
+          fb.className = 'exo-feedback ' + (ok ? 'is-ok' : 'is-err');
+          fb.textContent = ok
+            ? '✓ Parfait ! Ordre croissant : ' + exp.map(function (n) { return String(n).replace('.', ','); }).join(' < ')
+            : '✗ Ordre incorrect, ouvrez l’indice pour vérifier.';
+          return ok;
+        }
+
+        function updateScore() {
+          let ok = 0;
+          EX2_ITEMS.forEach(function (_, idx) {
+            const inp = document.getElementById('ex2-in-' + idx);
+            if (inp && inp.classList.contains('is-ok')) ok++;
+          });
+          document.getElementById('ex2-score').textContent = 'Score : ' + ok + ' / ' + EX2_ITEMS.length;
+        }
+
+        container.querySelectorAll('[data-ex2-one]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            checkOne(parseInt(btn.dataset.ex2One, 10));
+            updateScore();
+          });
+        });
+
+        container.querySelectorAll('[data-ex2-hint]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            const el = document.getElementById('ex2-hint-' + btn.dataset.ex2Hint);
+            if (el) el.classList.toggle('is-open');
+          });
+        });
+
+        document.getElementById('ex2-check-all').addEventListener('click', function () {
+          EX2_ITEMS.forEach(function (_, idx) { checkOne(idx); });
+          updateScore();
+        });
+
+        document.getElementById('ex2-reset').addEventListener('click', function () {
+          EX2_ITEMS.forEach(function (_, idx) {
+            const inp = document.getElementById('ex2-in-' + idx);
+            const fb = document.getElementById('ex2-fb-' + idx);
+            const hint = document.getElementById('ex2-hint-' + idx);
+            inp.value = '';
+            inp.classList.remove('is-ok', 'is-err');
+            fb.textContent = '';
+            hint.classList.remove('is-open');
+          });
+          updateScore();
+        });
+      }
+
+      document.addEventListener('DOMContentLoaded', function () {
+        updateValidateBtn();
+        const vBtn = document.getElementById('validate-comp-btn');
+        if (vBtn) {
+          vBtn.addEventListener('click', function () {
+            if (window.COIPNav) window.COIPNav.toggleValidated(COMP_ID);
+          });
+        }
+        initLab();
+        initEx1();
+        initEx2();
+      });
+
+      window.addEventListener('coip:progress-updated', updateValidateBtn);
+    })();
+  </script>
+</body>
+</html>

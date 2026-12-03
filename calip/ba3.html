@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BA3 — Utiliser des unités appropriées pour représenter des grandeurs | CALIP · COIP</title>
+  <link rel="stylesheet" href="../style.css">
+  <style>
+    /* ======================================================================
+       Styles spécifiques à BA3 (Grandeurs, tableau de conversion, convertisseur)
+       ====================================================================== */
+    .grandeur-card {
+      padding: 1rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--bg-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+    }
+    .grandeur-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: var(--ba-bg);
+      color: var(--ba);
+      font-size: 1.15rem;
+    }
+    .grandeur-units {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem;
+      margin-top: 0.15rem;
+    }
+    .unit-chip {
+      padding: 0.15rem 0.5rem;
+      border-radius: 6px;
+      background: #ffffff;
+      border: 1px solid var(--ba-border);
+      color: var(--ba);
+      font-weight: 800;
+      font-size: 0.78rem;
+    }
+
+    /* Tableau de conversion interactif */
+    .conv-table-wrap { overflow-x: auto; }
+    .conv-table {
+      width: 100%;
+      min-width: 520px;
+      border-collapse: collapse;
+      text-align: center;
+      font-size: 0.9rem;
+    }
+    .conv-table th {
+      background: #0f172a;
+      color: #ffffff;
+      padding: 0.55rem 0.35rem;
+      border: 1px solid #334155;
+      font-weight: 800;
+    }
+    .conv-table th.is-base {
+      background: var(--ba);
+      color: #ffffff;
+    }
+    .conv-table td {
+      padding: 0.55rem 0.35rem;
+      border: 1px solid var(--border);
+      background: #ffffff;
+      font-size: 0.84rem;
+      color: var(--text-muted);
+    }
+    .conv-table td.is-base {
+      background: var(--ba-bg);
+      color: var(--ba);
+      font-weight: 800;
+    }
+    .conv-table td.is-highlight {
+      background: #fef08a;
+      color: #0f172a;
+      font-weight: 800;
+    }
+
+    /* Convertisseur interactif */
+    .converter-box {
+      padding: 1.2rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--bg-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+    .converter-cats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+    }
+    .cat-btn {
+      padding: 0.42rem 0.85rem;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: #ffffff;
+      color: var(--text-muted);
+      font-size: 0.84rem;
+      font-weight: 700;
+      transition: all 0.15s;
+    }
+    .cat-btn.is-active {
+      background: var(--text-main);
+      color: #ffffff;
+      border-color: var(--text-main);
+    }
+    .converter-row {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: 0.85rem;
+      align-items: end;
+    }
+    .conv-field {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+    .conv-field label {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+    .conv-input-group {
+      display: flex;
+      gap: 0.45rem;
+    }
+    .conv-input-group input,
+    .conv-input-group select {
+      padding: 0.5rem 0.7rem;
+      border: 1.5px solid var(--border-strong);
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      background: #ffffff;
+      color: var(--text-main);
+    }
+    .conv-input-group input { flex: 1; min-width: 90px; }
+    .conv-input-group input:focus,
+    .conv-input-group select:focus { outline: none; border-color: var(--accent); }
+    .conv-result-display {
+      padding: 0.5rem 0.75rem;
+      border: 1.5px solid var(--ba-border);
+      border-radius: 8px;
+      background: var(--ba-bg);
+      color: var(--ba);
+      font-size: 1.05rem;
+      font-weight: 900;
+      flex: 1;
+      min-width: 90px;
+      display: flex;
+      align-items: center;
+    }
+    .conv-swap-btn {
+      padding: 0.5rem 0.75rem;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: #ffffff;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+    .conv-swap-btn:hover { background: var(--ba-bg); color: var(--ba); border-color: var(--ba-border); }
+    .conv-explain {
+      padding: 0.75rem 0.95rem;
+      border-radius: 10px;
+      background: #0f172a;
+      color: #f8fafc;
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+    .conv-explain strong { color: #38bdf8; }
+
+    /* Exercice choix d'unité */
+    .unit-select {
+      padding: 0.45rem 0.7rem;
+      border: 1.5px solid var(--border-strong);
+      border-radius: 8px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      background: #ffffff;
+      color: var(--text-main);
+      min-width: 150px;
+    }
+    .unit-select:focus { outline: none; border-color: var(--accent); }
+    .unit-select.is-ok { border-color: var(--ok); background: var(--ok-bg); color: #065f46; }
+    .unit-select.is-err { border-color: var(--err); background: var(--err-bg); color: #991b1b; }
+
+    @media (max-width: 767px) {
+      .converter-row { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="coip-layout">
+    <aside id="coip-sidebar"></aside>
+
+    <div class="coip-main">
+      <header class="coip-mobile-bar no-print">
+        <div class="brand">
+          <span class="sb-logo" style="width:30px;height:30px;font-size:0.7rem;">COIP</span>
+          <span>CALIP · BA3</span>
+        </div>
+        <button id="coip-open-sidebar" type="button" class="coip-burger" aria-label="Ouvrir le menu">☰ Menu</button>
+      </header>
+
+      <main class="coip-container">
+        <nav class="breadcrumb no-print" aria-label="Fil d'Ariane">
+          <a href="../index.html">Accueil COIP</a>
+          <span class="sep">›</span>
+          <a href="index.html">CALIP</a>
+          <span class="sep">›</span>
+          <span class="current">BA3 — Unités et grandeurs</span>
+        </nav>
+
+        <!-- En-tête de compétence -->
+        <section class="card page-header">
+          <div>
+            <span class="badge badge-ba">BA — Base (Obligatoire) · BA3</span>
+            <h1>Utiliser des unités appropriées pour représenter des grandeurs</h1>
+            <p>Choisir la bonne unité (longueur, masse, capacité, température) et convertir facilement entre multiples et sous-multiples.</p>
+          </div>
+          <div class="header-actions no-print">
+            <button type="button" class="btn btn-secondary" onclick="window.print()">🖨️ Imprimer cette fiche</button>
+            <button id="validate-comp-btn" type="button" class="btn btn-primary">✓ Valider BA3</button>
+          </div>
+        </section>
+
+        <!-- Onglets Fiche explicative / Exercices interactifs -->
+        <div class="tabs-bar no-print" role="tablist">
+          <button type="button" class="tab-btn is-active" data-tab-target="panel-cours" role="tab">📖 Fiche explicative</button>
+          <button type="button" class="tab-btn" data-tab-target="panel-exos" role="tab">✏️ Exercices interactifs</button>
+        </div>
+
+        <!-- ===============================================================
+             ONGLET 1 : FICHE EXPLICATIVE
+             =============================================================== -->
+        <div id="panel-cours" class="tab-panel is-active">
+          <!-- 1. Les 4 grandes familles de grandeurs -->
+          <section class="card">
+            <h2>1. Les 4 grandeurs physiques essentielles</h2>
+            <p style="margin-top:0;color:var(--text-muted);">
+              Chaque mesure du quotidien ou de l'atelier utilise une <strong>unité adaptée à sa taille</strong> :
+            </p>
+            <div class="grid-2">
+              <div class="grandeur-card">
+                <div class="grandeur-icon">📏</div>
+                <h3>Longueur / Distance</h3>
+                <p style="margin:0;font-size:0.86rem;color:var(--text-muted);">
+                  Épaisseur d'une tôle (<strong>mm</strong>), taille d'un cahier (<strong>cm</strong>), hauteur d'une porte (<strong>m</strong>), distance entre deux villes (<strong>km</strong>).
+                </p>
+                <div class="grandeur-units">
+                  <span class="unit-chip">mm</span>
+                  <span class="unit-chip">cm</span>
+                  <span class="unit-chip">dm</span>
+                  <span class="unit-chip">m</span>
+                  <span class="unit-chip">km</span>
+                </div>
+              </div>
+
+              <div class="grandeur-card">
+                <div class="grandeur-icon">⚖️</div>
+                <h3>Masse (poids)</h3>
+                <p style="margin:0;font-size:0.86rem;color:var(--text-muted);">
+                  Poids d'un smartphone ou d'un ingrédient (<strong>g</strong>), sac de ciment ou personne (<strong>kg</strong>), véhicule ou chargement (<strong>t</strong>).
+                </p>
+                <div class="grandeur-units">
+                  <span class="unit-chip">mg</span>
+                  <span class="unit-chip">g</span>
+                  <span class="unit-chip">kg</span>
+                  <span class="unit-chip">t (1 000 kg)</span>
+                </div>
+              </div>
+
+              <div class="grandeur-card">
+                <div class="grandeur-icon">🧪</div>
+                <h3>Capacité (liquides)</h3>
+                <p style="margin:0;font-size:0.86rem;color:var(--text-muted);">
+                  Dose de médicament (<strong>mL</strong>), canette ou verre (<strong>cL</strong>), bouteille d'eau, seau de peinture ou réservoir (<strong>L</strong>).
+                </p>
+                <div class="grandeur-units">
+                  <span class="unit-chip">mL</span>
+                  <span class="unit-chip">cL</span>
+                  <span class="unit-chip">dL</span>
+                  <span class="unit-chip">L</span>
+                </div>
+              </div>
+
+              <div class="grandeur-card">
+                <div class="grandeur-icon">🌡️</div>
+                <h3>Température</h3>
+                <p style="margin:0;font-size:0.86rem;color:var(--text-muted);">
+                  Mesurée en <strong>degré Celsius (°C)</strong> : eau qui gèle à <strong>0 °C</strong>, réfrigérateur à <strong>4 °C</strong>, pièce à <strong>20 °C</strong>, eau qui bout à <strong>100 °C</strong>.
+                </p>
+                <div class="grandeur-units">
+                  <span class="unit-chip">°C (degré Celsius)</span>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- 2. Tableau de conversion & préfixes -->
+          <section class="card">
+            <h2>2. Le tableau de conversion (système décimal)</h2>
+            <p style="margin-top:0;color:var(--text-muted);">
+              Les préfixes sont <strong>identiques</strong> pour les longueurs, les masses et les capacités.
+              Chaque colonne vers la <strong>droite</strong> multiplie par <strong>10</strong> ; chaque colonne vers la <strong>gauche</strong> divise par <strong>10</strong>.
+            </p>
+
+            <div class="conv-table-wrap">
+              <table class="conv-table">
+                <thead>
+                  <tr>
+                    <th>kilo (×1 000)</th>
+                    <th>hecto (×100)</th>
+                    <th>déca (×10)</th>
+                    <th class="is-base">Unité (×1)</th>
+                    <th>déci (÷10)</th>
+                    <th>centi (÷100)</th>
+                    <th>milli (÷1 000)</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>km</strong></td>
+                    <td>hm</td>
+                    <td>dam</td>
+                    <td class="is-base">m (mètre)</td>
+                    <td>dm</td>
+                    <td><strong>cm</strong></td>
+                    <td><strong>mm</strong></td>
+                  </tr>
+                  <tr>
+                    <td><strong>kg</strong></td>
+                    <td>hg</td>
+                    <td>dag</td>
+                    <td class="is-base">g (gramme)</td>
+                    <td>dg</td>
+                    <td>cg</td>
+                    <td><strong>mg</strong></td>
+                  </tr>
+                  <tr>
+                    <td>kL</td>
+                    <td>hL</td>
+                    <td>daL</td>
+                    <td class="is-base">L (litre)</td>
+                    <td>dL</td>
+                    <td><strong>cL</strong></td>
+                    <td><strong>mL</strong></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="callout callout-tip" style="margin-top:1rem;">
+              <strong>Conversions clés à connaître par cœur :</strong><br>
+              • <code>1 km = 1 000 m</code> · <code>1 m = 100 cm = 1 000 mm</code> · <code>1 cm = 10 mm</code><br>
+              • <code>1 t = 1 000 kg</code> · <code>1 kg = 1 000 g</code><br>
+              • <code>1 L = 100 cL = 1 000 mL</code> · <code>1 cL = 10 mL</code>
+            </div>
+          </section>
+
+          <!-- 3. Convertisseur interactif -->
+          <section class="card no-print">
+            <h2>3. Convertisseur interactif (avec méthode expliquée)</h2>
+            <p style="margin-top:0;color:var(--text-muted);">
+              Choisissez une grandeur, tapez une valeur et observez comment se déplace la virgule.
+            </p>
+
+            <div class="converter-box">
+              <div class="converter-cats" id="conv-cats">
+                <button type="button" class="cat-btn is-active" data-cat="length">📏 Longueur</button>
+                <button type="button" class="cat-btn" data-cat="mass">⚖️ Masse</button>
+                <button type="button" class="cat-btn" data-cat="capacity">🧪 Capacité</button>
+              </div>
+
+              <div class="converter-row">
+                <div class="conv-field">
+                  <label for="conv-val-in">Valeur de départ</label>
+                  <div class="conv-input-group">
+                    <input type="text" inputmode="decimal" id="conv-val-in" value="2,5">
+                    <select id="conv-unit-from"></select>
+                  </div>
+                </div>
+
+                <button type="button" class="conv-swap-btn" id="conv-swap" title="Inverser les unités">⇄</button>
+
+                <div class="conv-field">
+                  <label for="conv-unit-to">Résultat converti</label>
+                  <div class="conv-input-group">
+                    <div class="conv-result-display" id="conv-val-out">250</div>
+                    <select id="conv-unit-to"></select>
+                  </div>
+                </div>
+              </div>
+
+              <div class="conv-explain" id="conv-explain">
+                Méthode : pour passer de <strong>m</strong> à <strong>cm</strong>, on multiplie par <strong>100</strong> (2 colonnes vers la droite).
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <!-- ===============================================================
+             ONGLET 2 : EXERCICES INTERACTIFS
+             =============================================================== -->
+        <div id="panel-exos" class="tab-panel">
+          <!-- Exercice 1 : Choisir l'unité adaptée -->
+          <section class="card">
+            <div class="page-header" style="margin-bottom:1rem;">
+              <div>
+                <h2 style="margin:0;">Exercice 1 : Choisir l'unité la plus adaptée</h2>
+                <p style="margin:0.2rem 0 0;font-size:0.88rem;color:var(--text-muted);">Sélectionnez l'unité la plus logique pour chaque situation du quotidien ou d'atelier.</p>
+              </div>
+              <div class="header-actions">
+                <span id="ex1-score" class="badge badge-ba">0 / 8</span>
+                <button type="button" class="btn btn-primary btn-sm" id="ex1-check-all">✓ Vérifier</button>
+                <button type="button" class="btn btn-secondary btn-sm" id="ex1-reset">Réinitialiser</button>
+              </div>
+            </div>
+            <div class="exo-list" id="ex1-container"></div>
+          </section>
+
+          <!-- Exercice 2 : Conversions numériques auto-corrigées -->
+          <section class="card">
+            <div class="page-header" style="margin-bottom:1rem;">
+              <div>
+                <h2 style="margin:0;">Exercice 2 : Convertir des grandeurs</h2>
+                <p style="margin:0.2rem 0 0;font-size:0.88rem;color:var(--text-muted);">Virgule et point sont acceptés (ex. <code>1,5</code> ou <code>1.5</code>).</p>
+              </div>
+              <div class="header-actions">
+                <span id="ex2-score" class="badge badge-ba">0 / 10</span>
+                <button type="button" class="btn btn-primary btn-sm" id="ex2-check-all">✓ Tout vérifier</button>
+                <button type="button" class="btn btn-secondary btn-sm" id="ex2-reset">Réinitialiser</button>
+              </div>
+            </div>
+            <div class="exo-list" id="ex2-container"></div>
+          </section>
+        </div>
+
+        <!-- Navigation bas de page -->
+        <nav class="pager-bar no-print">
+          <a href="ba2.html" class="btn btn-secondary">← Compétence précédente : BA2</a>
+          <a href="ba4.html" class="btn btn-primary">Compétence suivante : BA4 →</a>
+        </nav>
+      </main>
+    </div>
+  </div>
+
+  <script src="../nav.js" data-root="../" data-discipline="calip" data-page="ba3"></script>
+  <script>
+    (function () {
+      const COMP_ID = 'BA3';
+
+      // 1. Bouton Valider BA3 synchronisé avec nav.js
+      function updateValidateBtn() {
+        const btn = document.getElementById('validate-comp-btn');
+        if (!btn || !window.COIPNav) return;
+        const done = window.COIPNav.isValidated(COMP_ID);
+        btn.className = 'btn ' + (done ? 'btn-success' : 'btn-primary');
+        btn.textContent = done ? '✓ Compétence BA3 validée' : '✓ Valider BA3';
+      }
+
+      // 2. Convertisseur interactif
+      const CONV_DATA = {
+        length: {
+          defaultFrom: 'm',
+          defaultTo: 'cm',
+          defaultVal: '2,5',
+          units: [
+            { code: 'km', label: 'km (kilomètre)', factor: 1000 },
+            { code: 'hm', label: 'hm (hectomètre)', factor: 100 },
+            { code: 'dam', label: 'dam (décamètre)', factor: 10 },
+            { code: 'm', label: 'm (mètre)', factor: 1 },
+            { code: 'dm', label: 'dm (décimètre)', factor: 0.1 },
+            { code: 'cm', label: 'cm (centimètre)', factor: 0.01 },
+            { code: 'mm', label: 'mm (millimètre)', factor: 0.001 }
+          ]
+        },
+        mass: {
+          defaultFrom: 'g',
+          defaultTo: 'kg',
+          defaultVal: '1500',
+          units: [
+            { code: 't', label: 't (tonne)', factor: 1000000 },
+            { code: 'kg', label: 'kg (kilogramme)', factor: 1000 },
+            { code: 'g', label: 'g (gramme)', factor: 1 },
+            { code: 'mg', label: 'mg (milligramme)', factor: 0.001 }
+          ]
+        },
+        capacity: {
+          defaultFrom: 'L',
+          defaultTo: 'cL',
+          defaultVal: '3',
+          units: [
+            { code: 'hL', label: 'hL (hectolitre)', factor: 100 },
+            { code: 'L', label: 'L (litre)', factor: 1 },
+            { code: 'dL', label: 'dL (décilitre)', factor: 0.1 },
+            { code: 'cL', label: 'cL (centilitre)', factor: 0.01 },
+            { code: 'mL', label: 'mL (millilitre)', factor: 0.001 }
+          ]
+        }
+      };
+
+      let currentCat = 'length';
+
+      function formatFrNumber(n) {
+        if (!isFinite(n)) return '—';
+        const rounded = Math.round(n * 1e9) / 1e9;
+        return String(rounded).replace('.', ',');
+      }
+
+      function populateConverter(cat) {
+        currentCat = cat;
+        const cfg = CONV_DATA[cat];
+        const selFrom = document.getElementById('conv-unit-from');
+        const selTo = document.getElementById('conv-unit-to');
+        const inp = document.getElementById('conv-val-in');
+
+        const opts = cfg.units.map(function (u) {
+          return `<option value="${u.code}">${u.label}</option>`;
+        }).join('');
+        selFrom.innerHTML = opts;
+        selTo.innerHTML = opts;
+        selFrom.value = cfg.defaultFrom;
+        selTo.value = cfg.defaultTo;
+        inp.value = cfg.defaultVal;
+        computeConversion();
+      }
+
+      function computeConversion() {
+        const cfg = CONV_DATA[currentCat];
+        const fromCode = document.getElementById('conv-unit-from').value;
+        const toCode = document.getElementById('conv-unit-to').value;
+        const raw = document.getElementById('conv-val-in').value.trim().replace(',', '.').replace(/\s+/g, '');
+        const val = parseFloat(raw);
+        const outEl = document.getElementById('conv-val-out');
+        const expEl = document.getElementById('conv-explain');
+
+        const uFrom = cfg.units.find(function (u) { return u.code === fromCode; });
+        const uTo = cfg.units.find(function (u) { return u.code === toCode; });
+        if (!uFrom || !uTo) return;
+
+        if (isNaN(val)) {
+          outEl.textContent = '—';
+          expEl.innerHTML = 'Entrez un nombre pour voir la conversion et la méthode.';
+          return;
+        }
+
+        const ratio = uFrom.factor / uTo.factor;
+        const res = val * ratio;
+        outEl.textContent = formatFrNumber(res) + ' ' + toCode;
+
+        if (Math.abs(ratio - 1) < 1e-12) {
+          expEl.innerHTML = `Même unité (<strong>${fromCode}</strong>) : la valeur ne change pas.`;
+        } else if (ratio > 1) {
+          const factorStr = formatFrNumber(ratio);
+          const steps = Math.round(Math.log10(ratio));
+          expEl.innerHTML = `Méthode : pour passer de <strong>${fromCode}</strong> à <strong>${toCode}</strong>, on multiplie par <strong>${factorStr}</strong> (la virgule se déplace de <strong>${steps}</strong> rang${steps > 1 ? 's' : ''} vers la droite).`;
+        } else {
+          const invStr = formatFrNumber(1 / ratio);
+          const steps = Math.round(Math.log10(1 / ratio));
+          expEl.innerHTML = `Méthode : pour passer de <strong>${fromCode}</strong> à <strong>${toCode}</strong>, on divise par <strong>${invStr}</strong> (la virgule se déplace de <strong>${steps}</strong> rang${steps > 1 ? 's' : ''} vers la gauche).`;
+        }
+      }
+
+      function initConverter() {
+        populateConverter('length');
+        document.querySelectorAll('#conv-cats [data-cat]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            document.querySelectorAll('#conv-cats [data-cat]').forEach(function (b) {
+              b.classList.toggle('is-active', b === btn);
+            });
+            populateConverter(btn.dataset.cat);
+          });
+        });
+        document.getElementById('conv-val-in').addEventListener('input', computeConversion);
+        document.getElementById('conv-unit-from').addEventListener('change', computeConversion);
+        document.getElementById('conv-unit-to').addEventListener('change', computeConversion);
+        document.getElementById('conv-swap').addEventListener('click', function () {
+          const selFrom = document.getElementById('conv-unit-from');
+          const selTo = document.getElementById('conv-unit-to');
+          const tmp = selFrom.value;
+          selFrom.value = selTo.value;
+          selTo.value = tmp;
+          computeConversion();
+        });
+      }
+
+      // 3. Exercice 1 : Associer l'unité adaptée
+      const UNIT_CHOICES = ['mm', 'cm', 'm', 'km', 'g', 'kg', 't', 'cL', 'L', '°C'];
+      const EX1_ITEMS = [
+        { q: 'La distance entre Esch-sur-Alzette et Luxembourg-Ville', ans: 'km', why: 'On utilise le kilomètre (km) pour les distances entre villes (environ 18 km).' },
+        { q: "La hauteur d'une porte standard", ans: 'm', why: 'Une porte mesure environ 2 m de haut.' },
+        { q: "Le poids d'un smartphone", ans: 'g', why: 'Un smartphone pèse environ 180 à 220 g.' },
+        { q: "Le contenu d'un seau de peinture", ans: 'L', why: 'Un seau de peinture contient généralement 5 L ou 10 L.' },
+        { q: "L'épaisseur d'une tôle métallique ou d'une vis", ans: 'mm', why: 'En atelier, les petites épaisseurs se mesurent en millimètres (mm).' },
+        { q: 'La température à l’intérieur d’un réfrigérateur', ans: '°C', why: 'La température se mesure en degrés Celsius (environ 4 °C).' },
+        { q: "La masse d'un camion chargé", ans: 't', why: 'Les charges très lourdes se mesurent en tonnes (1 t = 1 000 kg).' },
+        { q: "La contenance d'une canette de soda", ans: 'cL', why: 'Une canette contient généralement 33 cL.' }
+      ];
+
+      function initEx1() {
+        const container = document.getElementById('ex1-container');
+        if (!container) return;
+
+        const optsHtml = '<option value="">— Choisir —</option>' + UNIT_CHOICES.map(function (u) {
+          return `<option value="${u}">${u}</option>`;
+        }).join('');
+
+        container.innerHTML = EX1_ITEMS.map(function (item, idx) {
+          return `
+            <div class="exo-item">
+              <div style="font-weight:700;">${idx + 1}. ${item.q}</div>
+              <div class="exo-row">
+                <select class="unit-select" id="ex1-sel-${idx}">${optsHtml}</select>
+                <span class="exo-feedback" id="ex1-fb-${idx}"></span>
+              </div>
+            </div>`;
+        }).join('');
+
+        function checkAllEx1() {
+          let okCount = 0;
+          EX1_ITEMS.forEach(function (item, idx) {
+            const sel = document.getElementById('ex1-sel-' + idx);
+            const fb = document.getElementById('ex1-fb-' + idx);
+            sel.classList.remove('is-ok', 'is-err');
+            if (!sel.value) {
+              fb.className = 'exo-feedback is-err';
+              fb.textContent = 'Choisissez une unité.';
+              return;
+            }
+            const ok = sel.value === item.ans;
+            if (ok) okCount++;
+            sel.classList.add(ok ? 'is-ok' : 'is-err');
+            fb.className = 'exo-feedback ' + (ok ? 'is-ok' : 'is-err');
+            fb.textContent = ok ? '✓ Exact ! ' + item.why : '✗ Pas la plus adaptée, réessayez.';
+          });
+          document.getElementById('ex1-score').textContent = okCount + ' / ' + EX1_ITEMS.length;
+        }
+
+        document.getElementById('ex1-check-all').addEventListener('click', checkAllEx1);
+        document.getElementById('ex1-reset').addEventListener('click', function () {
+          EX1_ITEMS.forEach(function (_, idx) {
+            const sel = document.getElementById('ex1-sel-' + idx);
+            const fb = document.getElementById('ex1-fb-' + idx);
+            sel.value = '';
+            sel.classList.remove('is-ok', 'is-err');
+            fb.textContent = '';
+          });
+          document.getElementById('ex1-score').textContent = '0 / ' + EX1_ITEMS.length;
+        });
+      }
+
+      // 4. Exercice 2 : Conversions numériques
+      const EX2_ITEMS = [
+        { q: '2,5 m = … cm', ans: 250, unit: 'cm', hint: '1 m = 100 cm → 2,5 × 100 = 250 cm.' },
+        { q: '1 500 g = … kg', ans: 1.5, unit: 'kg', hint: '1 kg = 1 000 g → 1 500 ÷ 1 000 = 1,5 kg.' },
+        { q: '3 L = … cL', ans: 300, unit: 'cL', hint: '1 L = 100 cL → 3 × 100 = 300 cL.' },
+        { q: '45 mm = … cm', ans: 4.5, unit: 'cm', hint: '1 cm = 10 mm → 45 ÷ 10 = 4,5 cm.' },
+        { q: '0,8 km = … m', ans: 800, unit: 'm', hint: '1 km = 1 000 m → 0,8 × 1 000 = 800 m.' },
+        { q: '350 cm = … m', ans: 3.5, unit: 'm', hint: '1 m = 100 cm → 350 ÷ 100 = 3,5 m.' },
+        { q: '2,4 t = … kg', ans: 2400, unit: 'kg', hint: '1 t = 1 000 kg → 2,4 × 1 000 = 2 400 kg.' },
+        { q: '250 mL = … cL', ans: 25, unit: 'cL', hint: '1 cL = 10 mL → 250 ÷ 10 = 25 cL.' },
+        { q: '0,75 L = … mL', ans: 750, unit: 'mL', hint: '1 L = 1 000 mL → 0,75 × 1 000 = 750 mL.' },
+        { q: '4,2 kg = … g', ans: 4200, unit: 'g', hint: '1 kg = 1 000 g → 4,2 × 1 000 = 4 200 g.' }
+      ];
+
+      function initEx2() {
+        const container = document.getElementById('ex2-container');
+        if (!container) return;
+
+        container.innerHTML = EX2_ITEMS.map(function (ex, idx) {
+          return `
+            <div class="exo-item">
+              <div style="font-weight:700;">${idx + 1}. Convertissez : ${ex.q}</div>
+              <div class="exo-row">
+                <input type="text" inputmode="decimal" class="exo-input" id="ex2-in-${idx}" placeholder="Nombre">
+                <span style="font-weight:800;color:var(--text-muted);">${ex.unit}</span>
+                <button type="button" class="btn btn-primary btn-sm" data-ex2-check="${idx}">Vérifier</button>
+                <button type="button" class="btn btn-secondary btn-sm" data-ex2-hint="${idx}">💡 Indice</button>
+                <span class="exo-feedback" id="ex2-fb-${idx}"></span>
+              </div>
+              <div class="exo-hint" id="ex2-hint-${idx}">${ex.hint}</div>
+            </div>`;
+        }).join('');
+
+        function checkOne(idx) {
+          const inp = document.getElementById('ex2-in-' + idx);
+          const fb = document.getElementById('ex2-fb-' + idx);
+          const raw = inp.value.trim().replace(',', '.').replace(/\s+/g, '');
+          const num = parseFloat(raw);
+          inp.classList.remove('is-ok', 'is-err');
+          if (raw === '' || isNaN(num)) {
+            fb.className = 'exo-feedback is-err';
+            fb.textContent = 'Entrez un nombre.';
+            return false;
+          }
+          const ok = Math.abs(num - EX2_ITEMS[idx].ans) < 1e-6;
+          inp.classList.add(ok ? 'is-ok' : 'is-err');
+          fb.className = 'exo-feedback ' + (ok ? 'is-ok' : 'is-err');
+          fb.textContent = ok ? '✓ Exact !' : '✗ Incorrect, utilisez le tableau de conversion.';
+          return ok;
+        }
+
+        function updateScore() {
+          let ok = 0;
+          EX2_ITEMS.forEach(function (_, idx) {
+            const inp = document.getElementById('ex2-in-' + idx);
+            if (inp && inp.classList.contains('is-ok')) ok++;
+          });
+          document.getElementById('ex2-score').textContent = ok + ' / ' + EX2_ITEMS.length;
+        }
+
+        container.querySelectorAll('[data-ex2-check]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            checkOne(parseInt(btn.dataset.ex2Check, 10));
+            updateScore();
+          });
+        });
+
+        container.querySelectorAll('[data-ex2-hint]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            const el = document.getElementById('ex2-hint-' + btn.dataset.ex2Hint);
+            if (el) el.classList.toggle('is-open');
+          });
+        });
+
+        document.getElementById('ex2-check-all').addEventListener('click', function () {
+          EX2_ITEMS.forEach(function (_, idx) { checkOne(idx); });
+          updateScore();
+        });
+
+        document.getElementById('ex2-reset').addEventListener('click', function () {
+          EX2_ITEMS.forEach(function (_, idx) {
+            const inp = document.getElementById('ex2-in-' + idx);
+            const fb = document.getElementById('ex2-fb-' + idx);
+            const hint = document.getElementById('ex2-hint-' + idx);
+            inp.value = '';
+            inp.classList.remove('is-ok', 'is-err');
+            fb.textContent = '';
+            hint.classList.remove('is-open');
+          });
+          updateScore();
+        });
+      }
+
+      document.addEventListener('DOMContentLoaded', function () {
+        updateValidateBtn();
+        const vBtn = document.getElementById('validate-comp-btn');
+        if (vBtn) {
+          vBtn.addEventListener('click', function () {
+            if (window.COIPNav) window.COIPNav.toggleValidated(COMP_ID);
+          });
+        }
+        initConverter();
+        initEx1();
+        initEx2();
+      });
+
+      window.addEventListener('coip:progress-updated', updateValidateBtn);
+    })();
+  </script>
+</body>
+</html>

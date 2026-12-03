@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BA7 — Résoudre des problèmes simples | CALIP · COIP</title>
+  <link rel="stylesheet" href="../style.css">
+  <style>
+    /* ======================================================================
+       Styles spécifiques à BA7 (Méthode en 4 étapes & Exercices guidés)
+       ====================================================================== */
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 0.85rem;
+      margin-top: 0.5rem;
+    }
+    .step-card {
+      padding: 1rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--bg-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+    .step-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      border-radius: 999px;
+      background: var(--accent);
+      color: #ffffff;
+      font-weight: 900;
+      font-size: 0.85rem;
+    }
+    .step-card h3 {
+      margin: 0;
+      font-size: 0.98rem;
+      color: var(--text-main);
+    }
+    .step-card p {
+      margin: 0;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .guide-box {
+      margin-top: 1rem;
+      padding: 1rem 1.15rem;
+      border: 1px solid var(--ba-border);
+      border-radius: var(--radius);
+      background: var(--ba-bg);
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      font-size: 0.9rem;
+    }
+    .guide-box h3 {
+      margin: 0;
+      font-size: 1rem;
+      color: var(--ba);
+    }
+    .guide-line {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      align-items: baseline;
+    }
+
+    .exo-unit {
+      font-weight: 800;
+      color: var(--text-muted);
+      font-size: 0.92rem;
+    }
+
+    @media (max-width: 900px) {
+      .steps-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 560px) {
+      .steps-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="coip-layout">
+    <aside id="coip-sidebar"></aside>
+
+    <div class="coip-main">
+      <header class="coip-mobile-bar no-print">
+        <div class="brand">
+          <span class="sb-logo" style="width:30px;height:30px;font-size:0.7rem;">COIP</span>
+          <span>CALIP · BA7</span>
+        </div>
+        <button id="coip-open-sidebar" type="button" class="coip-burger" aria-label="Ouvrir le menu">☰ Menu</button>
+      </header>
+
+      <main class="coip-container">
+        <nav class="breadcrumb no-print" aria-label="Fil d'Ariane">
+          <a href="../index.html">Accueil COIP</a>
+          <span class="sep">›</span>
+          <a href="index.html">CALIP</a>
+          <span class="sep">›</span>
+          <span class="current">BA7 — Résoudre des problèmes simples</span>
+        </nav>
+
+        <!-- En-tête de compétence -->
+        <section class="card page-header">
+          <div>
+            <span class="badge badge-ba">BA — Base (Obligatoire) · BA7</span>
+            <h1>Résoudre des problèmes simples</h1>
+            <p>Comprendre un énoncé du quotidien ou de l'atelier, choisir la bonne opération (+, −, ×, ÷), calculer juste et rédiger une réponse avec l'unité.</p>
+          </div>
+          <div class="header-actions no-print">
+            <button type="button" class="btn btn-secondary" onclick="window.print()">🖨️ Imprimer cette fiche</button>
+            <button id="validate-comp-btn" type="button" class="btn btn-primary">✓ Valider BA7</button>
+          </div>
+        </section>
+
+        <!-- Onglets Fiche explicative / Exercices interactifs -->
+        <div class="tabs-bar no-print" role="tablist">
+          <button type="button" class="tab-btn is-active" data-tab-target="panel-cours" role="tab">📖 Fiche explicative</button>
+          <button type="button" class="tab-btn" data-tab-target="panel-exos" role="tab">✏️ Exercices interactifs</button>
+        </div>
+
+        <!-- ===============================================================
+             ONGLET 1 : FICHE EXPLICATIVE
+             =============================================================== -->
+        <div id="panel-cours" class="tab-panel is-active">
+          <!-- 1. La méthode en 4 étapes -->
+          <section class="card">
+            <h2>1. L'essentiel à retenir : la méthode en 4 étapes</h2>
+            <p style="margin-top:0;color:var(--text-muted);">
+              Face à un problème écrit, ne foncez pas tête baissée sur les chiffres : suivez ces <strong>4 étapes</strong> dans l'ordre :
+            </p>
+
+            <div class="steps-grid">
+              <div class="step-card">
+                <span class="step-num">1</span>
+                <h3>Lire et repérer</h3>
+                <p>Lisez l'énoncé en entier, repérez <strong>les nombres utiles</strong> et entourez <strong>la question</strong>.</p>
+              </div>
+              <div class="step-card">
+                <span class="step-num">2</span>
+                <h3>Choisir l'opération</h3>
+                <p>Réunir/ajouter (<strong>+</strong>), enlever/écart/reste (<strong>−</strong>), répéter (<strong>×</strong>) ou partager (<strong>÷</strong>).</p>
+              </div>
+              <div class="step-card">
+                <span class="step-num">3</span>
+                <h3>Calculer</h3>
+                <p>Effectuez le calcul proprement (mentalement ou posé en alignant bien les virgules).</p>
+              </div>
+              <div class="step-card">
+                <span class="step-num">4</span>
+                <h3>Rédiger avec unité</h3>
+                <p>Écrivez une phrase claire qui répond à la question sans oublier <strong>l'unité</strong> (€, vis, caisses…).</p>
+              </div>
+            </div>
+
+            <!-- Exemple guidé résolu -->
+            <div class="guide-box">
+              <h3>Exemple guidé : Un apprenti achète 2 mètres de câble à 4,50 € le mètre et un collier à 2,20 €. Quel est le montant total ?</h3>
+              <div class="guide-line"><strong>Étape 1 (Données) :</strong> 2 m de câble à 4,50 € ; 1 collier à 2,20 €.</div>
+              <div class="guide-line"><strong>Étape 2 &amp; 3 (Calculs) :</strong> Prix du câble = <code>2 × 4,50 = 9,00 €</code> · Total = <code>9,00 + 2,20 = 11,20 €</code>.</div>
+              <div class="guide-line"><strong>Étape 4 (Réponse) :</strong> Le montant total à payer est de <strong>11,20 €</strong>.</div>
+            </div>
+          </section>
+
+          <!-- 2. Mots-clés pour choisir la bonne opération -->
+          <section class="card">
+            <h2>2. Repères pour choisir la bonne opération</h2>
+            <div style="overflow-x:auto;">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th style="width:140px;">Opération</th>
+                    <th>Indices fréquents dans l'énoncé</th>
+                    <th>Exemple de situation</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><span class="badge badge-ba">Addition (+)</span></td>
+                    <td>Ajouter, réunir, en tout, total, augmenter de, gagner</td>
+                    <td>Prix de deux articles achetés ensemble</td>
+                  </tr>
+                  <tr>
+                    <td><span class="badge badge-ba">Soustraction (−)</span></td>
+                    <td>Reste, enlever, perdre, écart, différence, rendre la monnaie</td>
+                    <td>Monnaie rendue sur un billet ou caisses déchargées</td>
+                  </tr>
+                  <tr>
+                    <td><span class="badge badge-ba">Multiplication (×)</span></td>
+                    <td>« chacun / pièce » répété plusieurs fois, lots, boîtes, rangées</td>
+                    <td>3 cahiers à 2,50 € pièce ou 14 boîtes de 25 vis</td>
+                  </tr>
+                  <tr>
+                    <td><span class="badge badge-ba">Division (÷)</span></td>
+                    <td>Partager équitablement, distribuer en parts égales, prix pour 1</td>
+                    <td>Partager une facture entre plusieurs personnes</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+
+        <!-- ===============================================================
+             ONGLET 2 : EXERCICES INTERACTIFS
+             =============================================================== -->
+        <div id="panel-exos" class="tab-panel">
+          <section class="card">
+            <div class="page-header" style="margin-bottom:1rem;">
+              <div>
+                <h2 style="margin:0;">Exercices d'application auto-corrigés (BA7)</h2>
+                <p style="margin:0.2rem 0 0;font-size:0.88rem;color:var(--text-muted);">
+                  Lisez chaque problème attentivement. Virgule et point sont acceptés pour les nombres décimaux (ex. <code>9,30</code> ou <code>9.3</code>).
+                </p>
+              </div>
+              <div class="header-actions">
+                <span id="exo-global-score" class="badge badge-ba">Score : 0 / 6</span>
+                <button type="button" class="btn btn-primary btn-sm" id="check-all-exos">✓ Tout vérifier</button>
+                <button type="button" class="btn btn-secondary btn-sm" id="reset-all-exos">Réinitialiser</button>
+              </div>
+            </div>
+
+            <div class="exo-list" id="ba7-exos-container"></div>
+          </section>
+        </div>
+
+        <!-- Navigation bas de page -->
+        <nav class="pager-bar no-print">
+          <a href="ba6.html" class="btn btn-secondary">← Compétence précédente : BA6</a>
+          <a href="ba8.html" class="btn btn-primary">Compétence suivante : BA8 →</a>
+        </nav>
+      </main>
+    </div>
+  </div>
+
+  <script src="../nav.js" data-root="../" data-discipline="calip" data-page="ba7"></script>
+  <script>
+    (function () {
+      const COMP_ID = 'BA7';
+
+      function updateValidateBtn() {
+        const btn = document.getElementById('validate-comp-btn');
+        if (!btn || !window.COIPNav) return;
+        const done = window.COIPNav.isValidated(COMP_ID);
+        btn.className = 'btn ' + (done ? 'btn-success' : 'btn-primary');
+        btn.textContent = done ? '✓ Compétence BA7 validée' : '✓ Valider BA7';
+      }
+
+      const EXOS = [
+        {
+          q: 'Sarah achète 3 cahiers à 2,50 € pièce et un stylo à 1,80 €. Combien paie-t-elle en tout ?',
+          ans: 9.3,
+          unit: '€',
+          hint: 'D’abord les cahiers : 3 × 2,50 € = 7,50 €. Ajoutez ensuite le stylo : 7,50 + 1,80 = 9,30 €.'
+        },
+        {
+          q: 'Suite de l’exercice 1 : Sarah paie avec un billet de 20 €. Combien la caissière doit-elle lui rendre ?',
+          ans: 10.7,
+          unit: '€',
+          hint: 'Calculez l’écart entre 20,00 € et 9,30 € : 20,00 − 9,30 = 10,70 €.'
+        },
+        {
+          q: 'Un camion transporte 250 caisses. Il en décharge 85 au premier arrêt, puis 90 au deuxième arrêt. Combien de caisses reste-t-il dans le camion ?',
+          ans: 75,
+          unit: 'caisses',
+          hint: 'Total déchargé : 85 + 90 = 175 caisses. Reste : 250 − 175 = 75 caisses.'
+        },
+        {
+          q: 'Un atelier commande 14 boîtes de 25 vis chacune. Combien y a-t-il de vis au total ?',
+          ans: 350,
+          unit: 'vis',
+          hint: 'Multipliez le nombre de boîtes par le nombre de vis par boîte : 14 × 25 = 350 vis.'
+        },
+        {
+          q: 'Une facture de 180 € est partagée équitablement entre 4 collègues. Combien paie chaque personne ?',
+          ans: 45,
+          unit: '€',
+          hint: 'Partage équitable = division : 180 ÷ 4 = 45 €.'
+        },
+        {
+          q: 'Un apprenti a 48 planches en stock. Il en utilise 18 le matin et reçoit une livraison de 24 planches l’après-midi. Combien a-t-il de planches à la fin de la journée ?',
+          ans: 54,
+          unit: 'planches',
+          hint: 'Après le matin : 48 − 18 = 30 planches. Après la livraison : 30 + 24 = 54 planches.'
+        }
+      ];
+
+      function initExos() {
+        const container = document.getElementById('ba7-exos-container');
+        if (!container) return;
+
+        container.innerHTML = EXOS.map(function (ex, idx) {
+          return `
+            <div class="exo-item">
+              <div style="font-weight:700;">${idx + 1}. ${ex.q}</div>
+              <div class="exo-row">
+                <input type="text" inputmode="decimal" class="exo-input" id="exo-in-${idx}" placeholder="Réponse">
+                <span class="exo-unit">${ex.unit}</span>
+                <button type="button" class="btn btn-primary btn-sm" data-check-one="${idx}">Vérifier</button>
+                <button type="button" class="btn btn-secondary btn-sm" data-hint-one="${idx}">💡 Indice</button>
+                <span class="exo-feedback" id="exo-fb-${idx}"></span>
+              </div>
+              <div class="exo-hint" id="exo-hint-${idx}">${ex.hint}</div>
+            </div>`;
+        }).join('');
+
+        function checkOne(idx) {
+          const inp = document.getElementById('exo-in-' + idx);
+          const fb = document.getElementById('exo-fb-' + idx);
+          const raw = inp.value.trim().replace(',', '.').replace(/\s+/g, '');
+          const num = parseFloat(raw);
+          inp.classList.remove('is-ok', 'is-err');
+          if (raw === '' || isNaN(num)) {
+            fb.className = 'exo-feedback is-err';
+            fb.textContent = 'Entrez un nombre.';
+            return false;
+          }
+          const ok = Math.abs(num - EXOS[idx].ans) < 1e-6;
+          inp.classList.add(ok ? 'is-ok' : 'is-err');
+          fb.className = 'exo-feedback ' + (ok ? 'is-ok' : 'is-err');
+          fb.textContent = ok
+            ? `✓ Exact ! (${String(EXOS[idx].ans).replace('.', ',')} ${EXOS[idx].unit})`
+            : '✗ Incorrect, relisez l’énoncé ou ouvrez l’indice.';
+          return ok;
+        }
+
+        function updateScore() {
+          let ok = 0;
+          EXOS.forEach(function (_, idx) {
+            const inp = document.getElementById('exo-in-' + idx);
+            if (inp && inp.classList.contains('is-ok')) ok++;
+          });
+          document.getElementById('exo-global-score').textContent = 'Score : ' + ok + ' / ' + EXOS.length;
+        }
+
+        container.querySelectorAll('[data-check-one]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            checkOne(parseInt(btn.dataset.checkOne, 10));
+            updateScore();
+          });
+        });
+
+        container.querySelectorAll('[data-hint-one]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            const el = document.getElementById('exo-hint-' + btn.dataset.hintOne);
+            if (el) el.classList.toggle('is-open');
+          });
+        });
+
+        document.getElementById('check-all-exos').addEventListener('click', function () {
+          EXOS.forEach(function (_, idx) { checkOne(idx); });
+          updateScore();
+        });
+
+        document.getElementById('reset-all-exos').addEventListener('click', function () {
+          EXOS.forEach(function (_, idx) {
+            const inp = document.getElementById('exo-in-' + idx);
+            const fb = document.getElementById('exo-fb-' + idx);
+            const hint = document.getElementById('exo-hint-' + idx);
+            inp.value = '';
+            inp.classList.remove('is-ok', 'is-err');
+            fb.textContent = '';
+            hint.classList.remove('is-open');
+          });
+          updateScore();
+        });
+      }
+
+      document.addEventListener('DOMContentLoaded', function () {
+        updateValidateBtn();
+        const vBtn = document.getElementById('validate-comp-btn');
+        if (vBtn) {
+          vBtn.addEventListener('click', function () {
+            if (window.COIPNav) window.COIPNav.toggleValidated(COMP_ID);
+          });
+        }
+        initExos();
+      });
+
+      window.addEventListener('coip:progress-updated', updateValidateBtn);
+    })();
+  </script>
+</body>
+</html>

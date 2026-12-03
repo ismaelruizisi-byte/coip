@@ -1,8 +1,6 @@
 /**
- * nav.js — Navigation latérale commune du portail CNFPC · COIP
- * Usage dans chaque page HTML :
- *   <aside id="coip-sidebar"></aside>
- *   <script src="../nav.js" data-root="../" data-discipline="calip" data-page="ba1"></script>
+ * nav.js — Barre latérale unique du portail CNFPC · COIP (CSS pur)
+ * À placer à la racine du site (/nav.js)
  */
 (function () {
   const STORAGE_KEY = 'calip_coip_validated_v2';
@@ -47,13 +45,12 @@
     { id: 'apcou', sigle: 'APCOU', nom: 'Atelier pratique — Couture / Cuisine', ready: false, competences: [] }
   ];
 
-  const LEVEL_META = {
-    BA: { label: 'BA — Base (Obligatoire)', badge: 'bg-blue-500/20 text-blue-300 border-blue-500/30', active: 'bg-blue-600 text-white' },
-    EL: { label: 'EL — Élémentaire', badge: 'bg-amber-500/20 text-amber-300 border-amber-500/30', active: 'bg-amber-500 text-slate-950' },
-    AV: { label: 'AV — Avancé', badge: 'bg-red-500/20 text-red-300 border-red-500/30', active: 'bg-red-600 text-white' }
+  const LEVEL_LABELS = {
+    BA: 'BA — Base (Obligatoire)',
+    EL: 'EL — Élémentaire',
+    AV: 'AV — Avancé'
   };
 
-  // Récupération des paramètres du script
   const currentScript = document.currentScript;
   const ROOT = (currentScript && currentScript.dataset.root) || './';
   const ACTIVE_DISC = ((currentScript && currentScript.dataset.discipline) || '').toLowerCase();
@@ -61,126 +58,137 @@
 
   let activeFilter = 'ALL';
   const openAccordions = new Set(ACTIVE_DISC ? [ACTIVE_DISC] : []);
+  let toastTimer = null;
 
-  // Gestion localStorage
   function getValidated() {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
       const parsed = raw ? JSON.parse(raw) : [];
       return Array.isArray(parsed) ? parsed : [];
-    } catch {
+    } catch (e) {
       return [];
     }
   }
 
   function saveValidated(list) {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+    } catch (e) {
+      // ignore storage errors in restricted environments
+    }
     window.dispatchEvent(new CustomEvent('coip:progress-updated', { detail: { validated: list } }));
   }
 
   function toggleValidated(id) {
     const list = getValidated();
     const idx = list.indexOf(id);
-    if (idx >= 0) list.splice(idx, 1);
-    else list.push(id);
+    const added = idx < 0;
+    if (added) list.push(id);
+    else list.splice(idx, 1);
     saveValidated(list);
     renderSidebar();
-    return idx < 0;
+    showToast(added ? '✓ Compétence ' + id + ' validée !' : 'Compétence ' + id + ' retirée des validations.');
+    return added;
   }
 
   function resetProgress() {
     if (!confirm('Réinitialiser toute votre progression CALIP ?')) return;
     saveValidated([]);
     renderSidebar();
+    showToast('Progression réinitialisée.');
   }
 
-  // Rendu de la barre latérale
+  function showToast(message) {
+    let el = document.getElementById('coip-toast');
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'coip-toast';
+      document.body.appendChild(el);
+    }
+    el.textContent = message;
+    el.classList.add('is-visible');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () {
+      el.classList.remove('is-visible');
+    }, 2600);
+  }
+
   function renderSidebar() {
     const aside = document.getElementById('coip-sidebar');
     if (!aside) return;
 
     const validated = new Set(getValidated());
-    const calip = COIP_DISCIPLINES.find((d) => d.id === 'calip');
-    const baTotal = calip.competences.filter((c) => c.level === 'BA').length;
-    const baDone = calip.competences.filter((c) => c.level === 'BA' && validated.has(c.id)).length;
+    const calip = COIP_DISCIPLINES.find(function (d) { return d.id === 'calip'; });
+    const baTotal = calip.competences.filter(function (c) { return c.level === 'BA'; }).length;
+    const baDone = calip.competences.filter(function (c) { return c.level === 'BA' && validated.has(c.id); }).length;
     const allTotal = calip.competences.length;
-    const allDone = calip.competences.filter((c) => validated.has(c.id)).length;
+    const allDone = calip.competences.filter(function (c) { return validated.has(c.id); }).length;
     const baPct = Math.round((baDone / baTotal) * 100);
     const coursePassed = baDone === baTotal;
 
-    aside.className =
-      'no-print fixed inset-y-0 left-0 z-40 w-72 bg-slate-900 text-slate-100 flex flex-col border-r border-slate-800 transform -translate-x-full lg:translate-x-0 lg:static transition-transform duration-200 ease-out';
-
     aside.innerHTML = `
-      <!-- En-tête -->
-      <div class="p-4 border-b border-slate-800">
-        <div class="flex items-center justify-between">
-          <a href="${ROOT}index.html" class="flex items-center gap-2.5 group">
-            <div class="w-9 h-9 rounded-xl bg-blue-600 flex items-center justify-center font-black text-white text-sm shadow">COIP</div>
+      <div class="sb-header">
+        <div class="sb-brand-row">
+          <a href="${ROOT}index.html" class="sb-brand">
+            <div class="sb-logo">COIP</div>
             <div>
-              <div class="text-sm font-extrabold tracking-tight text-white group-hover:text-blue-300 transition">CNFPC · Classe COIP</div>
-              <div class="text-[11px] text-slate-400">Portail des disciplines</div>
+              <div class="sb-title">CNFPC · Classe COIP</div>
+              <div class="sb-subtitle">Portail des disciplines</div>
             </div>
           </a>
-          <button id="coip-close-sidebar" class="lg:hidden p-1.5 rounded-lg text-slate-400 hover:bg-slate-800 hover:text-white" aria-label="Fermer le menu">✕</button>
+          <button id="coip-close-sidebar" type="button" class="sb-close" aria-label="Fermer le menu">✕</button>
         </div>
 
-        <!-- Bloc progression CALIP -->
-        <div class="mt-3 p-3 rounded-xl bg-slate-800/90 border border-slate-700 space-y-2">
-          <div class="flex items-center justify-between text-xs">
-            <span class="font-semibold text-slate-300">Réussite CALIP (BA)</span>
-            <span class="px-2 py-0.5 rounded-full font-bold ${coursePassed ? 'bg-emerald-500/20 text-emerald-300' : 'bg-blue-600/30 text-blue-200'}">
+        <div class="sb-progress">
+          <div class="sb-progress-top">
+            <span class="sb-progress-label">Réussite CALIP (BA)</span>
+            <span class="sb-progress-pill ${coursePassed ? 'is-passed' : ''}">
               ${coursePassed ? '✓ Cours réussi !' : `${baDone} / ${baTotal} BA`}
             </span>
           </div>
-          <div class="w-full h-2 bg-slate-700 rounded-full overflow-hidden">
-            <div class="h-full ${coursePassed ? 'bg-emerald-500' : 'bg-blue-500'} transition-all duration-300" style="width: ${baPct}%"></div>
+          <div class="sb-bar-track">
+            <div class="sb-bar-fill ${coursePassed ? 'is-passed' : ''}" style="width: ${baPct}%"></div>
           </div>
-          <div class="flex items-center justify-between text-[11px] text-slate-400">
+          <div class="sb-progress-bottom">
             <span>Progression globale</span>
-            <span class="font-bold text-slate-200">${allDone} / ${allTotal}</span>
+            <strong>${allDone} / ${allTotal}</strong>
           </div>
         </div>
       </div>
 
-      <!-- Navigation principale <ul><li> -->
-      <nav class="flex-1 overflow-y-auto p-3" aria-label="Navigation COIP">
-        <ul class="space-y-1">
+      <nav class="sb-nav" aria-label="Navigation COIP">
+        <ul class="sb-list">
           <li>
-            <a href="${ROOT}index.html"
-               class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm font-semibold transition ${
-                 !ACTIVE_DISC ? 'bg-blue-600 text-white shadow-sm' : 'text-slate-300 hover:bg-slate-800 hover:text-white'
-               }">
+            <a href="${ROOT}index.html" class="sb-home-link ${!ACTIVE_DISC ? 'is-active' : ''}">
               <span>🏠</span>
               <span>Accueil COIP</span>
             </a>
           </li>
 
-          <li class="pt-3 pb-1 px-3 text-[10px] font-bold uppercase tracking-wider text-slate-500">Disciplines</li>
+          <li class="sb-section-label">Disciplines</li>
 
-          ${COIP_DISCIPLINES.map((disc) => {
+          ${COIP_DISCIPLINES.map(function (disc) {
             const isDiscActive = ACTIVE_DISC === disc.id;
             const isOpen = openAccordions.has(disc.id);
             const hasComps = disc.competences.length > 0;
-            const discHref = `${ROOT}${disc.id}/index.html`;
+            const rowClass =
+              isDiscActive && ACTIVE_PAGE === 'index'
+                ? 'is-active'
+                : isDiscActive
+                ? 'is-parent'
+                : '';
 
             return `
-              <li class="rounded-lg ${isDiscActive ? 'bg-slate-800/70' : ''}">
-                <div class="flex items-center justify-between rounded-lg transition ${
-                  isDiscActive && ACTIVE_PAGE === 'index'
-                    ? 'bg-blue-600 text-white'
-                    : isDiscActive
-                    ? 'text-white font-semibold'
-                    : 'text-slate-300 hover:bg-slate-800 hover:text-white'
-                }">
-                  <a href="${discHref}" class="flex-1 flex items-center justify-between px-3 py-2 text-sm font-semibold">
+              <li class="sb-disc-item ${isOpen ? 'is-open' : ''}">
+                <div class="sb-disc-row ${rowClass}">
+                  <a href="${ROOT}${disc.id}/index.html" class="sb-disc-link">
                     <span>${disc.sigle}</span>
-                    ${!disc.ready ? '<span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-400 font-normal">Bientôt</span>' : ''}
+                    ${!disc.ready ? '<span class="sb-soon">Bientôt</span>' : ''}
                   </a>
                   ${
                     hasComps
-                      ? `<button type="button" data-toggle-disc="${disc.id}" class="px-2.5 py-2 text-slate-400 hover:text-white transition" aria-expanded="${isOpen}" title="Afficher les compétences">
-                           <svg class="w-4 h-4 transform transition-transform ${isOpen ? 'rotate-90' : ''}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      ? `<button type="button" class="sb-chevron-btn" data-toggle-disc="${disc.id}" aria-expanded="${isOpen}" title="Afficher les compétences">
+                           <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
                              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
                            </svg>
                          </button>`
@@ -191,51 +199,37 @@
                 ${
                   hasComps && isOpen
                     ? `
-                  <div class="px-2 pb-2 pt-1.5 space-y-2">
-                    <!-- Filtres par niveau -->
-                    <div class="grid grid-cols-4 gap-1 px-1">
+                  <div class="sb-sub">
+                    <div class="sb-filters">
                       ${['ALL', 'BA', 'EL', 'AV']
-                        .map(
-                          (lvl) => `
-                        <button type="button" data-filter-lvl="${lvl}"
-                          class="py-1 rounded text-[11px] font-bold transition ${
-                            activeFilter === lvl
-                              ? 'bg-slate-100 text-slate-900'
-                              : 'bg-slate-800 text-slate-400 hover:text-white'
-                          }">
+                        .map(function (lvl) {
+                          return `
+                        <button type="button" class="sb-filter-btn ${activeFilter === lvl ? 'is-active' : ''}" data-filter-lvl="${lvl}">
                           ${lvl === 'ALL' ? 'Tous' : lvl}
-                        </button>`
-                        )
+                        </button>`;
+                        })
                         .join('')}
                     </div>
 
-                    <!-- Liste des compétences -->
-                    <ul class="space-y-1">
+                    <ul>
                       ${['BA', 'EL', 'AV']
-                        .filter((lvl) => activeFilter === 'ALL' || activeFilter === lvl)
-                        .map((lvl) => {
-                          const items = disc.competences.filter((c) => c.level === lvl);
+                        .filter(function (lvl) { return activeFilter === 'ALL' || activeFilter === lvl; })
+                        .map(function (lvl) {
+                          const items = disc.competences.filter(function (c) { return c.level === lvl; });
                           return `
-                            <li class="pt-1.5">
-                              <div class="px-2 pb-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">${LEVEL_META[lvl].label}</div>
-                              <ul class="space-y-0.5">
+                            <li>
+                              <div class="sb-level-title">${LEVEL_LABELS[lvl]}</div>
+                              <ul class="sb-comp-list">
                                 ${items
-                                  .map((c) => {
+                                  .map(function (c) {
                                     const isPageActive = isDiscActive && ACTIVE_PAGE === c.id.toLowerCase();
                                     const done = validated.has(c.id);
                                     return `
                                       <li>
-                                        <a href="${ROOT}${disc.id}/${c.id.toLowerCase()}.html"
-                                           class="flex items-center gap-2 px-2 py-1.5 rounded-md text-xs transition ${
-                                             isPageActive
-                                               ? 'bg-blue-600 text-white font-bold shadow-sm'
-                                               : 'text-slate-300 hover:bg-slate-800 hover:text-white'
-                                           }">
-                                          <span class="shrink-0 px-1.5 py-0.5 rounded text-[10px] font-bold border ${
-                                            isPageActive ? 'bg-white/20 text-white border-white/30' : LEVEL_META[lvl].badge
-                                          }">${c.id}</span>
-                                          <span class="truncate flex-1" title="${c.title}">${c.title}</span>
-                                          ${done ? '<span class="text-emerald-400 font-bold shrink-0" title="Validée">✓</span>' : ''}
+                                        <a href="${ROOT}${disc.id}/${c.id.toLowerCase()}.html" class="sb-comp-link ${isPageActive ? 'is-active' : ''}">
+                                          <span class="sb-comp-code lvl-${lvl}">${c.id}</span>
+                                          <span class="sb-comp-title" title="${c.title}">${c.title}</span>
+                                          ${done ? '<span class="sb-check" title="Validée">✓</span>' : ''}
                                         </a>
                                       </li>`;
                                   })
@@ -253,16 +247,14 @@
         </ul>
       </nav>
 
-      <!-- Pied de sidebar -->
-      <div class="p-3 border-t border-slate-800 bg-slate-950/60 text-[11px] text-slate-400 flex items-center justify-between">
+      <div class="sb-footer">
         <span>Sauvegarde auto active</span>
-        <button id="coip-reset-btn" type="button" class="text-slate-400 hover:text-red-400 font-semibold underline">Réinitialiser</button>
+        <button id="coip-reset-btn" type="button" class="sb-reset-btn">Réinitialiser</button>
       </div>
     `;
 
-    // Événements accordéon, filtres et réinitialisation
-    aside.querySelectorAll('[data-toggle-disc]').forEach((btn) => {
-      btn.addEventListener('click', () => {
+    aside.querySelectorAll('[data-toggle-disc]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
         const id = btn.dataset.toggleDisc;
         if (openAccordions.has(id)) openAccordions.delete(id);
         else openAccordions.add(id);
@@ -270,8 +262,8 @@
       });
     });
 
-    aside.querySelectorAll('[data-filter-lvl]').forEach((btn) => {
-      btn.addEventListener('click', () => {
+    aside.querySelectorAll('[data-filter-lvl]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
         activeFilter = btn.dataset.filterLvl;
         renderSidebar();
       });
@@ -284,13 +276,11 @@
     if (closeBtn) closeBtn.addEventListener('click', closeMobileMenu);
   }
 
-  // Gestion du tiroir mobile
   function ensureOverlay() {
     let overlay = document.getElementById('coip-sidebar-overlay');
     if (!overlay) {
       overlay = document.createElement('div');
       overlay.id = 'coip-sidebar-overlay';
-      overlay.className = 'no-print fixed inset-0 bg-slate-950/60 z-30 hidden lg:hidden';
       overlay.addEventListener('click', closeMobileMenu);
       document.body.appendChild(overlay);
     }
@@ -300,30 +290,45 @@
   function openMobileMenu() {
     const aside = document.getElementById('coip-sidebar');
     const overlay = ensureOverlay();
-    if (aside) aside.classList.remove('-translate-x-full');
-    overlay.classList.remove('hidden');
+    if (aside) aside.classList.add('is-open');
+    overlay.classList.add('is-open');
   }
 
   function closeMobileMenu() {
     const aside = document.getElementById('coip-sidebar');
     const overlay = document.getElementById('coip-sidebar-overlay');
-    if (aside) aside.classList.add('-translate-x-full');
-    if (overlay) overlay.classList.add('hidden');
+    if (aside) aside.classList.remove('is-open');
+    if (overlay) overlay.classList.remove('is-open');
   }
 
-  // API publique pour les pages de compétences
+  function initTabs() {
+    const buttons = document.querySelectorAll('[data-tab-target]');
+    if (!buttons.length) return;
+    buttons.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        const target = btn.dataset.tabTarget;
+        buttons.forEach(function (b) { b.classList.toggle('is-active', b === btn); });
+        document.querySelectorAll('.tab-panel').forEach(function (panel) {
+          panel.classList.toggle('is-active', panel.id === target);
+        });
+      });
+    });
+  }
+
   window.COIPNav = {
     disciplines: COIP_DISCIPLINES,
-    getValidated,
-    isValidated: (id) => getValidated().includes(id),
-    toggleValidated,
+    getValidated: getValidated,
+    isValidated: function (id) { return getValidated().includes(id); },
+    toggleValidated: toggleValidated,
     refresh: renderSidebar,
-    openMobileMenu,
-    closeMobileMenu
+    showToast: showToast,
+    openMobileMenu: openMobileMenu,
+    closeMobileMenu: closeMobileMenu
   };
 
-  document.addEventListener('DOMContentLoaded', () => {
+  document.addEventListener('DOMContentLoaded', function () {
     renderSidebar();
+    initTabs();
     const openBtn = document.getElementById('coip-open-sidebar');
     if (openBtn) openBtn.addEventListener('click', openMobileMenu);
   });

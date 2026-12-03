@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BA6 — Lire des représentations graphiques | CALIP · COIP</title>
+  <link rel="stylesheet" href="../style.css">
+  <style>
+    /* ======================================================================
+       Styles spécifiques à BA6 (Lecture de graphiques SVG & Exercices)
+       ====================================================================== */
+    .axis-card {
+      padding: 1rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--bg-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+    .axis-card h3 {
+      margin: 0;
+      font-size: 1rem;
+      color: var(--text-main);
+    }
+
+    .chart-showcase {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 1.25rem;
+      align-items: start;
+      margin-top: 0.5rem;
+    }
+    .chart-svg-card {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 0.9rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+    .chart-svg-card svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+    .bar-interactive {
+      cursor: pointer;
+      transition: opacity 0.15s, filter 0.15s;
+    }
+    .bar-interactive:hover {
+      filter: brightness(0.92);
+    }
+    .bar-interactive.is-selected {
+      stroke: #0f172a;
+      stroke-width: 2.5;
+    }
+    .chart-readout {
+      padding: 0.65rem 0.85rem;
+      border-radius: 8px;
+      background: var(--ba-bg);
+      border: 1px solid var(--ba-border);
+      color: var(--ba);
+      font-size: 0.88rem;
+      font-weight: 700;
+    }
+
+    .method-list {
+      margin: 0.4rem 0 0;
+      padding-left: 1.2rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+    .method-list strong { color: var(--text-main); }
+
+    @media (max-width: 820px) {
+      .chart-showcase { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="coip-layout">
+    <aside id="coip-sidebar"></aside>
+
+    <div class="coip-main">
+      <header class="coip-mobile-bar no-print">
+        <div class="brand">
+          <span class="sb-logo" style="width:30px;height:30px;font-size:0.7rem;">COIP</span>
+          <span>CALIP · BA6</span>
+        </div>
+        <button id="coip-open-sidebar" type="button" class="coip-burger" aria-label="Ouvrir le menu">☰ Menu</button>
+      </header>
+
+      <main class="coip-container">
+        <nav class="breadcrumb no-print" aria-label="Fil d'Ariane">
+          <a href="../index.html">Accueil COIP</a>
+          <span class="sep">›</span>
+          <a href="index.html">CALIP</a>
+          <span class="sep">›</span>
+          <span class="current">BA6 — Lire des représentations graphiques</span>
+        </nav>
+
+        <!-- En-tête de compétence -->
+        <section class="card page-header">
+          <div>
+            <span class="badge badge-ba">BA — Base (Obligatoire) · BA6</span>
+            <h1>Lire des représentations graphiques</h1>
+            <p>Repérer le titre et les axes (horizontal et vertical), lire une valeur sur un diagramme ou une courbe et résumer des données dans un tableau.</p>
+          </div>
+          <div class="header-actions no-print">
+            <button type="button" class="btn btn-secondary" onclick="window.print()">🖨️ Imprimer cette fiche</button>
+            <button id="validate-comp-btn" type="button" class="btn btn-primary">✓ Valider BA6</button>
+          </div>
+        </section>
+
+        <!-- Onglets Fiche explicative / Exercices interactifs -->
+        <div class="tabs-bar no-print" role="tablist">
+          <button type="button" class="tab-btn is-active" data-tab-target="panel-cours" role="tab">📖 Fiche explicative</button>
+          <button type="button" class="tab-btn" data-tab-target="panel-exos" role="tab">✏️ Exercices interactifs</button>
+        </div>
+
+        <!-- ===============================================================
+             ONGLET 1 : FICHE EXPLICATIVE
+             =============================================================== -->
+        <div id="panel-cours" class="tab-panel is-active">
+          <!-- 1. Les axes et la méthode de lecture -->
+          <section class="card">
+            <h2>1. L'essentiel à retenir : les axes et la méthode de lecture</h2>
+            <p style="margin-top:0;color:var(--text-muted);">
+              Un graphique permet de voir d'un coup d'œil des informations chiffrées. Pour ne pas vous tromper, suivez toujours la même méthode :
+            </p>
+
+            <div class="grid-2" style="margin-bottom:1rem;">
+              <div class="axis-card" style="border-left:4px solid #2563eb;">
+                <h3>↔️ Axe horizontal (axe des abscisses)</h3>
+                <p style="margin:0;font-size:0.88rem;color:var(--text-muted);">
+                  Il est couché en bas du graphique. Il indique souvent les <strong>catégories</strong> ou le <strong>temps</strong> (jours, mois, années, ateliers).
+                </p>
+              </div>
+              <div class="axis-card" style="border-left:4px solid #059669;">
+                <h3>↕️ Axe vertical (axe des ordonnées)</h3>
+                <p style="margin:0;font-size:0.88rem;color:var(--text-muted);">
+                  Il monte sur la gauche du graphique. Il indique les <strong>valeurs numériques</strong> (quantités, prix, températures, nombre de pièces).
+                </p>
+              </div>
+            </div>
+
+            <div class="callout">
+              <strong>Méthode en 4 étapes pour lire un graphique :</strong>
+              <ol class="method-list">
+                <li><strong>Lire le titre</strong> pour savoir de quoi parle le graphique.</li>
+                <li><strong>Repérer l'unité</strong> sur l'axe vertical (ex. : nombre de vélos, euros, °C) et vérifier l'écart entre deux graduations.</li>
+                <li><strong>Partir d'une catégorie</strong> sur l'axe horizontal (ex. : Février).</li>
+                <li><strong>Suivre la barre ou le point</strong> jusqu'à l'axe vertical pour lire la valeur correspondante.</li>
+              </ol>
+            </div>
+          </section>
+
+          <!-- 2. Exemple guidé : Ventes de vélos sur 4 mois -->
+          <section class="card">
+            <h2>2. Exemple guidé : ventes de vélos sur 4 mois</h2>
+            <p style="margin-top:0;color:var(--text-muted);">
+              Cliquez sur une barre du diagramme pour mettre en valeur la valeur lue sur l'axe vertical et dans le tableau.
+            </p>
+
+            <div class="chart-showcase">
+              <div class="chart-svg-card">
+                <svg id="ba6-demo-svg" viewBox="0 0 420 245" aria-label="Diagramme en bâtons des ventes de vélos de janvier à avril"></svg>
+                <div class="chart-readout" id="ba6-demo-readout">
+                  Cliquez sur un mois pour lire le nombre de vélos vendus.
+                </div>
+              </div>
+
+              <div>
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Mois</th>
+                      <th>Vélos vendus</th>
+                    </tr>
+                  </thead>
+                  <tbody id="ba6-demo-table"></tbody>
+                  <tfoot>
+                    <tr>
+                      <th>Total (4 mois)</th>
+                      <th id="ba6-demo-total">—</th>
+                    </tr>
+                  </tfoot>
+                </table>
+
+                <div class="callout callout-tip" style="margin-top:0.85rem;">
+                  <strong>Lecture rapide :</strong><br>
+                  • Maximum en <strong>Avril</strong> (40 vélos).<br>
+                  • Total sur 4 mois : <code>10 + 15 + 25 + 40 = 90</code> vélos.
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <!-- ===============================================================
+             ONGLET 2 : EXERCICES INTERACTIFS
+             =============================================================== -->
+        <div id="panel-exos" class="tab-panel">
+          <!-- Exercice 1 : Questions sur le graphique des vélos -->
+          <section class="card">
+            <div class="page-header" style="margin-bottom:1rem;">
+              <div>
+                <h2 style="margin:0;">Exercice 1 : Lire les ventes de vélos (Janvier → Avril)</h2>
+                <p style="margin:0.2rem 0 0;font-size:0.88rem;color:var(--text-muted);">Répondez à partir des données : Janvier (10), Février (15), Mars (25), Avril (40).</p>
+              </div>
+              <div class="header-actions">
+                <span id="ex1-score" class="badge badge-ba">Score : 0 / 4</span>
+                <button type="button" class="btn btn-primary btn-sm" id="ex1-check-all">✓ Tout vérifier</button>
+                <button type="button" class="btn btn-secondary btn-sm" id="ex1-reset">Réinitialiser</button>
+              </div>
+            </div>
+            <div class="exo-list" id="ex1-container"></div>
+          </section>
+
+          <!-- Exercice 2 : Lire une courbe d'heures de stage sur la semaine -->
+          <section class="card">
+            <div class="page-header" style="margin-bottom:0.85rem;">
+              <div>
+                <h2 style="margin:0;">Exercice 2 : Lire un graphique d'heures de stage</h2>
+                <p style="margin:0.2rem 0 0;font-size:0.88rem;color:var(--text-muted);">Observez la courbe ci-dessous puis répondez aux 4 questions.</p>
+              </div>
+              <div class="header-actions">
+                <span id="ex2-score" class="badge badge-ba">Score : 0 / 4</span>
+                <button type="button" class="btn btn-primary btn-sm" id="ex2-check-all">✓ Tout vérifier</button>
+                <button type="button" class="btn btn-secondary btn-sm" id="ex2-reset">Réinitialiser</button>
+              </div>
+            </div>
+
+            <div class="chart-svg-card" style="max-width:520px;margin-bottom:1rem;">
+              <svg id="ba6-line-svg" viewBox="0 0 460 220" aria-label="Courbe des heures de stage du lundi au vendredi"></svg>
+            </div>
+
+            <div class="exo-list" id="ex2-container"></div>
+          </section>
+        </div>
+
+        <!-- Navigation bas de page -->
+        <nav class="pager-bar no-print">
+          <a href="ba5.html" class="btn btn-secondary">← Compétence précédente : BA5</a>
+          <a href="ba7.html" class="btn btn-primary">Compétence suivante : BA7 →</a>
+        </nav>
+      </main>
+    </div>
+  </div>
+
+  <script src="../nav.js" data-root="../" data-discipline="calip" data-page="ba6"></script>
+  <script>
+    (function () {
+      const COMP_ID = 'BA6';
+
+      function updateValidateBtn() {
+        const btn = document.getElementById('validate-comp-btn');
+        if (!btn || !window.COIPNav) return;
+        const done = window.COIPNav.isValidated(COMP_ID);
+        btn.className = 'btn ' + (done ? 'btn-success' : 'btn-primary');
+        btn.textContent = done ? '✓ Compétence BA6 validée' : '✓ Valider BA6';
+      }
+
+      // 1. Exemple guidé : Ventes de vélos (Janvier, Février, Mars, Avril)
+      const BIKE_SALES = [
+        { month: 'Janvier', count: 10 },
+        { month: 'Février', count: 15 },
+        { month: 'Mars', count: 25 },
+        { month: 'Avril', count: 40 }
+      ];
+      let selectedMonthIdx = 1; // Février par défaut
+
+      function renderBikeDemo() {
+        const svg = document.getElementById('ba6-demo-svg');
+        const tbody = document.getElementById('ba6-demo-table');
+        const totalEl = document.getElementById('ba6-demo-total');
+        const readout = document.getElementById('ba6-demo-readout');
+        if (!svg || !tbody) return;
+
+        const maxVal = 45;
+        const plotLeft = 56, plotRight = 395, plotTop = 36, plotBottom = 195;
+        const plotH = plotBottom - plotTop;
+        const total = BIKE_SALES.reduce(function (s, d) { return s + d.count; }, 0);
+
+        let html = '';
+        // Titre
+        html += `<text x="225" y="18" text-anchor="middle" font-size="13" font-weight="800" fill="#0f172a">Ventes de vélos (Janvier – Avril)</text>`;
+
+        // Grilles horizontales & graduations (0, 10, 20, 30, 40)
+        [0, 10, 20, 30, 40].forEach(function (v) {
+          const y = plotBottom - (v / maxVal) * plotH;
+          html += `<line x1="${plotLeft}" y1="${y.toFixed(1)}" x2="${plotRight}" y2="${y.toFixed(1)}" stroke="${v === 0 ? '#0f172a' : '#e2e8f0'}" stroke-width="${v === 0 ? 1.8 : 1}"/>`;
+          html += `<text x="${plotLeft - 8}" y="${(y + 4).toFixed(1)}" text-anchor="end" font-size="11" font-weight="700" fill="#475569">${v}</text>`;
+        });
+
+        // Axe vertical
+        html += `<line x1="${plotLeft}" y1="${plotTop - 8}" x2="${plotLeft}" y2="${plotBottom}" stroke="#0f172a" stroke-width="1.8"/>`;
+        html += `<text x="16" y="118" text-anchor="middle" font-size="11" font-weight="800" fill="#2563eb" transform="rotate(-90 16 118)">Vélos</text>`;
+
+        // Barres
+        const slotW = (plotRight - plotLeft) / BIKE_SALES.length;
+        const barW = 46;
+        BIKE_SALES.forEach(function (d, idx) {
+          const centerX = plotLeft + slotW * (idx + 0.5);
+          const barH = (d.count / maxVal) * plotH;
+          const x = centerX - barW / 2;
+          const y = plotBottom - barH;
+          const isSel = idx === selectedMonthIdx;
+
+          html += `<rect class="bar-interactive ${isSel ? 'is-selected' : ''}" data-m-idx="${idx}" x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${barW}" height="${barH.toFixed(1)}" rx="5" fill="${isSel ? '#2563eb' : '#60a5fa'}"/>`;
+          html += `<text x="${centerX.toFixed(1)}" y="${(y - 6).toFixed(1)}" text-anchor="middle" font-size="11.5" font-weight="800" fill="#0f172a">${d.count}</text>`;
+          html += `<text x="${centerX.toFixed(1)}" y="${plotBottom + 18}" text-anchor="middle" font-size="11" font-weight="700" fill="${isSel ? '#2563eb' : '#334155'}">${d.month}</text>`;
+        });
+
+        html += `<text x="${(plotLeft + plotRight) / 2}" y="236" text-anchor="middle" font-size="11" font-weight="800" fill="#475569">Mois (axe horizontal)</text>`;
+        svg.innerHTML = html;
+
+        // Tableau synchronisé
+        tbody.innerHTML = BIKE_SALES.map(function (d, idx) {
+          const isSel = idx === selectedMonthIdx;
+          return `
+            <tr data-m-idx="${idx}" style="cursor:pointer;${isSel ? 'background:#eff6ff;font-weight:700;' : ''}">
+              <td>${d.month}</td>
+              <td>${d.count}</td>
+            </tr>`;
+        }).join('');
+        if (totalEl) totalEl.textContent = total;
+
+        const cur = BIKE_SALES[selectedMonthIdx];
+        if (readout) {
+          readout.textContent = `${cur.month} : ${cur.count} vélos vendus (sur ${total} au total).`;
+        }
+
+        function bindSelect() {
+          svg.querySelectorAll('[data-m-idx]').forEach(function (el) {
+            el.addEventListener('click', function () {
+              selectedMonthIdx = parseInt(el.dataset.mIdx, 10);
+              renderBikeDemo();
+            });
+          });
+          tbody.querySelectorAll('tr[data-m-idx]').forEach(function (tr) {
+            tr.addEventListener('click', function () {
+              selectedMonthIdx = parseInt(tr.dataset.mIdx, 10);
+              renderBikeDemo();
+            });
+          });
+        }
+        bindSelect();
+      }
+
+      // 2. Exercice 1 : Questions sur les ventes de vélos
+      const EX1_DATA = [
+        { q: 'En quel mois a-t-on vendu le plus de vélos ? (écrivez le nom du mois)', type: 'text', ans: ['avril'], hint: 'Comparez les 4 valeurs : 10, 15, 25 et 40.' },
+        { q: 'Combien de vélos ont été vendus en Février ?', type: 'num', ans: 15, hint: 'Repérez « Février » sur l’axe horizontal et lisez la hauteur de la barre.' },
+        { q: 'Combien de vélos ont été vendus au total sur les 4 mois ?', type: 'num', ans: 90, hint: 'Additionnez 10 + 15 + 25 + 40.' },
+        { q: 'Quelle est l’augmentation des ventes entre Janvier et Avril ?', type: 'num', ans: 30, hint: 'Faites 40 − 10.' }
+      ];
+
+      // 3. Courbe d'heures de stage & Exercice 2
+      const STAGE_HOURS = [
+        { day: 'Lun', h: 6 },
+        { day: 'Mar', h: 8 },
+        { day: 'Mer', h: 4 },
+        { day: 'Jeu', h: 8 },
+        { day: 'Ven', h: 7 }
+      ];
+
+      function renderStageCurve() {
+        const svg = document.getElementById('ba6-line-svg');
+        if (!svg) return;
+        const maxH = 10;
+        const left = 52, right = 430, top = 34, bottom = 175;
+        const hSpan = bottom - top;
+
+        let html = `<text x="240" y="16" text-anchor="middle" font-size="12.5" font-weight="800" fill="#0f172a">Heures de stage en entreprise sur la semaine</text>`;
+
+        [0, 2, 4, 6, 8, 10].forEach(function (v) {
+          const y = bottom - (v / maxH) * hSpan;
+          html += `<line x1="${left}" y1="${y.toFixed(1)}" x2="${right}" y2="${y.toFixed(1)}" stroke="${v === 0 ? '#0f172a' : '#e2e8f0'}" stroke-width="${v === 0 ? 1.6 : 1}"/>`;
+          html += `<text x="${left - 8}" y="${(y + 4).toFixed(1)}" text-anchor="end" font-size="10.5" font-weight="700" fill="#475569">${v} h</text>`;
+        });
+        html += `<line x1="${left}" y1="${top - 6}" x2="${left}" y2="${bottom}" stroke="#0f172a" stroke-width="1.6"/>`;
+
+        const stepX = (right - left) / (STAGE_HOURS.length - 1);
+        const pts = STAGE_HOURS.map(function (item, i) {
+          const x = left + i * stepX;
+          const y = bottom - (item.h / maxH) * hSpan;
+          return { x: x, y: y, day: item.day, h: item.h };
+        });
+
+        const polyStr = pts.map(function (p) { return `${p.x.toFixed(1)},${p.y.toFixed(1)}`; }).join(' ');
+        html += `<polyline fill="none" stroke="#2563eb" stroke-width="3" points="${polyStr}"/>`;
+
+        pts.forEach(function (p) {
+          html += `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="5" fill="#2563eb" stroke="#ffffff" stroke-width="2"/>`;
+          html += `<text x="${p.x.toFixed(1)}" y="${(p.y - 9).toFixed(1)}" text-anchor="middle" font-size="11" font-weight="800" fill="#0f172a">${p.h}h</text>`;
+          html += `<text x="${p.x.toFixed(1)}" y="${bottom + 18}" text-anchor="middle" font-size="11" font-weight="700" fill="#334155">${p.day}</text>`;
+        });
+
+        html += `<text x="${(left + right) / 2}" y="212" text-anchor="middle" font-size="10.5" font-weight="800" fill="#475569">Jours de la semaine</text>`;
+        svg.innerHTML = html;
+      }
+
+      const EX2_DATA = [
+        { q: 'Combien d’heures de stage ont été effectuées le mercredi ?', type: 'num', ans: 4, hint: 'Regardez le point « Mer » sur l’axe horizontal et suivez jusqu’à l’axe vertical.' },
+        { q: 'Quel jour y a-t-il eu le moins d’heures de stage ? (écrivez le jour, ex. mercredi)', type: 'text', ans: ['mercredi', 'mer'], hint: 'C’est le point le plus bas de la courbe (4 h).' },
+        { q: 'Combien d’heures de stage au total sur toute la semaine ?', type: 'num', ans: 33, hint: 'Additionnez 6 + 8 + 4 + 8 + 7.' },
+        { q: 'Quelle est la différence d’heures entre le mardi et le mercredi ?', type: 'num', ans: 4, hint: 'Faites 8 − 4.' }
+      ];
+
+      function buildExoBlock(containerId, scoreId, checkAllId, resetId, items) {
+        const container = document.getElementById(containerId);
+        if (!container) return;
+
+        container.innerHTML = items.map(function (ex, idx) {
+          return `
+            <div class="exo-item">
+              <div style="font-weight:700;">${idx + 1}. ${ex.q}</div>
+              <div class="exo-row">
+                <input type="text" class="exo-input" id="${containerId}-in-${idx}" placeholder="Votre réponse">
+                <button type="button" class="btn btn-primary btn-sm" data-one="${idx}">Vérifier</button>
+                <button type="button" class="btn btn-secondary btn-sm" data-hint="${idx}">💡 Indice</button>
+                <span class="exo-feedback" id="${containerId}-fb-${idx}"></span>
+              </div>
+              <div class="exo-hint" id="${containerId}-hint-${idx}">${ex.hint}</div>
+            </div>`;
+        }).join('');
+
+        function checkOne(idx) {
+          const ex = items[idx];
+          const inp = document.getElementById(`${containerId}-in-${idx}`);
+          const fb = document.getElementById(`${containerId}-fb-${idx}`);
+          const raw = inp.value.trim();
+          inp.classList.remove('is-ok', 'is-err');
+
+          if (!raw) {
+            fb.className = 'exo-feedback is-err';
+            fb.textContent = 'Entrez une réponse.';
+            return false;
+          }
+
+          let ok = false;
+          if (ex.type === 'num') {
+            const num = parseFloat(raw.replace(',', '.').replace(/[^\d.-]/g, ''));
+            ok = !isNaN(num) && Math.abs(num - ex.ans) < 1e-6;
+          } else {
+            const clean = raw.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+            ok = ex.ans.some(function (a) { return clean === a; });
+          }
+
+          inp.classList.add(ok ? 'is-ok' : 'is-err');
+          fb.className = 'exo-feedback ' + (ok ? 'is-ok' : 'is-err');
+          fb.textContent = ok ? '✓ Exact !' : '✗ Incorrect, vérifiez sur le graphique.';
+          return ok;
+        }
+
+        function updateScore() {
+          let ok = 0;
+          items.forEach(function (_, idx) {
+            const inp = document.getElementById(`${containerId}-in-${idx}`);
+            if (inp && inp.classList.contains('is-ok')) ok++;
+          });
+          document.getElementById(scoreId).textContent = 'Score : ' + ok + ' / ' + items.length;
+        }
+
+        container.querySelectorAll('[data-one]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            checkOne(parseInt(btn.dataset.one, 10));
+            updateScore();
+          });
+        });
+
+        container.querySelectorAll('[data-hint]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            const el = document.getElementById(`${containerId}-hint-${btn.dataset.hint}`);
+            if (el) el.classList.toggle('is-open');
+          });
+        });
+
+        document.getElementById(checkAllId).addEventListener('click', function () {
+          items.forEach(function (_, idx) { checkOne(idx); });
+          updateScore();
+        });
+
+        document.getElementById(resetId).addEventListener('click', function () {
+          items.forEach(function (_, idx) {
+            const inp = document.getElementById(`${containerId}-in-${idx}`);
+            const fb = document.getElementById(`${containerId}-fb-${idx}`);
+            const hint = document.getElementById(`${containerId}-hint-${idx}`);
+            inp.value = '';
+            inp.classList.remove('is-ok', 'is-err');
+            fb.textContent = '';
+            hint.classList.remove('is-open');
+          });
+          updateScore();
+        });
+      }
+
+      document.addEventListener('DOMContentLoaded', function () {
+        updateValidateBtn();
+        const vBtn = document.getElementById('validate-comp-btn');
+        if (vBtn) {
+          vBtn.addEventListener('click', function () {
+            if (window.COIPNav) window.COIPNav.toggleValidated(COMP_ID);
+          });
+        }
+        renderBikeDemo();
+        renderStageCurve();
+        buildExoBlock('ex1-container', 'ex1-score', 'ex1-check-all', 'ex1-reset', EX1_DATA);
+        buildExoBlock('ex2-container', 'ex2-score', 'ex2-check-all', 'ex2-reset', EX2_DATA);
+      });
+
+      window.addEventListener('coip:progress-updated', updateValidateBtn);
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EL7 — Connaître les angles (nul, aigu, droit, obtus, plat, plein) | CALIP · COIP</title>
+  <link rel="stylesheet" href="../style.css">
+  <style>
+    /* ======================================================================
+       Styles spécifiques à EL7 (Types d'angles, rapporteur SVG, exercices)
+       ====================================================================== */
+    .angle-types-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.85rem;
+      margin-bottom: 1rem;
+    }
+    .angle-card {
+      padding: 1rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--bg-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+    .angle-deg {
+      font-size: 1rem;
+      font-weight: 900;
+      color: var(--el);
+    }
+    .angle-card h3 {
+      margin: 0;
+      font-size: 0.98rem;
+      color: var(--text-main);
+    }
+
+    .protractor-lab {
+      padding: 1.15rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--bg-subtle);
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      gap: 1.25rem;
+      align-items: center;
+    }
+    .protractor-svg-box {
+      background: #0f172a;
+      border-radius: 14px;
+      padding: 0.75rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid #1e293b;
+    }
+    .protractor-svg-box svg {
+      width: 240px;
+      height: 170px;
+      display: block;
+    }
+    .protractor-controls {
+      display: flex;
+      flex-direction: column;
+      gap: 0.8rem;
+    }
+    .protractor-readout {
+      padding: 0.8rem 1rem;
+      border-radius: 10px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+    .protractor-readout strong {
+      font-size: 1.08rem;
+      color: var(--el);
+    }
+
+    .qcm-options {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+    }
+    .qcm-btn {
+      padding: 0.38rem 0.75rem;
+      border-radius: 8px;
+      border: 1.5px solid var(--border-strong);
+      background: #ffffff;
+      color: var(--text-main);
+      font-size: 0.84rem;
+      font-weight: 700;
+      transition: all 0.15s;
+    }
+    .qcm-btn:hover { background: var(--el-bg); border-color: var(--el-border); }
+    .qcm-btn.is-ok { background: var(--ok-bg); border-color: var(--ok); color: #065f46; }
+    .qcm-btn.is-err { background: var(--err-bg); border-color: var(--err); color: #991b1b; }
+
+    @media (max-width: 900px) {
+      .angle-types-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 767px) {
+      .angle-types-grid, .protractor-lab { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="coip-layout">
+    <aside id="coip-sidebar"></aside>
+
+    <div class="coip-main">
+      <header class="coip-mobile-bar no-print">
+        <div class="brand">
+          <span class="sb-logo" style="width:30px;height:30px;font-size:0.7rem;">COIP</span>
+          <span>CALIP · EL7</span>
+        </div>
+        <button id="coip-open-sidebar" type="button" class="coip-burger" aria-label="Ouvrir le menu">☰ Menu</button>
+      </header>
+
+      <main class="coip-container">
+        <nav class="breadcrumb no-print" aria-label="Fil d'Ariane">
+          <a href="../index.html">Accueil COIP</a>
+          <span class="sep">›</span>
+          <a href="index.html">CALIP</a>
+          <span class="sep">›</span>
+          <span class="current">EL7 — Connaître les angles</span>
+        </nav>
+
+        <!-- En-tête de compétence -->
+        <section class="card page-header">
+          <div>
+            <span class="badge badge-el">EL — Élémentaire · EL7</span>
+            <h1>Connaître les angles (nul, aigu, droit, obtus, plat, plein)</h1>
+            <p>Mesurer et classer les angles en degrés (°) à l'aide d'un rapporteur : angle nul, aigu, droit, obtus, plat et plein.</p>
+          </div>
+          <div class="header-actions no-print">
+            <button type="button" class="btn btn-secondary" onclick="window.print()">🖨️ Imprimer cette fiche</button>
+            <button id="validate-comp-btn" type="button" class="btn btn-primary">✓ Valider EL7</button>
+          </div>
+        </section>
+
+        <!-- Onglets Fiche explicative / Exercices interactifs -->
+        <div class="tabs-bar no-print" role="tablist">
+          <button type="button" class="tab-btn is-active" data-tab-target="panel-cours" role="tab">📖 Fiche explicative</button>
+          <button type="button" class="tab-btn" data-tab-target="panel-exos" role="tab">✏️ Exercices interactifs</button>
+        </div>
+
+        <!-- ===============================================================
+             ONGLET 1 : FICHE EXPLICATIVE
+             =============================================================== -->
+        <div id="panel-cours" class="tab-panel is-active">
+          <!-- 1. Les 6 familles d'angles -->
+          <section class="card">
+            <h2>1. L'essentiel à retenir : les 6 angles à connaître</h2>
+            <p style="margin-top:0;color:var(--text-muted);">
+              Un angle se mesure en <strong>degrés (°)</strong> avec un rapporteur. Voici les 6 catégories de référence :
+            </p>
+
+            <div class="angle-types-grid">
+              <div class="angle-card">
+                <span class="angle-deg">0°</span>
+                <h3>Angle nul</h3>
+                <p style="margin:0;font-size:0.84rem;color:var(--text-muted);">Les deux demi-droites sont confondues : aucune ouverture.</p>
+              </div>
+              <div class="angle-card">
+                <span class="angle-deg">Entre 0° et 90°</span>
+                <h3>Angle aigu</h3>
+                <p style="margin:0;font-size:0.84rem;color:var(--text-muted);">Plus petit qu'un angle droit (ex. : 15°, 45°, 50°).</p>
+              </div>
+              <div class="angle-card">
+                <span class="angle-deg">90°</span>
+                <h3>Angle droit</h3>
+                <p style="margin:0;font-size:0.84rem;color:var(--text-muted);">Quart de tour exact (demi-droites perpendiculaires).</p>
+              </div>
+              <div class="angle-card">
+                <span class="angle-deg">Entre 90° et 180°</span>
+                <h3>Angle obtus</h3>
+                <p style="margin:0;font-size:0.84rem;color:var(--text-muted);">Plus grand qu'un angle droit et plus petit qu'un angle plat (ex. : 120°, 130°).</p>
+              </div>
+              <div class="angle-card">
+                <span class="angle-deg">180°</span>
+                <h3>Angle plat</h3>
+                <p style="margin:0;font-size:0.84rem;color:var(--text-muted);">Demi-tour exact : les deux demi-droites forment une ligne droite.</p>
+              </div>
+              <div class="angle-card">
+                <span class="angle-deg">360°</span>
+                <h3>Angle plein</h3>
+                <p style="margin:0;font-size:0.84rem;color:var(--text-muted);">Tour complet : retour à la position de départ.</p>
+              </div>
+            </div>
+          </section>
+
+          <!-- 2. Visualiseur interactif d'angle -->
+          <section class="card no-print">
+            <h2>2. Visualiseur interactif d'angles (0° à 360°)</h2>
+            <p style="margin-top:0;color:var(--text-muted);">
+              Déplacez le curseur ou cliquez sur un repère pour observer l'ouverture de l'angle et sa classification.
+            </p>
+
+            <div class="protractor-lab">
+              <div class="protractor-svg-box">
+                <svg id="el7-angle-svg" viewBox="0 0 240 170" aria-label="Représentation d'un angle en degrés"></svg>
+              </div>
+
+              <div class="protractor-controls">
+                <div class="protractor-readout" id="el7-readout">
+                  <strong>Angle aigu — 50°</strong>
+                  <span>Compris strictement entre 0° et 90°.</span>
+                </div>
+
+                <div class="slider-group">
+                  <div class="slider-top">
+                    <span>Mesure de l'angle</span>
+                    <span id="el7-deg-val">50°</span>
+                  </div>
+                  <input type="range" id="el7-deg-range" min="0" max="360" step="1" value="50">
+                </div>
+
+                <div class="exo-row">
+                  <button type="button" class="btn btn-secondary btn-sm" data-ang-preset="0">0° (Nul)</button>
+                  <button type="button" class="btn btn-secondary btn-sm" data-ang-preset="50">50° (Aigu)</button>
+                  <button type="button" class="btn btn-secondary btn-sm" data-ang-preset="90">90° (Droit)</button>
+                  <button type="button" class="btn btn-secondary btn-sm" data-ang-preset="130">130° (Obtus)</button>
+                  <button type="button" class="btn btn-secondary btn-sm" data-ang-preset="180">180° (Plat)</button>
+                  <button type="button" class="btn btn-secondary btn-sm" data-ang-preset="360">360° (Plein)</button>
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <!-- ===============================================================
+             ONGLET 2 : EXERCICES INTERACTIFS
+             =============================================================== -->
+        <div id="panel-exos" class="tab-panel">
+          <section class="card">
+            <div class="page-header" style="margin-bottom:1rem;">
+              <div>
+                <h2 style="margin:0;">Exercice : Identifier la nature de chaque angle</h2>
+                <p style="margin:0.2rem 0 0;font-size:0.88rem;color:var(--text-muted);">Cliquez sur la catégorie correspondant à chaque mesure.</p>
+              </div>
+              <span id="exo-global-score" class="badge badge-el">Score : 0 / 7</span>
+            </div>
+
+            <div class="exo-list" id="el7-exos-container"></div>
+          </section>
+        </div>
+
+        <!-- Navigation bas de page -->
+        <nav class="pager-bar no-print">
+          <a href="el6.html" class="btn btn-secondary">← Compétence précédente : EL6</a>
+          <a href="el8.html" class="btn btn-primary">Compétence suivante : EL8 →</a>
+        </nav>
+      </main>
+    </div>
+  </div>
+
+  <script src="../nav.js" data-root="../" data-discipline="calip" data-page="el7"></script>
+  <script>
+    (function () {
+      const COMP_ID = 'EL7';
+
+      function updateValidateBtn() {
+        const btn = document.getElementById('validate-comp-btn');
+        if (!btn || !window.COIPNav) return;
+        const done = window.COIPNav.isValidated(COMP_ID);
+        btn.className = 'btn ' + (done ? 'btn-success' : 'btn-primary');
+        btn.textContent = done ? '✓ Compétence EL7 validée' : '✓ Valider EL7';
+      }
+
+      function classifyAngle(deg) {
+        if (deg === 0) return { name: 'Angle nul', desc: '0° : les deux côtés sont superposés.' };
+        if (deg > 0 && deg < 90) return { name: 'Angle aigu', desc: 'Entre 0° et 90° : plus petit qu’un angle droit.' };
+        if (deg === 90) return { name: 'Angle droit', desc: '90° : quart de tour exact.' };
+        if (deg > 90 && deg < 180) return { name: 'Angle obtus', desc: 'Entre 90° et 180° : plus grand qu’un angle droit.' };
+        if (deg === 180) return { name: 'Angle plat', desc: '180° : demi-tour (ligne droite).' };
+        if (deg > 180 && deg < 360) return { name: 'Angle rentrant (> 180°)', desc: 'Entre 180° et 360° : plus grand qu’un angle plat.' };
+        return { name: 'Angle plein', desc: '360° : tour complet.' };
+      }
+
+      function renderAngleSVG(deg) {
+        const svg = document.getElementById('el7-angle-svg');
+        if (!svg) return;
+        const cx = 75, cy = 115, r = 62;
+        const rad = (-deg) * Math.PI / 180;
+        const x2 = cx + r * Math.cos(rad);
+        const y2 = cy + r * Math.sin(rad);
+
+        let html = '';
+        // Demi-droite de référence horizontale vers la droite
+        html += `<line x1="${cx}" y1="${cy}" x2="${cx + r + 25}" y2="${cy}" stroke="#94a3b8" stroke-width="3" stroke-linecap="round"/>`;
+
+        if (deg > 0 && deg < 360) {
+          const arcR = 28;
+          const ax = cx + arcR * Math.cos(rad);
+          const ay = cy + arcR * Math.sin(rad);
+          const largeArc = deg > 180 ? 1 : 0;
+          // En coordonnées SVG y vers le bas, angle négatif = sens anti-horaire => sweep-flag = 0
+          html += `<path d="M ${cx + arcR} ${cy} A ${arcR} ${arcR} 0 ${largeArc} 0 ${ax.toFixed(1)} ${ay.toFixed(1)}" fill="none" stroke="#fcd34d" stroke-width="2.5"/>`;
+          html += `<line x1="${cx}" y1="${cy}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="#38bdf8" stroke-width="3" stroke-linecap="round"/>`;
+        } else if (deg === 360) {
+          html += `<circle cx="${cx}" cy="${cy}" r="28" fill="none" stroke="#fcd34d" stroke-width="2.5" stroke-dasharray="4 3"/>`;
+          html += `<line x1="${cx}" y1="${cy}" x2="${cx + r + 25}" y2="${cy}" stroke="#38bdf8" stroke-width="3" stroke-linecap="round"/>`;
+        }
+
+        html += `<circle cx="${cx}" cy="${cy}" r="4.5" fill="#ffffff"/>`;
+        html += `<text x="165" y="34" text-anchor="middle" font-size="16" font-weight="900" fill="#fcd34d">${deg}°</text>`;
+        svg.innerHTML = html;
+      }
+
+      function updateAngleLab() {
+        const range = document.getElementById('el7-deg-range');
+        const deg = parseInt(range.value, 10);
+        document.getElementById('el7-deg-val').textContent = deg + '°';
+        const info = classifyAngle(deg);
+        document.getElementById('el7-readout').innerHTML = `<strong>${info.name} — ${deg}°</strong><span>${info.desc}</span>`;
+        renderAngleSVG(deg);
+      }
+
+      function initAngleLab() {
+        const range = document.getElementById('el7-deg-range');
+        range.addEventListener('input', updateAngleLab);
+        document.querySelectorAll('[data-ang-preset]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            range.value = btn.dataset.angPreset;
+            updateAngleLab();
+          });
+        });
+        updateAngleLab();
+      }
+
+      const CHOICES = ['Angle nul', 'Angle aigu', 'Angle droit', 'Angle obtus', 'Angle plat', 'Angle plein'];
+      const EXOS = [
+        { deg: 45, ans: 'Angle aigu' },
+        { deg: 120, ans: 'Angle obtus' },
+        { deg: 90, ans: 'Angle droit' },
+        { deg: 180, ans: 'Angle plat' },
+        { deg: 15, ans: 'Angle aigu' },
+        { deg: 360, ans: 'Angle plein' },
+        { deg: 0, ans: 'Angle nul' }
+      ];
+
+      function initExos() {
+        const container = document.getElementById('el7-exos-container');
+        if (!container) return;
+        const results = new Array(EXOS.length).fill(null);
+
+        container.innerHTML = EXOS.map(function (ex, idx) {
+          return `
+            <div class="exo-item">
+              <div style="font-weight:700;">${idx + 1}. Quelle est la nature d’un angle de <code>${ex.deg}°</code> ?</div>
+              <div class="qcm-options">
+                ${CHOICES.map(function (c) {
+                  return `<button type="button" class="qcm-btn" data-el7-q="${idx}" data-choice="${c}">${c}</button>`;
+                }).join('')}
+              </div>
+              <div class="exo-feedback" id="el7-fb-${idx}"></div>
+            </div>`;
+        }).join('');
+
+        container.querySelectorAll('[data-el7-q]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            const idx = parseInt(btn.dataset.el7Q, 10);
+            const chosen = btn.dataset.choice;
+            const ok = chosen === EXOS[idx].ans;
+            results[idx] = ok;
+
+            container.querySelectorAll(`[data-el7-q="${idx}"]`).forEach(function (b) {
+              b.classList.remove('is-ok', 'is-err');
+            });
+            btn.classList.add(ok ? 'is-ok' : 'is-err');
+
+            const fb = document.getElementById('el7-fb-' + idx);
+            fb.className = 'exo-feedback ' + (ok ? 'is-ok' : 'is-err');
+            fb.textContent = ok
+              ? `✓ Exact ! ${EXOS[idx].deg}° est un ${EXOS[idx].ans.toLowerCase()}.`
+              : `✗ Incorrect, réessayez (réponse attendue : ${EXOS[idx].ans}).`;
+
+            const score = results.filter(Boolean).length;
+            document.getElementById('exo-global-score').textContent = 'Score : ' + score + ' / ' + EXOS.length;
+          });
+        });
+      }
+
+      document.addEventListener('DOMContentLoaded', function () {
+        updateValidateBtn();
+        const vBtn = document.getElementById('validate-comp-btn');
+        if (vBtn) {
+          vBtn.addEventListener('click', function () {
+            if (window.COIPNav) window.COIPNav.toggleValidated(COMP_ID);
+          });
+        }
+        initAngleLab();
+        initExos();
+      });
+
+      window.addEventListener('coip:progress-updated', updateValidateBtn);
+    })();
+  </script>
+</body>
+</html>

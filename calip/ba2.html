@@ -1,0 +1,1033 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BA2 — Se situer dans le temps | CALIP · COIP</title>
+  <link rel="stylesheet" href="../style.css">
+  <style>
+    /* ======================================================================
+       Styles spécifiques à BA2 (Montres synchronisées & Calendrier annuel ISO)
+       ====================================================================== */
+
+    /* Conversions clés */
+    .conv-card {
+      padding: 0.9rem 1rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--bg-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 0.2rem;
+    }
+    .conv-main {
+      font-size: 1.05rem;
+      font-weight: 900;
+      color: var(--ba);
+    }
+    .conv-sub {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    /* Schéma paliers de durée */
+    .palier-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+      margin-top: 0.65rem;
+      font-size: 0.9rem;
+    }
+    .palier-step {
+      padding: 0.3rem 0.65rem;
+      border-radius: 8px;
+      background: #ffffff;
+      border: 1px solid var(--ba-border);
+      font-weight: 800;
+      color: var(--text-main);
+    }
+    .palier-jump {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--ba);
+      padding: 0.15rem 0.5rem;
+      border-radius: 999px;
+      background: #dbeafe;
+    }
+
+    /* Horloge analogique + digitale */
+    .clocks-layout {
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      gap: 1.5rem;
+      align-items: center;
+    }
+    .analog-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.65rem;
+    }
+    .analog-svg {
+      width: 250px;
+      height: 250px;
+      filter: drop-shadow(0 6px 14px rgba(15, 23, 42, 0.12));
+    }
+    .digital-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 0.9rem;
+    }
+    .digital-screen {
+      background: #0f172a;
+      color: #38bdf8;
+      border: 3px solid #1e293b;
+      border-radius: 14px;
+      padding: 1.1rem 1.25rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+      box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.45);
+    }
+    .digital-24 {
+      font-size: 2.35rem;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      line-height: 1.1;
+      color: #38bdf8;
+    }
+    .digital-meta {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 0.5rem;
+      font-size: 0.85rem;
+      color: #94a3b8;
+    }
+    .digital-words {
+      padding: 0.7rem 0.95rem;
+      border-radius: 10px;
+      background: var(--ba-bg);
+      border: 1px solid var(--ba-border);
+      color: var(--text-main);
+      font-size: 0.92rem;
+    }
+    .clock-controls {
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+    }
+    .clock-btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.45rem;
+    }
+    .toggle-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+
+    /* Calendrier annuel ISO 8601 */
+    .cal-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+    }
+    .cal-year-nav {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+    .cal-year-display {
+      font-size: 1.25rem;
+      font-weight: 900;
+      min-width: 72px;
+      text-align: center;
+      color: var(--text-main);
+    }
+    .cal-info-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0.85rem 1rem;
+      border-radius: var(--radius);
+      background: #0f172a;
+      color: #f8fafc;
+      margin-bottom: 1.1rem;
+      font-size: 0.88rem;
+    }
+    .cal-info-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+    .cal-pill {
+      padding: 0.22rem 0.65rem;
+      border-radius: 999px;
+      background: rgba(59, 130, 246, 0.25);
+      color: #bfdbfe;
+      font-weight: 700;
+      font-size: 0.78rem;
+    }
+    .cal-grid-12 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.9rem;
+    }
+    .cal-month-card {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--bg-surface);
+      overflow: hidden;
+    }
+    .cal-month-title {
+      background: var(--bg-subtle);
+      border-bottom: 1px solid var(--border);
+      padding: 0.45rem 0.7rem;
+      font-weight: 800;
+      font-size: 0.88rem;
+      color: var(--text-main);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .cal-month-num {
+      font-size: 0.72rem;
+      color: var(--text-light);
+      font-weight: 700;
+    }
+    .cal-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: center;
+      font-size: 0.74rem;
+    }
+    .cal-table th {
+      padding: 0.3rem 0.1rem;
+      color: var(--text-light);
+      font-weight: 700;
+      border-bottom: 1px solid var(--border);
+      background: #ffffff;
+    }
+    .cal-table th.sem-col {
+      background: #f1f5f9;
+      color: var(--ba);
+      border-right: 1px solid var(--border);
+      width: 28px;
+    }
+    .cal-table td {
+      padding: 0.24rem 0.1rem;
+      height: 25px;
+    }
+    .cal-table td.sem-cell {
+      background: #f8fafc;
+      color: var(--ba);
+      font-weight: 800;
+      font-size: 0.68rem;
+      border-right: 1px solid var(--border);
+    }
+    .cal-day-btn {
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      border: 0;
+      background: transparent;
+      color: var(--text-main);
+      font-size: 0.74rem;
+      font-weight: 600;
+      padding: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.12s, color 0.12s;
+    }
+    .cal-day-btn:hover { background: #dbeafe; color: var(--ba); }
+    .cal-day-btn.is-weekend { color: var(--text-light); }
+    .cal-day-btn.is-today {
+      background: var(--ok-bg);
+      color: var(--ok);
+      border: 1.5px solid var(--ok);
+      font-weight: 800;
+    }
+    .cal-day-btn.is-selected {
+      background: var(--accent);
+      color: #ffffff;
+      font-weight: 800;
+    }
+
+    /* Mini-atelier lecture de l'heure (onglet Exercices) */
+    .quiz-clock-wrap {
+      display: grid;
+      grid-template-columns: 200px 1fr;
+      gap: 1.25rem;
+      align-items: center;
+      padding: 1rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--bg-subtle);
+    }
+    .quiz-clock-svg {
+      width: 185px;
+      height: 185px;
+      margin: 0 auto;
+    }
+
+    @media (max-width: 1023px) {
+      .cal-grid-12 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 767px) {
+      .clocks-layout, .quiz-clock-wrap { grid-template-columns: 1fr; }
+      .cal-grid-12 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="coip-layout">
+    <aside id="coip-sidebar"></aside>
+
+    <div class="coip-main">
+      <header class="coip-mobile-bar no-print">
+        <div class="brand">
+          <span class="sb-logo" style="width:30px;height:30px;font-size:0.7rem;">COIP</span>
+          <span>CALIP · BA2</span>
+        </div>
+        <button id="coip-open-sidebar" type="button" class="coip-burger" aria-label="Ouvrir le menu">☰ Menu</button>
+      </header>
+
+      <main class="coip-container">
+        <nav class="breadcrumb no-print" aria-label="Fil d'Ariane">
+          <a href="../index.html">Accueil COIP</a>
+          <span class="sep">›</span>
+          <a href="index.html">CALIP</a>
+          <span class="sep">›</span>
+          <span class="current">BA2 — Se situer dans le temps</span>
+        </nav>
+
+        <!-- En-tête de compétence -->
+        <section class="card page-header">
+          <div>
+            <span class="badge badge-ba">BA — Base (Obligatoire) · BA2</span>
+            <h1>Se situer dans le temps</h1>
+            <p>Lire l'heure (analogique et digitale), convertir des durées, calculer un temps écoulé et se repérer sur un calendrier annuel ISO.</p>
+          </div>
+          <div class="header-actions no-print">
+            <button type="button" class="btn btn-secondary" onclick="window.print()">🖨️ Imprimer cette fiche</button>
+            <button id="validate-comp-btn" type="button" class="btn btn-primary">✓ Valider BA2</button>
+          </div>
+        </section>
+
+        <!-- Onglets Fiche explicative / Exercices interactifs -->
+        <div class="tabs-bar no-print" role="tablist">
+          <button type="button" class="tab-btn is-active" data-tab-target="panel-cours" role="tab">📖 Fiche explicative</button>
+          <button type="button" class="tab-btn" data-tab-target="panel-exos" role="tab">✏️ Exercices interactifs</button>
+        </div>
+
+        <!-- ===============================================================
+             ONGLET 1 : FICHE EXPLICATIVE
+             =============================================================== -->
+        <div id="panel-cours" class="tab-panel is-active">
+          <!-- 1. L'essentiel à retenir -->
+          <section class="card">
+            <h2>1. L'essentiel à retenir : unités et calcul de durées</h2>
+            <div class="grid-4" style="margin-bottom:1rem;">
+              <div class="conv-card">
+                <span class="conv-main">1 min = 60 s</span>
+                <span class="conv-sub">60 secondes dans une minute</span>
+              </div>
+              <div class="conv-card">
+                <span class="conv-main">1 h = 60 min</span>
+                <span class="conv-sub">1 h = 3 600 secondes</span>
+              </div>
+              <div class="conv-card">
+                <span class="conv-main">1 jour = 24 h</span>
+                <span class="conv-sub">1 semaine = 7 jours</span>
+              </div>
+              <div class="conv-card">
+                <span class="conv-main">1 an = 12 mois</span>
+                <span class="conv-sub">52 sem. · 365 j (366 bissextile)</span>
+              </div>
+            </div>
+
+            <div class="callout">
+              <strong>Calculer une durée par paliers (méthode pratique) :</strong><br>
+              Formule : <code>Durée = Heure de fin − Heure de début</code>. Pour éviter les erreurs (base 60), avancez jusqu'à l'heure pleine suivante :
+              <div class="palier-bar">
+                <span class="palier-step">08h45</span>
+                <span class="palier-jump">+15 min →</span>
+                <span class="palier-step">09h00</span>
+                <span class="palier-jump">+1 h →</span>
+                <span class="palier-step">10h00</span>
+                <span class="palier-jump">+20 min →</span>
+                <span class="palier-step">10h20</span>
+                <strong>= 1 h 35 min</strong>
+              </div>
+            </div>
+
+            <div class="callout callout-warn" style="margin-top:0.85rem;">
+              <strong>Attention aux décimales !</strong> <code>1,5 h</code> ne veut pas dire 1 h 50 min : la moitié d'une heure vaut <strong>30 min</strong>, donc <code>1,5 h = 1 h 30 min</code> (et <code>0,25 h = 15 min</code>, <code>0,75 h = 45 min</code>).
+            </div>
+          </section>
+
+          <!-- 2. Montre analogique & Montre digitale synchronisées -->
+          <section class="card">
+            <div class="page-header" style="margin-bottom:1rem;">
+              <div>
+                <h2 style="margin:0;">2. Montre analogique &amp; Montre digitale synchronisées</h2>
+                <p style="margin:0.2rem 0 0;font-size:0.88rem;color:var(--text-muted);">
+                  Petite aiguille = <strong>heures</strong> · Grande aiguille = <strong>minutes</strong> · Aiguille rouge = <strong>secondes</strong>.
+                </p>
+              </div>
+              <div class="header-actions no-print">
+                <button type="button" class="btn btn-primary btn-sm" id="clk-mode-live">● Temps réel</button>
+                <button type="button" class="btn btn-secondary btn-sm" id="clk-mode-manual">Mode manuel</button>
+              </div>
+            </div>
+
+            <div class="clocks-layout">
+              <!-- Montre analogique SVG -->
+              <div class="analog-wrap">
+                <svg id="main-analog-svg" class="analog-svg" viewBox="0 0 240 240" aria-label="Horloge analogique"></svg>
+                <label class="toggle-label no-print">
+                  <input type="checkbox" id="clk-show-24h" checked>
+                  <span>Afficher les repères 13h – 24h</span>
+                </label>
+              </div>
+
+              <!-- Montre digitale & commandes -->
+              <div class="digital-panel">
+                <div class="digital-screen">
+                  <div class="digital-24" id="dig-24">00:00:00</div>
+                  <div class="digital-meta">
+                    <span id="dig-12">12:00 AM</span>
+                    <span id="dig-period">Matin</span>
+                  </div>
+                </div>
+
+                <div class="digital-words">
+                  <strong>Lecture en français :</strong> <span id="dig-words">—</span>
+                </div>
+
+                <div class="clock-controls no-print">
+                  <div class="clock-btn-row">
+                    <label for="clk-time-input" style="font-size:0.84rem;font-weight:700;">Choisir une heure :</label>
+                    <input type="time" id="clk-time-input" class="exo-input" style="width:130px;padding:0.35rem 0.6rem;">
+                    <button type="button" class="btn btn-secondary btn-sm" id="clk-random">🎲 Heure aléatoire</button>
+                  </div>
+                  <div class="clock-btn-row">
+                    <button type="button" class="btn btn-secondary btn-sm" data-add-min="-60">−1 h</button>
+                    <button type="button" class="btn btn-secondary btn-sm" data-add-min="-15">−15 min</button>
+                    <button type="button" class="btn btn-secondary btn-sm" data-add-min="-5">−5 min</button>
+                    <button type="button" class="btn btn-secondary btn-sm" data-add-min="-1">−1 min</button>
+                    <button type="button" class="btn btn-primary btn-sm" data-add-min="1">+1 min</button>
+                    <button type="button" class="btn btn-primary btn-sm" data-add-min="5">+5 min</button>
+                    <button type="button" class="btn btn-primary btn-sm" data-add-min="15">+15 min</button>
+                    <button type="button" class="btn btn-primary btn-sm" data-add-min="60">+1 h</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- 3. Calendrier annuel avec mois et numéros de semaine ISO -->
+          <section class="card">
+            <div class="cal-toolbar">
+              <div>
+                <h2 style="margin:0;">3. Calendrier annuel avec numéros de semaine (ISO 8601)</h2>
+                <p style="margin:0.2rem 0 0;font-size:0.88rem;color:var(--text-muted);">
+                  Cliquez sur n'importe quel jour pour afficher sa date complète, son numéro de semaine et son rang dans l'année.
+                </p>
+              </div>
+              <div class="cal-year-nav no-print">
+                <button type="button" class="btn btn-secondary btn-sm" id="cal-prev-year">◀</button>
+                <span class="cal-year-display" id="cal-year-label">2026</span>
+                <button type="button" class="btn btn-secondary btn-sm" id="cal-next-year">▶</button>
+                <button type="button" class="btn btn-primary btn-sm" id="cal-today-btn">Aujourd'hui</button>
+              </div>
+            </div>
+
+            <!-- Barre d'info de la date sélectionnée -->
+            <div class="cal-info-bar">
+              <div>
+                <strong id="cal-info-date">—</strong>
+              </div>
+              <div class="cal-info-pills">
+                <span class="cal-pill" id="cal-info-week">Semaine —</span>
+                <span class="cal-pill" id="cal-info-doy">Jour —</span>
+                <span class="cal-pill" id="cal-info-leap">Année normale (365 j)</span>
+              </div>
+            </div>
+
+            <!-- Grille des 12 mois -->
+            <div class="cal-grid-12" id="cal-grid-12"></div>
+          </section>
+        </div>
+
+        <!-- ===============================================================
+             ONGLET 2 : EXERCICES INTERACTIFS
+             =============================================================== -->
+        <div id="panel-exos" class="tab-panel">
+          <!-- Atelier interactif : Lire l'heure sur une montre analogique -->
+          <section class="card">
+            <div class="page-header" style="margin-bottom:0.85rem;">
+              <div>
+                <h2 style="margin:0;">Atelier : Lire l'heure sur une montre analogique</h2>
+                <p style="margin:0.2rem 0 0;font-size:0.88rem;color:var(--text-muted);">Lisez l'heure affichée sur le cadran (format <code>HH:MM</code> ou <code>HhMM</code>, matin ou après-midi indiqué).</p>
+              </div>
+              <div class="header-actions">
+                <span class="badge badge-ok" id="clk-quiz-score">Score : 0</span>
+                <span class="badge badge-ba" id="clk-quiz-streak">Série : 0</span>
+              </div>
+            </div>
+
+            <div class="quiz-clock-wrap">
+              <svg id="quiz-analog-svg" class="quiz-clock-svg" viewBox="0 0 240 240" aria-label="Horloge d'exercice"></svg>
+              <div style="display:flex;flex-direction:column;gap:0.75rem;">
+                <div>
+                  <span class="badge badge-el" id="clk-quiz-period">Après-midi (12h – 23h)</span>
+                </div>
+                <div style="font-weight:700;">Quelle heure indique cette montre ?</div>
+                <div class="exo-row">
+                  <input type="text" id="clk-quiz-input" class="exo-input" placeholder="Ex. 14:35 ou 14h35">
+                  <button type="button" class="btn btn-primary btn-sm" id="clk-quiz-check">Vérifier</button>
+                  <button type="button" class="btn btn-secondary btn-sm" id="clk-quiz-next">Nouvelle heure →</button>
+                </div>
+                <div id="clk-quiz-fb" class="exo-feedback"></div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Exercices auto-corrigés BA2 -->
+          <section class="card">
+            <div class="page-header" style="margin-bottom:1rem;">
+              <div>
+                <h2 style="margin:0;">Exercices d'application auto-corrigés (BA2)</h2>
+                <p style="margin:0.2rem 0 0;font-size:0.88rem;color:var(--text-muted);">Pour les heures/durées, vous pouvez écrire <code>2h45</code>, <code>02:45</code> ou <code>2:45</code>.</p>
+              </div>
+              <div class="header-actions">
+                <span id="exo-global-score" class="badge badge-ba">Score : 0 / 10</span>
+                <button type="button" class="btn btn-primary btn-sm" id="check-all-exos">✓ Tout vérifier</button>
+                <button type="button" class="btn btn-secondary btn-sm" id="reset-all-exos">Réinitialiser</button>
+              </div>
+            </div>
+
+            <div class="exo-list" id="ba2-exos-container"></div>
+          </section>
+        </div>
+
+        <!-- Navigation bas de page -->
+        <nav class="pager-bar no-print">
+          <a href="ba1.html" class="btn btn-secondary">← Compétence précédente : BA1</a>
+          <a href="ba3.html" class="btn btn-primary">Compétence suivante : BA3 →</a>
+        </nav>
+      </main>
+    </div>
+  </div>
+
+  <script src="../nav.js" data-root="../" data-discipline="calip" data-page="ba2"></script>
+  <script>
+    (function () {
+      const COMP_ID = 'BA2';
+
+      // 1. Bouton Valider BA2 synchronisé avec nav.js
+      function updateValidateBtn() {
+        const btn = document.getElementById('validate-comp-btn');
+        if (!btn || !window.COIPNav) return;
+        const done = window.COIPNav.isValidated(COMP_ID);
+        btn.className = 'btn ' + (done ? 'btn-success' : 'btn-primary');
+        btn.textContent = done ? '✓ Compétence BA2 validée' : '✓ Valider BA2';
+      }
+
+      // 2. Dessin générique d'une horloge analogique SVG
+      function drawClockSVG(svgEl, hours, minutes, seconds, show24h, showSeconds) {
+        if (!svgEl) return;
+        const cx = 120, cy = 120;
+        let html = '';
+
+        // Cadran
+        html += `<circle cx="${cx}" cy="${cy}" r="112" fill="#0f172a"/>`;
+        html += `<circle cx="${cx}" cy="${cy}" r="105" fill="#ffffff" stroke="#e2e8f0" stroke-width="2"/>`;
+
+        // Graduations (60 traits)
+        for (let i = 0; i < 60; i++) {
+          const angle = (i * 6 - 90) * Math.PI / 180;
+          const isHour = i % 5 === 0;
+          const r1 = isHour ? 92 : 98;
+          const r2 = 103;
+          const x1 = cx + r1 * Math.cos(angle);
+          const y1 = cy + r1 * Math.sin(angle);
+          const x2 = cx + r2 * Math.cos(angle);
+          const y2 = cy + r2 * Math.sin(angle);
+          html += `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${isHour ? '#0f172a' : '#94a3b8'}" stroke-width="${isHour ? 2.5 : 1}" stroke-linecap="round"/>`;
+        }
+
+        // Chiffres 1 à 12 (+ repères 13 à 24 optionnels)
+        for (let h = 1; h <= 12; h++) {
+          const angle = (h * 30 - 90) * Math.PI / 180;
+          const rx = cx + 77 * Math.cos(angle);
+          const ry = cy + 77 * Math.sin(angle);
+          html += `<text x="${rx.toFixed(1)}" y="${(ry + 5).toFixed(1)}" text-anchor="middle" font-size="14" font-weight="800" fill="#0f172a">${h}</text>`;
+
+          if (show24h) {
+            const h24 = h === 12 ? '24' : String(h + 12);
+            const r2x = cx + 56 * Math.cos(angle);
+            const r2y = cy + 56 * Math.sin(angle);
+            html += `<text x="${r2x.toFixed(1)}" y="${(r2y + 3.5).toFixed(1)}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#2563eb">${h24}</text>`;
+          }
+        }
+
+        // Angles des aiguilles
+        const secAngle = seconds * 6;
+        const minAngle = minutes * 6 + seconds * 0.1;
+        const hourAngle = ((hours % 12) * 30) + minutes * 0.5;
+
+        // Aiguille des heures (petite, épaisse)
+        html += `<line x1="${cx}" y1="${cy}" x2="${cx}" y2="${cy - 54}" stroke="#0f172a" stroke-width="5.5" stroke-linecap="round" transform="rotate(${hourAngle.toFixed(2)} ${cx} ${cy})"/>`;
+        // Aiguille des minutes (grande, bleue)
+        html += `<line x1="${cx}" y1="${cy}" x2="${cx}" y2="${cy - 80}" stroke="#2563eb" stroke-width="3.6" stroke-linecap="round" transform="rotate(${minAngle.toFixed(2)} ${cx} ${cy})"/>`;
+        // Aiguille des secondes (fine, rouge)
+        if (showSeconds) {
+          html += `<line x1="${cx}" y1="${cy + 14}" x2="${cx}" y2="${cy - 88}" stroke="#dc2626" stroke-width="1.8" stroke-linecap="round" transform="rotate(${secAngle.toFixed(2)} ${cx} ${cy})"/>`;
+        }
+
+        // Pivot central
+        html += `<circle cx="${cx}" cy="${cy}" r="5.5" fill="#0f172a"/>`;
+        html += `<circle cx="${cx}" cy="${cy}" r="2.5" fill="#ffffff"/>`;
+
+        svgEl.innerHTML = html;
+      }
+
+      // Lecture en français d'une heure
+      function timeToFrench(h, m) {
+        let hText;
+        if (h === 0) hText = 'minuit';
+        else if (h === 12) hText = 'midi';
+        else if (h === 1) hText = '1 heure';
+        else hText = h + ' heures';
+
+        let detail = '';
+        if (m === 0) detail = 'pile';
+        else if (m === 15) detail = 'et quart (15)';
+        else if (m === 30) detail = 'et demie (30)';
+        else if (m === 45) {
+          const nextH = (h + 1) % 24;
+          const nextText = nextH === 0 ? 'minuit' : (nextH === 12 ? 'midi' : (nextH === 1 ? '1 heure' : nextH + ' heures'));
+          return `${hText} 45 (ou ${nextText} moins le quart)`;
+        } else {
+          detail = String(m).padStart(2, '0');
+        }
+        return `${hText} ${detail}`;
+      }
+
+      // 3. Horloge principale synchronisée (Temps réel / Manuel)
+      let clockMode = 'live';
+      let manualH = 14, manualM = 45, manualS = 0;
+      let liveInterval = null;
+
+      function pad2(n) { return String(n).padStart(2, '0'); }
+
+      function renderMainClock() {
+        let h, m, s;
+        if (clockMode === 'live') {
+          const now = new Date();
+          h = now.getHours();
+          m = now.getMinutes();
+          s = now.getSeconds();
+          manualH = h; manualM = m; manualS = s;
+        } else {
+          h = manualH; m = manualM; s = manualS;
+        }
+
+        const show24 = document.getElementById('clk-show-24h').checked;
+        drawClockSVG(document.getElementById('main-analog-svg'), h, m, s, show24, clockMode === 'live');
+
+        document.getElementById('dig-24').textContent = `${pad2(h)}:${pad2(m)}:${pad2(s)}`;
+        const ampm = h >= 12 ? 'PM' : 'AM';
+        const h12 = h % 12 === 0 ? 12 : h % 12;
+        document.getElementById('dig-12').textContent = `Format 12h : ${pad2(h12)}:${pad2(m)} ${ampm}`;
+        document.getElementById('dig-period').textContent = h < 12 ? 'Matin (00h–11h)' : (h < 18 ? 'Après-midi (12h–17h)' : 'Soir (18h–23h)');
+        document.getElementById('dig-words').textContent = timeToFrench(h, m);
+
+        const timeInput = document.getElementById('clk-time-input');
+        if (timeInput && document.activeElement !== timeInput) {
+          timeInput.value = `${pad2(h)}:${pad2(m)}`;
+        }
+      }
+
+      function setClockMode(mode) {
+        clockMode = mode;
+        const btnLive = document.getElementById('clk-mode-live');
+        const btnMan = document.getElementById('clk-mode-manual');
+        btnLive.className = 'btn btn-sm ' + (mode === 'live' ? 'btn-primary' : 'btn-secondary');
+        btnMan.className = 'btn btn-sm ' + (mode === 'manual' ? 'btn-primary' : 'btn-secondary');
+
+        clearInterval(liveInterval);
+        if (mode === 'live') {
+          renderMainClock();
+          liveInterval = setInterval(renderMainClock, 1000);
+        } else {
+          manualS = 0;
+          renderMainClock();
+        }
+      }
+
+      function initMainClock() {
+        setClockMode('live');
+
+        document.getElementById('clk-mode-live').addEventListener('click', function () { setClockMode('live'); });
+        document.getElementById('clk-mode-manual').addEventListener('click', function () { setClockMode('manual'); });
+        document.getElementById('clk-show-24h').addEventListener('change', renderMainClock);
+
+        document.getElementById('clk-time-input').addEventListener('input', function (e) {
+          if (!e.target.value) return;
+          const parts = e.target.value.split(':');
+          manualH = parseInt(parts[0], 10) || 0;
+          manualM = parseInt(parts[1], 10) || 0;
+          manualS = 0;
+          setClockMode('manual');
+        });
+
+        document.querySelectorAll('[data-add-min]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            const delta = parseInt(btn.dataset.addMin, 10);
+            let total = (manualH * 60 + manualM + delta) % 1440;
+            if (total < 0) total += 1440;
+            manualH = Math.floor(total / 60);
+            manualM = total % 60;
+            manualS = 0;
+            setClockMode('manual');
+          });
+        });
+
+        document.getElementById('clk-random').addEventListener('click', function () {
+          manualH = Math.floor(Math.random() * 24);
+          manualM = Math.floor(Math.random() * 12) * 5;
+          manualS = 0;
+          setClockMode('manual');
+        });
+      }
+
+      // 4. Calendrier annuel complet avec numéros de semaine ISO 8601
+      const MONTHS_FR = [
+        'Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin',
+        'Juillet', 'Août', 'Septembre', 'Octobre', 'Novembre', 'Décembre'
+      ];
+      const DAYS_FR = ['Dimanche', 'Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi'];
+
+      function isLeapYear(y) {
+        return (y % 4 === 0 && y % 100 !== 0) || (y % 400 === 0);
+      }
+
+      function getISOWeek(date) {
+        const d = new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()));
+        const dayNum = d.getUTCDay() || 7;
+        d.setUTCDate(d.getUTCDate() + 4 - dayNum);
+        const yearStart = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
+        return Math.ceil((((d - yearStart) / 86400000) + 1) / 7);
+      }
+
+      function getDayOfYear(date) {
+        const start = new Date(date.getFullYear(), 0, 0);
+        const diff = (date - start) + ((start.getTimezoneOffset() - date.getTimezoneOffset()) * 60000);
+        return Math.floor(diff / 86400000);
+      }
+
+      const today = new Date();
+      let calYear = today.getFullYear();
+      let selectedDate = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+
+      function updateCalInfo(date) {
+        const dayName = DAYS_FR[date.getDay()];
+        const dNum = date.getDate();
+        const mName = MONTHS_FR[date.getMonth()];
+        const y = date.getFullYear();
+        const totalDays = isLeapYear(y) ? 366 : 365;
+
+        document.getElementById('cal-info-date').textContent = `${dayName} ${dNum} ${mName} ${y}`;
+        document.getElementById('cal-info-week').textContent = `Semaine ISO ${pad2(getISOWeek(date))}`;
+        document.getElementById('cal-info-doy').textContent = `Jour ${getDayOfYear(date)} / ${totalDays}`;
+        document.getElementById('cal-info-leap').textContent = isLeapYear(y) ? `Année bissextile (366 j)` : `Année normale (365 j)`;
+      }
+
+      function renderAnnualCalendar() {
+        document.getElementById('cal-year-label').textContent = calYear;
+        const container = document.getElementById('cal-grid-12');
+        if (!container) return;
+
+        let html = '';
+        for (let m = 0; m < 12; m++) {
+          const firstDay = new Date(calYear, m, 1);
+          const daysInMonth = new Date(calYear, m + 1, 0).getDate();
+          // Décalage Lundi = 0 ... Dimanche = 6
+          const startOffset = (firstDay.getDay() + 6) % 7;
+
+          html += `<div class="cal-month-card">`;
+          html += `<div class="cal-month-title"><span>${MONTHS_FR[m]}</span><span class="cal-month-num">${pad2(m + 1)} / ${calYear}</span></div>`;
+          html += `<table class="cal-table"><thead><tr><th class="sem-col">Sem.</th><th>L</th><th>M</th><th>M</th><th>J</th><th>V</th><th>S</th><th>D</th></tr></thead><tbody>`;
+
+          let day = 1;
+          for (let row = 0; row < 6; row++) {
+            if (day > daysInMonth) break;
+            // Date de référence de la ligne pour calculer la semaine ISO
+            const refDay = row === 0 ? 1 : day;
+            const isoW = getISOWeek(new Date(calYear, m, refDay));
+            html += `<tr><td class="sem-cell">S${pad2(isoW)}</td>`;
+
+            for (let col = 0; col < 7; col++) {
+              if ((row === 0 && col < startOffset) || day > daysInMonth) {
+                html += '<td></td>';
+              } else {
+                const isToday = calYear === today.getFullYear() && m === today.getMonth() && day === today.getDate();
+                const isSel = calYear === selectedDate.getFullYear() && m === selectedDate.getMonth() && day === selectedDate.getDate();
+                const isWE = col >= 5;
+                const cls = [
+                  'cal-day-btn',
+                  isWE ? 'is-weekend' : '',
+                  isToday ? 'is-today' : '',
+                  isSel ? 'is-selected' : ''
+                ].filter(Boolean).join(' ');
+                html += `<td><button type="button" class="${cls}" data-cal-m="${m}" data-cal-d="${day}">${day}</button></td>`;
+                day++;
+              }
+            }
+            html += '</tr>';
+          }
+
+          html += `</tbody></table></div>`;
+        }
+
+        container.innerHTML = html;
+
+        container.querySelectorAll('[data-cal-d]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            const m = parseInt(btn.dataset.calM, 10);
+            const d = parseInt(btn.dataset.calD, 10);
+            selectedDate = new Date(calYear, m, d);
+            updateCalInfo(selectedDate);
+            renderAnnualCalendar();
+          });
+        });
+
+        updateCalInfo(selectedDate);
+      }
+
+      function initCalendar() {
+        renderAnnualCalendar();
+        document.getElementById('cal-prev-year').addEventListener('click', function () {
+          calYear--;
+          selectedDate = new Date(calYear, 0, 1);
+          renderAnnualCalendar();
+        });
+        document.getElementById('cal-next-year').addEventListener('click', function () {
+          calYear++;
+          selectedDate = new Date(calYear, 0, 1);
+          renderAnnualCalendar();
+        });
+        document.getElementById('cal-today-btn').addEventListener('click', function () {
+          calYear = today.getFullYear();
+          selectedDate = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+          renderAnnualCalendar();
+        });
+      }
+
+      // 5. Atelier lecture de l'heure (onglet Exercices)
+      let qH = 14, qM = 35, qScore = 0, qStreak = 0;
+
+      function parseTimeToMinutes(raw) {
+        const s = raw.trim().toLowerCase().replace(/\s+/g, '');
+        const m = s.match(/^(\d{1,2})[:h](\d{1,2})?$/);
+        if (!m) return null;
+        const hh = parseInt(m[1], 10);
+        const mm = m[2] ? parseInt(m[2], 10) : 0;
+        if (hh > 24 || mm > 59) return null;
+        return (hh % 24) * 60 + mm;
+      }
+
+      function nextClockQuiz() {
+        qH = Math.floor(Math.random() * 24);
+        qM = Math.floor(Math.random() * 12) * 5;
+        drawClockSVG(document.getElementById('quiz-analog-svg'), qH, qM, 0, false, false);
+        const periodEl = document.getElementById('clk-quiz-period');
+        if (qH < 12) {
+          periodEl.textContent = 'Matin (00h – 11h)';
+          periodEl.className = 'badge badge-ba';
+        } else {
+          periodEl.textContent = 'Après-midi / Soir (12h – 23h)';
+          periodEl.className = 'badge badge-el';
+        }
+        const inp = document.getElementById('clk-quiz-input');
+        inp.value = '';
+        inp.classList.remove('is-ok', 'is-err');
+        document.getElementById('clk-quiz-fb').textContent = '';
+      }
+
+      function checkClockQuiz() {
+        const inp = document.getElementById('clk-quiz-input');
+        const fb = document.getElementById('clk-quiz-fb');
+        const mins = parseTimeToMinutes(inp.value);
+        inp.classList.remove('is-ok', 'is-err');
+        if (mins === null) {
+          fb.className = 'exo-feedback is-err';
+          fb.textContent = 'Format attendu : HH:MM ou HhMM (ex. 14:35 ou 14h35).';
+          return;
+        }
+        const expected = qH * 60 + qM;
+        if (mins === expected) {
+          qScore++;
+          qStreak++;
+          inp.classList.add('is-ok');
+          fb.className = 'exo-feedback is-ok';
+          fb.textContent = `✓ Exact ! Il est bien ${pad2(qH)}h${pad2(qM)} (${timeToFrench(qH, qM)}).`;
+          setTimeout(nextClockQuiz, 900);
+        } else {
+          qStreak = 0;
+          inp.classList.add('is-err');
+          fb.className = 'exo-feedback is-err';
+          fb.textContent = `✗ Pas tout à fait (vérifiez la petite aiguille pour les heures et le moment de la journée).`;
+        }
+        document.getElementById('clk-quiz-score').textContent = 'Score : ' + qScore;
+        document.getElementById('clk-quiz-streak').textContent = 'Série : ' + qStreak;
+      }
+
+      function initClockQuiz() {
+        nextClockQuiz();
+        document.getElementById('clk-quiz-check').addEventListener('click', checkClockQuiz);
+        document.getElementById('clk-quiz-next').addEventListener('click', nextClockQuiz);
+        document.getElementById('clk-quiz-input').addEventListener('keydown', function (e) {
+          if (e.key === 'Enter') checkClockQuiz();
+        });
+      }
+
+      // 6. Exercices d'application auto-corrigés BA2
+      const EXOS = [
+        { q: 'Convertissez en minutes : 2 h 15 min = … min', type: 'num', ans: 135, placeholder: 'Ex. 135', hint: '2 × 60 = 120, puis 120 + 15 = 135 minutes.' },
+        { q: 'Convertissez en minutes : 1 h 45 min = … min', type: 'num', ans: 105, placeholder: 'Ex. 105', hint: '60 + 45 = 105 minutes.' },
+        { q: 'Convertissez en minutes : 3 h 20 min = … min', type: 'num', ans: 200, placeholder: 'Ex. 200', hint: '3 × 60 = 180, puis 180 + 20 = 200 minutes.' },
+        { q: 'Convertissez 150 minutes en heures et minutes :', type: 'time', ans: 150, placeholder: 'Ex. 2h30', hint: 'Dans 150 min il y a 2 fois 60 min (120) et il reste 30 min → 2h30.' },
+        { q: 'Un cours commence à 08h30 et se termine à 11h15. Quelle est sa durée ?', type: 'time', ans: 165, placeholder: 'Ex. 2h45', hint: '08h30 → 09h00 (+30 min), 09h00 → 11h00 (+2 h), 11h00 → 11h15 (+15 min) = 2h45.' },
+        { q: 'Un train part de Bettembourg à 14h42. Le trajet dure 35 minutes. À quelle heure arrive-t-il ?', type: 'time', ans: 15 * 60 + 17, placeholder: 'Ex. 15h17', hint: '14h42 + 18 min = 15h00, il reste 17 min à ajouter → 15h17.' },
+        { q: 'Un film commence à 20h35 et dure 1 h 50 min. À quelle heure se termine-t-il ?', type: 'time', ans: 22 * 60 + 25, placeholder: 'Ex. 22h25', hint: '20h35 + 1 h = 21h35 ; +25 min = 22h00 ; +25 min = 22h25.' },
+        { q: 'Une journée de stage va de 07h45 à 16h15 avec 45 min de pause midi. Durée de travail effectif ?', type: 'time', ans: 7 * 60 + 45, placeholder: 'Ex. 7h45', hint: 'De 07h45 à 16h15 il y a 8h30. Retirez 45 min de pause → 7h45.' },
+        { q: 'Combien de minutes représente 1,5 heure ?', type: 'num', ans: 90, placeholder: 'Ex. 90', hint: '1 heure (60 min) + une demi-heure (30 min) = 90 minutes.' },
+        { q: 'Combien de jours compte le mois de février lors d’une année bissextile ?', type: 'num', ans: 29, placeholder: 'Ex. 29', hint: 'Une année normale compte 28 jours en février ; une année bissextile (366 jours) en compte 29.' }
+      ];
+
+      function initExos() {
+        const container = document.getElementById('ba2-exos-container');
+        if (!container) return;
+
+        container.innerHTML = EXOS.map(function (ex, idx) {
+          return `
+            <div class="exo-item">
+              <div style="font-weight:700;">${idx + 1}. ${ex.q}</div>
+              <div class="exo-row">
+                <input type="text" class="exo-input" id="exo-in-${idx}" placeholder="${ex.placeholder}">
+                <button type="button" class="btn btn-primary btn-sm" data-check-one="${idx}">Vérifier</button>
+                <button type="button" class="btn btn-secondary btn-sm" data-hint-one="${idx}">💡 Indice</button>
+                <span class="exo-feedback" id="exo-fb-${idx}"></span>
+              </div>
+              <div class="exo-hint" id="exo-hint-${idx}">${ex.hint}</div>
+            </div>`;
+        }).join('');
+
+        function checkOne(idx) {
+          const ex = EXOS[idx];
+          const inp = document.getElementById('exo-in-' + idx);
+          const fb = document.getElementById('exo-fb-' + idx);
+          const raw = inp.value.trim();
+          inp.classList.remove('is-ok', 'is-err');
+
+          if (!raw) {
+            fb.className = 'exo-feedback is-err';
+            fb.textContent = 'Entrez une réponse.';
+            return false;
+          }
+
+          let ok = false;
+          if (ex.type === 'num') {
+            const num = parseFloat(raw.replace(',', '.').replace(/[^\d.-]/g, ''));
+            ok = !isNaN(num) && Math.abs(num - ex.ans) < 1e-6;
+          } else {
+            const mins = parseTimeToMinutes(raw);
+            ok = mins !== null && mins === ex.ans;
+          }
+
+          inp.classList.add(ok ? 'is-ok' : 'is-err');
+          fb.className = 'exo-feedback ' + (ok ? 'is-ok' : 'is-err');
+          fb.textContent = ok ? '✓ Exact !' : '✗ Incorrect, réessayez.';
+          return ok;
+        }
+
+        function updateScore() {
+          let ok = 0;
+          EXOS.forEach(function (_, idx) {
+            const inp = document.getElementById('exo-in-' + idx);
+            if (inp && inp.classList.contains('is-ok')) ok++;
+          });
+          document.getElementById('exo-global-score').textContent = 'Score : ' + ok + ' / ' + EXOS.length;
+        }
+
+        container.querySelectorAll('[data-check-one]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            checkOne(parseInt(btn.dataset.checkOne, 10));
+            updateScore();
+          });
+        });
+
+        container.querySelectorAll('[data-hint-one]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            const el = document.getElementById('exo-hint-' + btn.dataset.hintOne);
+            if (el) el.classList.toggle('is-open');
+          });
+        });
+
+        document.getElementById('check-all-exos').addEventListener('click', function () {
+          EXOS.forEach(function (_, idx) { checkOne(idx); });
+          updateScore();
+        });
+
+        document.getElementById('reset-all-exos').addEventListener('click', function () {
+          EXOS.forEach(function (_, idx) {
+            const inp = document.getElementById('exo-in-' + idx);
+            const fb = document.getElementById('exo-fb-' + idx);
+            const hint = document.getElementById('exo-hint-' + idx);
+            inp.value = '';
+            inp.classList.remove('is-ok', 'is-err');
+            fb.textContent = '';
+            hint.classList.remove('is-open');
+          });
+          updateScore();
+        });
+      }
+
+      document.addEventListener('DOMContentLoaded', function () {
+        updateValidateBtn();
+        const vBtn = document.getElementById('validate-comp-btn');
+        if (vBtn) {
+          vBtn.addEventListener('click', function () {
+            if (window.COIPNav) window.COIPNav.toggleValidated(COMP_ID);
+          });
+        }
+        initMainClock();
+        initCalendar();
+        initClockQuiz();
+        initExos();
+      });
+
+      window.addEventListener('coip:progress-updated', updateValidateBtn);
+    })();
+  </script>
+</body>
+</html>

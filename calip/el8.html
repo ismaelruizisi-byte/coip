@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EL8 — Construire des figures planes à l'équerre et au compas | CALIP · COIP</title>
+  <link rel="stylesheet" href="../style.css">
+  <style>
+    /* ======================================================================
+       Styles spécifiques à EL8 (Constructions géométriques SVG & Checklist)
+       ====================================================================== */
+    .tool-pair-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.9rem;
+      margin-bottom: 1rem;
+    }
+    .tool-pair-card {
+      padding: 1rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--bg-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+    }
+    .tool-pair-card h3 {
+      margin: 0;
+      font-size: 1rem;
+      color: var(--el);
+    }
+
+    .constructions-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.9rem;
+    }
+    .fig-card {
+      padding: 1rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: #ffffff;
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+    }
+    .fig-card h3 {
+      margin: 0;
+      font-size: 0.98rem;
+      color: var(--text-main);
+    }
+    .fig-svg-box {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.5rem;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+    .fig-svg-box svg {
+      width: 100%;
+      max-width: 220px;
+      height: auto;
+      display: block;
+    }
+
+    /* Checklist de construction sur feuille */
+    .paper-task {
+      padding: 1rem 1.1rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--bg-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+    }
+    .paper-task.is-done {
+      border-color: var(--ok-border);
+      background: var(--ok-bg);
+    }
+    .check-step {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.55rem;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+    .check-step input {
+      margin-top: 0.22rem;
+      width: 16px;
+      height: 16px;
+      accent-color: var(--ok);
+      cursor: pointer;
+    }
+
+    @media (max-width: 900px) {
+      .constructions-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 767px) {
+      .tool-pair-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="coip-layout">
+    <aside id="coip-sidebar"></aside>
+
+    <div class="coip-main">
+      <header class="coip-mobile-bar no-print">
+        <div class="brand">
+          <span class="sb-logo" style="width:30px;height:30px;font-size:0.7rem;">COIP</span>
+          <span>CALIP · EL8</span>
+        </div>
+        <button id="coip-open-sidebar" type="button" class="coip-burger" aria-label="Ouvrir le menu">☰ Menu</button>
+      </header>
+
+      <main class="coip-container">
+        <nav class="breadcrumb no-print" aria-label="Fil d'Ariane">
+          <a href="../index.html">Accueil COIP</a>
+          <span class="sep">›</span>
+          <a href="index.html">CALIP</a>
+          <span class="sep">›</span>
+          <span class="current">EL8 — Construire des figures planes</span>
+        </nav>
+
+        <!-- En-tête de compétence -->
+        <section class="card page-header">
+          <div>
+            <span class="badge badge-el">EL — Élémentaire · EL8</span>
+            <h1>Construire des figures planes à l'équerre et au compas</h1>
+            <p>Tracer un cercle de centre et de rayon donnés, construire un rectangle avec la règle et l'équerre, et tracer un triangle à partir de ses 3 côtés au compas.</p>
+          </div>
+          <div class="header-actions no-print">
+            <button type="button" class="btn btn-secondary" onclick="window.print()">🖨️ Imprimer cette fiche</button>
+            <button id="validate-comp-btn" type="button" class="btn btn-primary">✓ Valider EL8</button>
+          </div>
+        </section>
+
+        <!-- Onglets Fiche explicative / Exercices interactifs -->
+        <div class="tabs-bar no-print" role="tablist">
+          <button type="button" class="tab-btn is-active" data-tab-target="panel-cours" role="tab">📖 Fiche explicative</button>
+          <button type="button" class="tab-btn" data-tab-target="panel-exos" role="tab">✏️ Exercices interactifs</button>
+        </div>
+
+        <!-- ===============================================================
+             ONGLET 1 : FICHE EXPLICATIVE
+             =============================================================== -->
+        <div id="panel-cours" class="tab-panel is-active">
+          <!-- 1. Rôle des instruments -->
+          <section class="card">
+            <h2>1. L'essentiel à retenir : équerre, règle et compas</h2>
+            <p style="margin-top:0;color:var(--text-muted);">
+              Chaque instrument a un rôle précis en géométrie :
+            </p>
+
+            <div class="tool-pair-grid">
+              <div class="tool-pair-card">
+                <h3>📐 Règle + Équerre (angles droits de 90°)</h3>
+                <p style="margin:0;font-size:0.86rem;color:var(--text-muted);">
+                  Indispensables pour construire un <strong>carré</strong> ou un <strong>rectangle</strong> : les 4 angles mesurent <strong>90°</strong> et les côtés opposés ont la même longueur.
+                </p>
+              </div>
+
+              <div class="tool-pair-card">
+                <h3>🧭 Règle + Compas (cercles et report de longueurs)</h3>
+                <p style="margin:0;font-size:0.86rem;color:var(--text-muted);">
+                  Le compas trace un <strong>cercle</strong> (centre O, rayon r) et permet de <strong>reporter des longueurs</strong> (arcs de cercle) pour trouver le 3e sommet d'un triangle.
+                </p>
+              </div>
+            </div>
+
+            <!-- 3 schémas de construction -->
+            <div class="constructions-grid">
+              <!-- Cercle -->
+              <div class="fig-card">
+                <h3>Cercle (centre O, rayon r)</h3>
+                <div class="fig-svg-box">
+                  <svg viewBox="0 0 220 150" aria-label="Cercle de centre O et de rayon r">
+                    <circle cx="110" cy="78" r="52" fill="#eff6ff" stroke="#2563eb" stroke-width="2.5"/>
+                    <circle cx="110" cy="78" r="3.5" fill="#dc2626"/>
+                    <line x1="110" y1="78" x2="162" y2="78" stroke="#dc2626" stroke-width="2" stroke-dasharray="4 2"/>
+                    <text x="102" y="74" font-size="12" font-weight="800" fill="#dc2626">O</text>
+                    <text x="136" y="71" text-anchor="middle" font-size="11" font-weight="800" fill="#2563eb">r</text>
+                  </svg>
+                </div>
+                <p style="margin:0;font-size:0.82rem;color:var(--text-muted);">
+                  Pointe sèche sur <strong>O</strong>, écartement réglé sur le rayon <strong>r</strong> à la règle.
+                </p>
+              </div>
+
+              <!-- Rectangle -->
+              <div class="fig-card">
+                <h3>Rectangle (L et l)</h3>
+                <div class="fig-svg-box">
+                  <svg viewBox="0 0 220 150" aria-label="Rectangle avec angles droits">
+                    <rect x="42" y="36" width="136" height="78" fill="#fef3c7" stroke="#0f172a" stroke-width="2.5"/>
+                    <rect x="42" y="102" width="12" height="12" fill="none" stroke="#dc2626" stroke-width="1.8"/>
+                    <rect x="42" y="36" width="12" height="12" fill="none" stroke="#dc2626" stroke-width="1.8"/>
+                    <rect x="166" y="36" width="12" height="12" fill="none" stroke="#dc2626" stroke-width="1.8"/>
+                    <rect x="166" y="102" width="12" height="12" fill="none" stroke="#dc2626" stroke-width="1.8"/>
+                    <text x="110" y="26" text-anchor="middle" font-size="11" font-weight="800" fill="#0f172a">Longueur (L)</text>
+                    <text x="186" y="79" font-size="11" font-weight="800" fill="#0f172a">l</text>
+                  </svg>
+                </div>
+                <p style="margin:0;font-size:0.82rem;color:var(--text-muted);">
+                  Tracez un côté, puis des perpendiculaires à l'<strong>équerre</strong> et reportez les longueurs.
+                </p>
+              </div>
+
+              <!-- Triangle au compas -->
+              <div class="fig-card">
+                <h3>Triangle (3 côtés au compas)</h3>
+                <div class="fig-svg-box">
+                  <svg viewBox="0 0 220 150" aria-label="Construction d'un triangle avec arcs de compas">
+                    <line x1="36" y1="118" x2="184" y2="118" stroke="#0f172a" stroke-width="2.5"/>
+                    <line x1="36" y1="118" x2="118" y2="38" stroke="#2563eb" stroke-width="2.2"/>
+                    <line x1="184" y1="118" x2="118" y2="38" stroke="#2563eb" stroke-width="2.2"/>
+                    <!-- Arcs de construction -->
+                    <path d="M 96 68 A 62 62 0 0 1 138 30" fill="none" stroke="#d97706" stroke-width="1.5" stroke-dasharray="3 2"/>
+                    <path d="M 102 28 A 76 76 0 0 1 146 66" fill="none" stroke="#059669" stroke-width="1.5" stroke-dasharray="3 2"/>
+                    <circle cx="118" cy="38" r="3.5" fill="#dc2626"/>
+                    <text x="30" y="132" font-size="11" font-weight="800" fill="#0f172a">E</text>
+                    <text x="188" y="132" font-size="11" font-weight="800" fill="#0f172a">F</text>
+                    <text x="118" y="22" text-anchor="middle" font-size="11" font-weight="800" fill="#dc2626">G</text>
+                  </svg>
+                </div>
+                <p style="margin:0;font-size:0.82rem;color:var(--text-muted);">
+                  Tracez la base, puis tracez deux arcs de cercle depuis chaque extrémité : leur croisement donne le 3e sommet.
+                </p>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <!-- ===============================================================
+             ONGLET 2 : EXERCICES INTERACTIFS
+             =============================================================== -->
+        <div id="panel-exos" class="tab-panel">
+          <section class="card">
+            <div class="page-header" style="margin-bottom:1rem;">
+              <div>
+                <h2 style="margin:0;">Travaux pratiques de construction sur feuille (EL8)</h2>
+                <p style="margin:0.2rem 0 0;font-size:0.88rem;color:var(--text-muted);">
+                  Réalisez ces 3 constructions sur feuille à l'aide de vos instruments, puis cochez chaque étape validée.
+                </p>
+              </div>
+              <span id="paper-score" class="badge badge-el">0 / 9 étapes</span>
+            </div>
+
+            <div class="exo-list">
+              <!-- Construction 1 -->
+              <div class="paper-task">
+                <div style="font-weight:800;">Construction 1 — Cercle de centre O et de rayon 4 cm</div>
+                <label class="check-step"><input type="checkbox" class="paper-cb"><span>J'ai placé le point <strong>O</strong> et réglé l'écartement du compas sur <strong>4 cm</strong> à la règle.</span></label>
+                <label class="check-step"><input type="checkbox" class="paper-cb"><span>J'ai piqué la pointe sèche en <strong>O</strong> et tracé le cercle complet en tenant le haut du compas.</span></label>
+                <label class="check-step"><input type="checkbox" class="paper-cb"><span>J'ai tracé un rayon et indiqué <strong>4 cm</strong>.</span></label>
+              </div>
+
+              <!-- Construction 2 -->
+              <div class="paper-task">
+                <div style="font-weight:800;">Construction 2 — Rectangle ABCD tel que AB = 6 cm et BC = 3,5 cm</div>
+                <label class="check-step"><input type="checkbox" class="paper-cb"><span>J'ai tracé le segment <strong>[AB]</strong> de <strong>6 cm</strong> à la règle.</span></label>
+                <label class="check-step"><input type="checkbox" class="paper-cb"><span>J'ai tracé deux perpendiculaires en <strong>A</strong> et en <strong>B</strong> à l'<strong>équerre</strong> et mesuré <strong>3,5 cm</strong> pour placer <strong>D</strong> et <strong>C</strong>.</span></label>
+                <label class="check-step"><input type="checkbox" class="paper-cb"><span>J'ai relié <strong>[DC]</strong> (longueur 6 cm) et marqué les 4 angles droits.</span></label>
+              </div>
+
+              <!-- Construction 3 -->
+              <div class="paper-task">
+                <div style="font-weight:800;">Construction 3 — Triangle EFG tel que EF = 7 cm, EG = 5 cm et FG = 4 cm</div>
+                <label class="check-step"><input type="checkbox" class="paper-cb"><span>J'ai tracé le segment <strong>[EF]</strong> de <strong>7 cm</strong> à la règle.</span></label>
+                <label class="check-step"><input type="checkbox" class="paper-cb"><span>J'ai tracé un arc de rayon <strong>5 cm</strong> centré en <strong>E</strong>, puis un arc de rayon <strong>4 cm</strong> centré en <strong>F</strong>.</span></label>
+                <label class="check-step"><input type="checkbox" class="paper-cb"><span>J'ai placé <strong>G</strong> à l'intersection des deux arcs (arcs laissés visibles) et tracé les côtés <strong>[EG]</strong> et <strong>[FG]</strong>.</span></label>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <!-- Navigation bas de page -->
+        <nav class="pager-bar no-print">
+          <a href="el7.html" class="btn btn-secondary">← Compétence précédente : EL7</a>
+          <a href="el9.html" class="btn btn-primary">Compétence suivante : EL9 →</a>
+        </nav>
+      </main>
+    </div>
+  </div>
+
+  <script src="../nav.js" data-root="../" data-discipline="calip" data-page="el8"></script>
+  <script>
+    (function () {
+      const COMP_ID = 'EL8';
+
+      function updateValidateBtn() {
+        const btn = document.getElementById('validate-comp-btn');
+        if (!btn || !window.COIPNav) return;
+        const done = window.COIPNav.isValidated(COMP_ID);
+        btn.className = 'btn ' + (done ? 'btn-success' : 'btn-primary');
+        btn.textContent = done ? '✓ Compétence EL8 validée' : '✓ Valider EL8';
+      }
+
+      function initPaperChecklist() {
+        const boxes = document.querySelectorAll('.paper-cb');
+        function updatePaper() {
+          let done = 0;
+          boxes.forEach(function (cb) { if (cb.checked) done++; });
+          document.getElementById('paper-score').textContent = done + ' / ' + boxes.length + ' étapes';
+
+          document.querySelectorAll('.paper-task').forEach(function (task) {
+            const taskCbs = task.querySelectorAll('.paper-cb');
+            const allChecked = Array.from(taskCbs).every(function (c) { return c.checked; });
+            task.classList.toggle('is-done', allChecked);
+          });
+        }
+        boxes.forEach(function (cb) { cb.addEventListener('change', updatePaper); });
+        updatePaper();
+      }
+
+      document.addEventListener('DOMContentLoaded', function () {
+        updateValidateBtn();
+        const vBtn = document.getElementById('validate-comp-btn');
+        if (vBtn) {
+          vBtn.addEventListener('click', function () {
+            if (window.COIPNav) window.COIPNav.toggleValidated(COMP_ID);
+          });
+        }
+        initPaperChecklist();
+      });
+
+      window.addEventListener('coip:progress-updated', updateValidateBtn);
+    })();
+  </script>
+</body>
+</html>
