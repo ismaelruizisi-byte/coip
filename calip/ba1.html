@@ -1,0 +1,1387 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CALIP · BA1 — Utiliser les opérations fondamentales | COIP — CNFPC</title>
+  <!-- Police Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    /* Transition fluide pour la cabine de l'ascenseur */
+    .elevator-cabin {
+      transition: top 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    /* Grilles de cahier à carreaux pour le calcul posé (BA1) */
+    .calc-grid {
+      border-collapse: collapse;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      background: #ffffff;
+      display: inline-table;
+    }
+    .calc-grid td {
+      width: 2rem;
+      height: 2rem;
+      text-align: center;
+      vertical-align: middle;
+      border: 1px dotted #94a3b8;
+      font-size: 1rem;
+      color: #0f172a;
+      padding: 0;
+    }
+    .calc-grid td.comma-col {
+      background-color: #fef08a;
+      font-weight: 700;
+    }
+    .calc-grid td.carry {
+      font-style: italic;
+      color: #475569;
+      font-size: 0.875rem;
+    }
+    .calc-grid td.bar-bottom {
+      border-bottom: 2.5px solid #0f172a !important;
+    }
+    .calc-grid td.result-cell {
+      font-weight: 800;
+      color: #0f172a;
+    }
+
+    /* Table de multiplication interactive */
+    .mult-ref-cell {
+      transition: background-color 0.12s ease, color 0.12s ease;
+    }
+
+    /* Styles d'impression propres */
+    @media print {
+      body {
+        background: #ffffff !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      #main-scroll {
+        overflow: visible !important;
+        height: auto !important;
+        padding: 0 !important;
+      }
+      .print-card {
+        box-shadow: none !important;
+        border: 1px solid #cbd5e1 !important;
+        break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 font-sans antialiased">
+
+  <!-- Layout racine conforme à nav.js -->
+  <div class="min-h-screen flex bg-slate-50 text-slate-900">
+
+    <!-- Barre latérale commune gérée par ../nav.js (avec secours en aperçu isolé) -->
+    <aside id="coip-sidebar"></aside>
+
+    <!-- Colonne principale -->
+    <div class="flex-1 flex flex-col min-w-0">
+
+      <!-- Barre supérieure mobile -->
+      <header class="lg:hidden no-print sticky top-0 z-20 bg-slate-900 text-white px-4 py-3 flex items-center justify-between shadow-sm">
+        <button id="coip-open-sidebar" type="button" class="p-2 -ml-2 rounded-lg text-slate-200 hover:bg-slate-800 transition flex items-center gap-2" aria-label="Ouvrir le menu">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+          <span class="text-sm font-semibold">Menu</span>
+        </button>
+        <span class="font-extrabold text-sm tracking-tight">CALIP · BA1</span>
+        <a href="index.html" class="text-xs font-bold px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 transition">
+          CALIP
+        </a>
+      </header>
+
+      <!-- Contenu défilant -->
+      <main id="main-scroll" class="flex-1 p-4 sm:p-6 lg:p-8">
+        <div class="max-w-5xl mx-auto space-y-6 pb-12">
+
+          <!-- Fil d'Ariane -->
+          <nav aria-label="Fil d'Ariane" class="flex flex-wrap items-center gap-2 text-xs font-medium text-slate-500">
+            <a href="../index.html" class="hover:text-blue-600 transition flex items-center gap-1">
+              <span>🏠</span>
+              <span>Accueil COIP</span>
+            </a>
+            <span aria-hidden="true" class="text-slate-400">›</span>
+            <a href="index.html" class="hover:text-blue-600 transition">CALIP</a>
+            <span aria-hidden="true" class="text-slate-400">›</span>
+            <span class="text-slate-800 font-semibold">BA1</span>
+          </nav>
+
+          <!-- Carte d'en-tête -->
+          <header class="print-card bg-white rounded-2xl border border-slate-200 shadow-xs p-5 sm:p-6">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+              <div class="space-y-2">
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-blue-100 text-blue-800 border border-blue-200">
+                  BA1 · BA — Base (Obligatoire)
+                </span>
+                <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+                  Utiliser les opérations fondamentales
+                </h1>
+              </div>
+
+              <!-- Boutons d'action -->
+              <div class="no-print flex flex-wrap items-center gap-2.5 shrink-0">
+                <button id="print-btn" type="button" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-bold transition">
+                  <span>🖨️</span>
+                  <span>Imprimer cette fiche</span>
+                </button>
+                <button id="validate-comp-btn" type="button" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-bold shadow-xs transition">
+                  <span>✓ Valider la compétence</span>
+                </button>
+              </div>
+            </div>
+          </header>
+
+          <!-- Onglets principaux : Fiche explicative / Exercices interactifs -->
+          <div class="no-print bg-white rounded-2xl border border-slate-200 p-1.5 shadow-xs inline-flex flex-wrap gap-1.5" role="tablist" aria-label="Sections de la compétence BA1">
+            <button id="tab-btn-fiche" type="button" role="tab" aria-selected="true" aria-controls="panel-fiche"
+              class="px-4 py-2.5 rounded-xl text-sm font-bold bg-slate-900 text-white shadow-xs transition">
+              📖 Fiche explicative
+            </button>
+            <button id="tab-btn-exercices" type="button" role="tab" aria-selected="false" aria-controls="panel-exercices"
+              class="px-4 py-2.5 rounded-xl text-sm font-bold text-slate-600 hover:bg-slate-100 transition">
+              ✏️ Exercices interactifs
+            </button>
+          </div>
+
+          <!-- ===============================================================
+               ONGLET 1 : FICHE EXPLICATIVE
+          ================================================================ -->
+          <section id="panel-fiche" role="tabpanel" aria-labelledby="tab-btn-fiche" class="space-y-6">
+
+            <!-- SECTION 1 : LES QUATRE OPÉRATIONS FONDAMENTALES -->
+            <article class="print-card bg-white rounded-2xl border border-slate-200 shadow-xs p-5 sm:p-6 space-y-5">
+              <div class="flex items-center gap-3">
+                <span class="w-8 h-8 rounded-xl bg-blue-600 text-white font-extrabold text-sm flex items-center justify-center shrink-0">1</span>
+                <h2 class="text-lg sm:text-xl font-extrabold text-slate-900">Les quatre opérations fondamentales</h2>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <!-- Addition -->
+                <div class="rounded-xl border border-blue-200 bg-blue-50/60 p-4 space-y-2">
+                  <div class="flex items-center justify-between">
+                    <span class="font-extrabold text-blue-900 text-base">Addition</span>
+                    <span class="w-8 h-8 rounded-lg bg-blue-600 text-white font-black text-lg flex items-center justify-center">+</span>
+                  </div>
+                  <p class="text-xs text-slate-700 leading-relaxed">Réunir, ajouter des quantités.</p>
+                  <div class="text-xs font-bold text-blue-800 bg-white/80 px-2.5 py-1.5 rounded-lg border border-blue-200/70">
+                    Résultat : la <span class="underline">somme</span>
+                  </div>
+                </div>
+
+                <!-- Soustraction -->
+                <div class="rounded-xl border border-rose-200 bg-rose-50/60 p-4 space-y-2">
+                  <div class="flex items-center justify-between">
+                    <span class="font-extrabold text-rose-900 text-base">Soustraction</span>
+                    <span class="w-8 h-8 rounded-lg bg-rose-600 text-white font-black text-lg flex items-center justify-center">−</span>
+                  </div>
+                  <p class="text-xs text-slate-700 leading-relaxed">Enlever, calculer un écart ou un reste.</p>
+                  <div class="text-xs font-bold text-rose-800 bg-white/80 px-2.5 py-1.5 rounded-lg border border-rose-200/70">
+                    Résultat : la <span class="underline">différence</span>
+                  </div>
+                </div>
+
+                <!-- Multiplication -->
+                <div class="rounded-xl border border-amber-200 bg-amber-50/60 p-4 space-y-2">
+                  <div class="flex items-center justify-between">
+                    <span class="font-extrabold text-amber-900 text-base">Multiplication</span>
+                    <span class="w-8 h-8 rounded-lg bg-amber-500 text-white font-black text-lg flex items-center justify-center">×</span>
+                  </div>
+                  <p class="text-xs text-slate-700 leading-relaxed">Répéter plusieurs fois une même quantité.</p>
+                  <div class="text-xs font-bold text-amber-800 bg-white/80 px-2.5 py-1.5 rounded-lg border border-amber-200/70">
+                    Résultat : le <span class="underline">produit</span>
+                  </div>
+                </div>
+
+                <!-- Division -->
+                <div class="rounded-xl border border-emerald-200 bg-emerald-50/60 p-4 space-y-2">
+                  <div class="flex items-center justify-between">
+                    <span class="font-extrabold text-emerald-900 text-base">Division</span>
+                    <span class="w-8 h-8 rounded-lg bg-emerald-600 text-white font-black text-lg flex items-center justify-center">÷</span>
+                  </div>
+                  <p class="text-xs text-slate-700 leading-relaxed">Partager équitablement en parts égales.</p>
+                  <div class="text-xs font-bold text-emerald-800 bg-white/80 px-2.5 py-1.5 rounded-lg border border-emerald-200/70">
+                    Résultat : le <span class="underline">quotient</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Astuce virgules -->
+              <div class="rounded-xl bg-amber-50 border border-amber-200 p-4 flex items-start gap-3">
+                <span class="text-lg shrink-0">💡</span>
+                <p class="text-xs sm:text-sm text-amber-950 leading-relaxed">
+                  <strong>Astuce indispensable :</strong> Pour poser une <strong>addition</strong> ou une <strong>soustraction</strong> avec des nombres décimaux, alignez toujours les <strong>virgules</strong> les unes sous les autres (unités sous unités, dixièmes sous dixièmes).
+                </p>
+              </div>
+            </article>
+
+            <!-- SECTION 2 : LE CALCUL POSÉ DES 4 OPÉRATIONS -->
+            <article class="print-card bg-white rounded-2xl border border-slate-200 shadow-xs p-5 sm:p-6 space-y-5">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                  <span class="w-8 h-8 rounded-xl bg-blue-600 text-white font-extrabold text-sm flex items-center justify-center shrink-0">2</span>
+                  <h2 class="text-lg sm:text-xl font-extrabold text-slate-900">Le calcul posé des 4 opérations (avec décimaux)</h2>
+                </div>
+
+                <!-- Onglets de filtrage -->
+                <div class="no-print flex flex-wrap gap-1.5" role="group" aria-label="Filtrer les opérations posées">
+                  <button type="button" data-calc-filter="all" class="calc-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-900 text-white transition">Tout voir</button>
+                  <button type="button" data-calc-filter="add" class="calc-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">Addition</button>
+                  <button type="button" data-calc-filter="sub" class="calc-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">Soustraction</button>
+                  <button type="button" data-calc-filter="mul" class="calc-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">Multiplication</button>
+                  <button type="button" data-calc-filter="div" class="calc-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">Division</button>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+
+                <!-- 1. Addition : 536,4 + 64,9 = 601,3 -->
+                <div data-calc-card="add" class="rounded-xl border border-slate-200 bg-slate-50/70 p-4 space-y-3">
+                  <div class="flex items-center justify-between">
+                    <h3 class="font-extrabold text-sm text-blue-900">Addition : 536,4 + 64,9 = 601,3</h3>
+                    <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-blue-100 text-blue-800">+</span>
+                  </div>
+                  <div class="overflow-x-auto py-1">
+                    <table class="calc-grid" aria-label="Addition posée 536,4 + 64,9">
+                      <tr>
+                        <td></td>
+                        <td class="carry">1</td>
+                        <td class="carry">1</td>
+                        <td class="carry">1</td>
+                        <td class="comma-col"></td>
+                        <td></td>
+                      </tr>
+                      <tr>
+                        <td></td>
+                        <td>5</td>
+                        <td>3</td>
+                        <td>6</td>
+                        <td class="comma-col">,</td>
+                        <td>4</td>
+                      </tr>
+                      <tr>
+                        <td class="bar-bottom font-bold">+</td>
+                        <td class="bar-bottom"></td>
+                        <td class="bar-bottom">6</td>
+                        <td class="bar-bottom">4</td>
+                        <td class="bar-bottom comma-col">,</td>
+                        <td class="bar-bottom">9</td>
+                      </tr>
+                      <tr>
+                        <td></td>
+                        <td class="result-cell">6</td>
+                        <td class="result-cell">0</td>
+                        <td class="result-cell">1</td>
+                        <td class="result-cell comma-col">,</td>
+                        <td class="result-cell">3</td>
+                      </tr>
+                    </table>
+                  </div>
+                  <p class="text-xs text-slate-600 leading-relaxed">
+                    On aligne les virgules (colonne jaune). 4 + 9 = 13 (on pose 3, on retient 1) ; 6 + 4 + 1 = 11 ; 3 + 6 + 1 = 10 ; 5 + 1 = 6.
+                  </p>
+                </div>
+
+                <!-- 2. Soustraction : 258,2 − 72,6 = 185,6 -->
+                <div data-calc-card="sub" class="rounded-xl border border-slate-200 bg-slate-50/70 p-4 space-y-3">
+                  <div class="flex items-center justify-between">
+                    <h3 class="font-extrabold text-sm text-rose-900">Soustraction : 258,2 − 72,6 = 185,6</h3>
+                    <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-rose-100 text-rose-800">−</span>
+                  </div>
+                  <div class="overflow-x-auto py-1">
+                    <table class="calc-grid" aria-label="Soustraction posée 258,2 - 72,6">
+                      <tr>
+                        <td></td>
+                        <td></td>
+                        <td class="carry">15</td>
+                        <td class="carry">7</td>
+                        <td class="comma-col"></td>
+                        <td class="carry">12</td>
+                      </tr>
+                      <tr>
+                        <td></td>
+                        <td>2</td>
+                        <td>5</td>
+                        <td>8</td>
+                        <td class="comma-col">,</td>
+                        <td>2</td>
+                      </tr>
+                      <tr>
+                        <td class="bar-bottom font-bold">−</td>
+                        <td class="bar-bottom carry">1</td>
+                        <td class="bar-bottom">7</td>
+                        <td class="bar-bottom">2</td>
+                        <td class="bar-bottom comma-col">,</td>
+                        <td class="bar-bottom">6</td>
+                      </tr>
+                      <tr>
+                        <td></td>
+                        <td class="result-cell">1</td>
+                        <td class="result-cell">8</td>
+                        <td class="result-cell">5</td>
+                        <td class="result-cell comma-col">,</td>
+                        <td class="result-cell">6</td>
+                      </tr>
+                    </table>
+                  </div>
+                  <p class="text-xs text-slate-600 leading-relaxed">
+                    On aligne les virgules. 12 − 6 = 6 (retenue reportée) ; 7 − 2 = 5 ; 15 − 7 = 8 (retenue reportée) ; 2 − 1 = 1.
+                  </p>
+                </div>
+
+                <!-- 3. Multiplication : 6,39 × 2,3 = 14,697 -->
+                <div data-calc-card="mul" class="rounded-xl border border-slate-200 bg-slate-50/70 p-4 space-y-3">
+                  <div class="flex items-center justify-between">
+                    <h3 class="font-extrabold text-sm text-amber-900">Multiplication : 6,39 × 2,3 = 14,697</h3>
+                    <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-amber-100 text-amber-800">×</span>
+                  </div>
+                  <div class="overflow-x-auto py-1">
+                    <table class="calc-grid" aria-label="Multiplication posée 6,39 x 2,3">
+                      <tr>
+                        <td></td>
+                        <td></td>
+                        <td>6</td>
+                        <td class="comma-col">,</td>
+                        <td>3</td>
+                        <td>9</td>
+                      </tr>
+                      <tr>
+                        <td class="bar-bottom font-bold">×</td>
+                        <td class="bar-bottom"></td>
+                        <td class="bar-bottom"></td>
+                        <td class="bar-bottom">2</td>
+                        <td class="bar-bottom comma-col">,</td>
+                        <td class="bar-bottom">3</td>
+                      </tr>
+                      <tr>
+                        <td></td>
+                        <td></td>
+                        <td>1</td>
+                        <td>9</td>
+                        <td>1</td>
+                        <td>7</td>
+                      </tr>
+                      <tr>
+                        <td class="bar-bottom font-bold">+</td>
+                        <td class="bar-bottom">1</td>
+                        <td class="bar-bottom">2</td>
+                        <td class="bar-bottom">7</td>
+                        <td class="bar-bottom">8</td>
+                        <td class="bar-bottom text-slate-400">0</td>
+                      </tr>
+                      <tr>
+                        <td class="result-cell">1</td>
+                        <td class="result-cell">4</td>
+                        <td class="result-cell comma-col">,</td>
+                        <td class="result-cell">6</td>
+                        <td class="result-cell">9</td>
+                        <td class="result-cell">7</td>
+                      </tr>
+                    </table>
+                  </div>
+                  <p class="text-xs text-slate-600 leading-relaxed">
+                    On calcule sans virgule : <strong>639 × 3 = 1917</strong> puis <strong>639 × 20 = 12780</strong>, somme = <strong>14697</strong>. Comme il y a <strong>2 + 1 = 3 chiffres après la virgule</strong>, on place la virgule 3 rangs depuis la droite → <strong>14,697</strong>.
+                  </p>
+                </div>
+
+                <!-- 4. Division : 325 ÷ 6,25 = 52 -->
+                <div data-calc-card="div" class="rounded-xl border border-slate-200 bg-slate-50/70 p-4 space-y-3">
+                  <div class="flex items-center justify-between">
+                    <h3 class="font-extrabold text-sm text-emerald-900">Division : 325 ÷ 6,25 = 52</h3>
+                    <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-emerald-100 text-emerald-800">÷</span>
+                  </div>
+                  <div class="text-xs bg-emerald-50 border border-emerald-200 rounded-lg px-3 py-2 text-emerald-900">
+                    <strong>Astuce :</strong> on multiplie les deux nombres par <strong>100</strong> pour supprimer la virgule du diviseur → <strong>32 500 ÷ 625</strong>.
+                  </div>
+                  <div class="overflow-x-auto py-1">
+                    <table class="calc-grid" aria-label="Division posée 32500 ÷ 625">
+                      <tr>
+                        <td>3</td>
+                        <td>2</td>
+                        <td>5</td>
+                        <td>0</td>
+                        <td class="border-r-2 border-slate-900">0</td>
+                        <td class="bar-bottom">6</td>
+                        <td class="bar-bottom">2</td>
+                        <td class="bar-bottom">5</td>
+                      </tr>
+                      <tr>
+                        <td class="bar-bottom text-rose-700">−3</td>
+                        <td class="bar-bottom text-rose-700">1</td>
+                        <td class="bar-bottom text-rose-700">2</td>
+                        <td class="bar-bottom text-rose-700">5</td>
+                        <td class="border-r-2 border-slate-900"></td>
+                        <td class="result-cell text-emerald-700">5</td>
+                        <td class="result-cell text-emerald-700">2</td>
+                        <td></td>
+                      </tr>
+                      <tr>
+                        <td></td>
+                        <td>1</td>
+                        <td>2</td>
+                        <td>5</td>
+                        <td class="border-r-2 border-slate-900">0</td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                      </tr>
+                      <tr>
+                        <td></td>
+                        <td class="bar-bottom text-rose-700">−1</td>
+                        <td class="bar-bottom text-rose-700">2</td>
+                        <td class="bar-bottom text-rose-700">5</td>
+                        <td class="bar-bottom border-r-2 border-slate-900 text-rose-700">0</td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                      </tr>
+                      <tr>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td class="result-cell border-r-2 border-slate-900">0</td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                      </tr>
+                    </table>
+                  </div>
+                  <p class="text-xs text-slate-600 leading-relaxed">
+                    Dans 3250, 625 va <strong>5</strong> fois (5 × 625 = 3125, reste 125). On abaisse le 0 → 1250 : 625 va <strong>2</strong> fois (reste 0). Quotient = <strong>52</strong>.
+                  </p>
+                </div>
+
+              </div>
+            </article>
+
+            <!-- SECTION 3 : NOMBRES NÉGATIFS & SIMULATEUR D'ASCENSEUR -->
+            <article class="print-card bg-white rounded-2xl border border-slate-200 shadow-xs p-5 sm:p-6 space-y-5">
+              <div class="flex items-center gap-3">
+                <span class="w-8 h-8 rounded-xl bg-blue-600 text-white font-extrabold text-sm flex items-center justify-center shrink-0">3</span>
+                <h2 class="text-lg sm:text-xl font-extrabold text-slate-900">Nombres négatifs : la méthode de l'ascenseur</h2>
+              </div>
+
+              <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                <!-- Explication + 3 exemples -->
+                <div class="lg:col-span-6 space-y-4">
+                  <div class="rounded-xl bg-slate-50 border border-slate-200 p-4 space-y-2 text-xs sm:text-sm text-slate-700">
+                    <p>Imaginez un immeuble avec un ascenseur :</p>
+                    <ul class="space-y-1.5 list-disc list-inside">
+                      <li><strong>0</strong> est le <strong>rez-de-chaussée</strong>.</li>
+                      <li>Les nombres <strong>positifs (+1, +2, +3…)</strong> sont les <strong>étages supérieurs</strong>.</li>
+                      <li>Les nombres <strong>négatifs (−1, −2, −3…)</strong> sont les <strong>sous-sols</strong>.</li>
+                      <li><strong class="text-emerald-700">Additionner (+)</strong> = l'ascenseur <strong>MONTE (↑)</strong>.</li>
+                      <li><strong class="text-rose-700">Soustraire (−)</strong> = l'ascenseur <strong>DESCEND (↓)</strong>.</li>
+                    </ul>
+                  </div>
+
+                  <div class="space-y-2">
+                    <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-500">3 exemples clés</h3>
+                    <div class="p-3 rounded-xl bg-blue-50/70 border border-blue-200 text-xs sm:text-sm">
+                      <strong class="text-blue-900">2 − 5 = −3</strong> : je pars de l'étage 2, je descends de 5 étages → j'arrive au sous-sol <strong>−3</strong>.
+                    </div>
+                    <div class="p-3 rounded-xl bg-emerald-50/70 border border-emerald-200 text-xs sm:text-sm">
+                      <strong class="text-emerald-900">−3 + 4 = 1</strong> : je pars du sous-sol −3, je monte de 4 étages → j'arrive à l'étage <strong>+1</strong>.
+                    </div>
+                    <div class="p-3 rounded-xl bg-rose-50/70 border border-rose-200 text-xs sm:text-sm">
+                      <strong class="text-rose-900">−1 − 3 = −4</strong> : je pars du sous-sol −1, je descends encore de 3 étages → j'arrive au sous-sol <strong>−4</strong>.
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Simulateur d'ascenseur interactif (-5 à +5) -->
+                <div class="no-print lg:col-span-6 rounded-2xl border border-slate-200 bg-slate-900 text-white p-4 sm:p-5 space-y-4">
+                  <div class="flex items-center justify-between">
+                    <h3 class="font-extrabold text-sm text-blue-300">🛗 Simulateur d'ascenseur (−5 à +5)</h3>
+                    <span id="elev-current-badge" class="px-2.5 py-1 rounded-lg bg-blue-600 text-white text-xs font-extrabold">Étage : 0 (RDC)</span>
+                  </div>
+
+                  <div class="grid grid-cols-1 sm:grid-cols-12 gap-4 items-center">
+                    <!-- Cage d'ascenseur verticale -->
+                    <div class="sm:col-span-5 flex justify-center">
+                      <div class="relative w-36 bg-slate-800 rounded-xl border border-slate-700 p-2 select-none" style="height: 352px;">
+                        <!-- Étages +5 à -5 (11 étages x 30px + padding) -->
+                        <div id="elev-shaft-labels" class="relative h-full">
+                          <!-- Généré en JS -->
+                        </div>
+                        <!-- Cabine animée -->
+                        <div id="elev-cabin" class="elevator-cabin absolute right-2 w-12 h-7 rounded-lg bg-blue-500 border-2 border-blue-200 shadow-lg flex items-center justify-center font-black text-xs text-white" style="top: 162px;">
+                          0
+                        </div>
+                      </div>
+                    </div>
+
+                    <!-- Commandes -->
+                    <div class="sm:col-span-7 space-y-3">
+                      <!-- Déplacement rapide -->
+                      <div class="space-y-1.5">
+                        <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Boutons rapides</div>
+                        <div class="grid grid-cols-3 gap-1.5">
+                          <button type="button" data-elev-step="1" class="elev-step-btn py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-xs font-bold transition">+1</button>
+                          <button type="button" data-elev-step="2" class="elev-step-btn py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-xs font-bold transition">+2</button>
+                          <button type="button" data-elev-step="3" class="elev-step-btn py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-xs font-bold transition">+3</button>
+                          <button type="button" data-elev-step="-1" class="elev-step-btn py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-xs font-bold transition">−1</button>
+                          <button type="button" data-elev-step="-2" class="elev-step-btn py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-xs font-bold transition">−2</button>
+                          <button type="button" data-elev-step="-3" class="elev-step-btn py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-xs font-bold transition">−3</button>
+                        </div>
+                        <button id="elev-reset-btn" type="button" class="w-full py-1.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-xs font-semibold text-slate-200 transition">
+                          Réinitialiser à 0
+                        </button>
+                      </div>
+
+                      <!-- Calculateur d'ascenseur -->
+                      <div class="p-3 rounded-xl bg-slate-800 border border-slate-700 space-y-2.5">
+                        <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Calculateur</div>
+                        <div class="grid grid-cols-3 gap-1.5">
+                          <div>
+                            <label for="elev-start" class="block text-[10px] text-slate-400 mb-0.5">Départ</label>
+                            <select id="elev-start" class="w-full rounded-lg bg-slate-900 border border-slate-600 text-xs font-bold px-2 py-1.5 text-white">
+                              <option value="5">+5</option><option value="4">+4</option><option value="3">+3</option><option value="2" selected>+2</option><option value="1">+1</option>
+                              <option value="0">0</option>
+                              <option value="-1">−1</option><option value="-2">−2</option><option value="-3">−3</option><option value="-4">−4</option><option value="-5">−5</option>
+                            </select>
+                          </div>
+                          <div>
+                            <label for="elev-op" class="block text-[10px] text-slate-400 mb-0.5">Opération</label>
+                            <select id="elev-op" class="w-full rounded-lg bg-slate-900 border border-slate-600 text-xs font-bold px-2 py-1.5 text-white">
+                              <option value="-" selected>− (descend)</option>
+                              <option value="+">+ (monte)</option>
+                            </select>
+                          </div>
+                          <div>
+                            <label for="elev-delta" class="block text-[10px] text-slate-400 mb-0.5">Étages</label>
+                            <input id="elev-delta" type="number" min="1" max="10" value="5" class="w-full rounded-lg bg-slate-900 border border-slate-600 text-xs font-bold px-2 py-1.5 text-white" />
+                          </div>
+                        </div>
+                        <button id="elev-launch-btn" type="button" class="w-full py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-xs font-extrabold text-white transition">
+                          Lancer l'ascenseur
+                        </button>
+                      </div>
+
+                      <!-- Résultat / Équation -->
+                      <div id="elev-feedback" class="p-3 rounded-xl bg-slate-800/80 border border-slate-700 text-xs text-slate-200 leading-relaxed">
+                        Cliquez sur un bouton ou lancez un calcul pour déplacer la cabine.
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </article>
+
+            <!-- SECTION 4 : RÈGLES DE PRIORITÉ ET PARENTHÈSES -->
+            <article class="print-card bg-white rounded-2xl border border-slate-200 shadow-xs p-5 sm:p-6 space-y-5">
+              <div class="flex items-center gap-3">
+                <span class="w-8 h-8 rounded-xl bg-blue-600 text-white font-extrabold text-sm flex items-center justify-center shrink-0">4</span>
+                <h2 class="text-lg sm:text-xl font-extrabold text-slate-900">Règles de priorité et parenthèses</h2>
+              </div>
+
+              <!-- Ordre de priorité numéroté -->
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                <div class="p-4 rounded-xl bg-blue-50 border border-blue-200 space-y-1">
+                  <span class="inline-block px-2 py-0.5 rounded bg-blue-600 text-white text-xs font-extrabold">1er</span>
+                  <h3 class="font-bold text-sm text-slate-900">Les parenthèses ( ... )</h3>
+                  <p class="text-xs text-slate-600">On calcule toujours en premier ce qui se trouve à l'intérieur des parenthèses.</p>
+                </div>
+                <div class="p-4 rounded-xl bg-amber-50 border border-amber-200 space-y-1">
+                  <span class="inline-block px-2 py-0.5 rounded bg-amber-500 text-white text-xs font-extrabold">2e</span>
+                  <h3 class="font-bold text-sm text-slate-900">Multiplications × et Divisions ÷</h3>
+                  <p class="text-xs text-slate-600">Elles ont la même priorité : on les effectue de <strong>gauche à droite</strong>.</p>
+                </div>
+                <div class="p-4 rounded-xl bg-emerald-50 border border-emerald-200 space-y-1">
+                  <span class="inline-block px-2 py-0.5 rounded bg-emerald-600 text-white text-xs font-extrabold">3e</span>
+                  <h3 class="font-bold text-sm text-slate-900">Additions + et Soustractions −</h3>
+                  <p class="text-xs text-slate-600">En dernier, de <strong>gauche à droite</strong>.</p>
+                </div>
+              </div>
+
+              <!-- Exemples étape par étape -->
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs sm:text-sm">
+                <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
+                  <div class="text-[11px] font-bold uppercase text-slate-500">Sans parenthèses</div>
+                  <div class="font-mono font-bold text-slate-900">3 + 4 × 5</div>
+                  <div class="font-mono text-slate-700">= 3 + <span class="text-blue-700 font-bold">20</span></div>
+                  <div class="font-mono font-extrabold text-emerald-700">= 23</div>
+                </div>
+                <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
+                  <div class="text-[11px] font-bold uppercase text-slate-500">Avec parenthèses</div>
+                  <div class="font-mono font-bold text-slate-900">(3 + 4) × 5</div>
+                  <div class="font-mono text-slate-700">= <span class="text-blue-700 font-bold">7</span> × 5</div>
+                  <div class="font-mono font-extrabold text-emerald-700">= 35</div>
+                </div>
+                <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
+                  <div class="text-[11px] font-bold uppercase text-slate-500">Calcul complet</div>
+                  <div class="font-mono font-bold text-slate-900">20 − (2 + 3) × 3</div>
+                  <div class="font-mono text-slate-700">= 20 − <span class="text-blue-700 font-bold">5</span> × 3 = 20 − <span class="text-amber-700 font-bold">15</span></div>
+                  <div class="font-mono font-extrabold text-emerald-700">= 5</div>
+                </div>
+              </div>
+
+              <!-- Tableau des règles de signes avec parenthèses -->
+              <div class="space-y-2">
+                <h3 class="text-sm font-extrabold text-slate-900">Règles de signes avec parenthèses</h3>
+                <div class="overflow-x-auto">
+                  <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                    <thead>
+                      <tr class="bg-slate-100 text-slate-700 border-b border-slate-200">
+                        <th class="p-3 font-bold">Règle</th>
+                        <th class="p-3 font-bold">Deux signes...</th>
+                        <th class="p-3 font-bold">Résultat</th>
+                        <th class="p-3 font-bold">Exemple concret</th>
+                      </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-200">
+                      <tr>
+                        <td class="p-3 font-mono font-bold text-emerald-700">+(+a) = +a</td>
+                        <td class="p-3 text-slate-600">Identiques</td>
+                        <td class="p-3"><span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold">+</span></td>
+                        <td class="p-3 font-mono">5 + (+2) = 5 + 2 = <strong>7</strong></td>
+                      </tr>
+                      <tr>
+                        <td class="p-3 font-mono font-bold text-emerald-700">−(−a) = +a</td>
+                        <td class="p-3 text-slate-600">Identiques</td>
+                        <td class="p-3"><span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold">+</span></td>
+                        <td class="p-3 font-mono">5 − (−2) = 5 + 2 = <strong>7</strong></td>
+                      </tr>
+                      <tr>
+                        <td class="p-3 font-mono font-bold text-rose-700">+(−a) = −a</td>
+                        <td class="p-3 text-slate-600">Différents</td>
+                        <td class="p-3"><span class="px-2 py-0.5 rounded bg-rose-100 text-rose-800 font-bold">−</span></td>
+                        <td class="p-3 font-mono">5 + (−2) = 5 − 2 = <strong>3</strong></td>
+                      </tr>
+                      <tr>
+                        <td class="p-3 font-mono font-bold text-rose-700">−(+a) = −a</td>
+                        <td class="p-3 text-slate-600">Différents</td>
+                        <td class="p-3"><span class="px-2 py-0.5 rounded bg-rose-100 text-rose-800 font-bold">−</span></td>
+                        <td class="p-3 font-mono">5 − (+2) = 5 − 2 = <strong>3</strong></td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </article>
+
+            <!-- SECTION 5 : TABLE DE MULTIPLICATION 10 × 10 INTERACTIVE -->
+            <article class="print-card bg-white rounded-2xl border border-slate-200 shadow-xs p-5 sm:p-6 space-y-5">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                  <span class="w-8 h-8 rounded-xl bg-blue-600 text-white font-extrabold text-sm flex items-center justify-center shrink-0">5</span>
+                  <h2 class="text-lg sm:text-xl font-extrabold text-slate-900">Table de multiplication 10 × 10 interactive</h2>
+                </div>
+
+                <!-- 3 sous-onglets -->
+                <div class="no-print flex flex-wrap gap-1.5" role="tablist">
+                  <button type="button" data-mult-tab="ref" class="mult-tab-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-900 text-white transition">Table de référence</button>
+                  <button type="button" data-mult-tab="fill" class="mult-tab-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">Grille à compléter</button>
+                  <button type="button" data-mult-tab="quiz" class="mult-tab-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">Défi Rapide</button>
+                </div>
+              </div>
+
+              <!-- Sous-onglet 1 : Table de référence -->
+              <div id="mult-panel-ref" class="space-y-4">
+                <div class="no-print flex flex-wrap items-center justify-between gap-2 p-3.5 rounded-xl bg-blue-50 border border-blue-200">
+                  <span class="text-xs sm:text-sm text-blue-900 font-medium">Survolez ou cliquez sur une case pour mettre en évidence le calcul :</span>
+                  <span id="mult-ref-display" class="text-lg sm:text-xl font-black text-blue-700 font-mono">7 × 8 = 56</span>
+                </div>
+                <div class="overflow-x-auto">
+                  <table id="mult-ref-table" class="w-full min-w-[480px] border-collapse text-center text-xs sm:text-sm font-mono">
+                    <!-- Généré en JS -->
+                  </table>
+                </div>
+              </div>
+
+              <!-- Sous-onglet 2 : Grille à compléter -->
+              <div id="mult-panel-fill" class="hidden space-y-4 no-print">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                  <p class="text-xs sm:text-sm text-slate-600">Complétez les <strong>12 cases vides</strong> puis cliquez sur Vérifier.</p>
+                  <div class="flex items-center gap-2">
+                    <span id="mult-fill-score" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700">0 / 12</span>
+                    <button id="mult-fill-check" type="button" class="px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">Vérifier</button>
+                    <button id="mult-fill-new" type="button" class="px-3.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition">Nouvelle grille</button>
+                  </div>
+                </div>
+                <div class="overflow-x-auto">
+                  <table id="mult-fill-table" class="w-full min-w-[520px] border-collapse text-center text-xs sm:text-sm font-mono">
+                    <!-- Généré en JS -->
+                  </table>
+                </div>
+              </div>
+
+              <!-- Sous-onglet 3 : Défi Rapide -->
+              <div id="mult-panel-quiz" class="hidden no-print">
+                <div class="max-w-md mx-auto rounded-2xl bg-slate-900 text-white p-6 text-center space-y-5">
+                  <div class="flex items-center justify-between text-xs font-bold">
+                    <span class="px-3 py-1 rounded-full bg-slate-800 text-blue-300">Score : <span id="quiz-score">0</span></span>
+                    <span class="px-3 py-1 rounded-full bg-slate-800 text-amber-300">Série : <span id="quiz-streak">0</span> 🔥</span>
+                  </div>
+
+                  <div id="quiz-question" class="text-4xl font-black tracking-tight font-mono py-2">7 × 8 = ?</div>
+
+                  <div class="flex items-center justify-center gap-2">
+                    <input id="quiz-input" type="number" inputmode="numeric" placeholder="?" class="w-28 text-center text-xl font-extrabold px-3 py-2.5 rounded-xl bg-slate-800 border border-slate-600 text-white focus:outline-none focus:border-blue-400" />
+                    <button id="quiz-submit" type="button" class="px-5 py-3 rounded-xl bg-blue-600 hover:bg-blue-500 text-sm font-extrabold text-white transition">Valider</button>
+                  </div>
+
+                  <div id="quiz-feedback" class="min-h-[1.5rem] text-xs font-bold text-slate-300">
+                    Tapez votre réponse et appuyez sur Entrée.
+                  </div>
+                </div>
+              </div>
+            </article>
+
+          </section>
+
+          <!-- ===============================================================
+               ONGLET 2 : EXERCICES INTERACTIFS
+          ================================================================ -->
+          <section id="panel-exercices" role="tabpanel" aria-labelledby="tab-btn-exercices" class="hidden space-y-6">
+
+            <!-- Barre de score global & boutons d'action -->
+            <div class="no-print bg-white rounded-2xl border border-slate-200 shadow-xs p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
+              <div class="space-y-1">
+                <div class="text-xs font-bold uppercase tracking-wider text-slate-400">Score global BA1</div>
+                <div id="ex-global-score" class="text-lg font-extrabold text-slate-900">0 / 20 réponses justes</div>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <button id="ex-check-all" type="button" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-bold transition">Vérifier tout</button>
+                <button id="ex-toggle-hints" type="button" class="px-4 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs sm:text-sm font-bold transition">Afficher les aides</button>
+                <button id="ex-clear-all" type="button" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-bold transition">Effacer</button>
+              </div>
+            </div>
+
+            <!-- Conteneur des 5 exercices générés proprement -->
+            <div id="exercises-list" class="space-y-5">
+              <!-- Rempli dynamiquement en JS -->
+            </div>
+
+          </section>
+
+          <!-- Pied de page navigation -->
+          <footer class="no-print pt-4 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3">
+            <a href="index.html" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 text-sm font-bold transition">
+              ← Retour à CALIP
+            </a>
+            <a href="ba2.html" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-blue-600 text-white text-sm font-bold transition">
+              Compétence suivante : BA2 →
+            </a>
+          </footer>
+
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Chargement du menu latéral commun ../nav.js -->
+  <script src="../nav.js" data-root="../" data-discipline="calip" data-page="ba1"></script>
+
+  <!-- Script principal de la page BA1 -->
+  <script>
+    (function () {
+      const STORAGE_KEY = 'calip_coip_validated_v2';
+      const COMP_ID = 'BA1';
+
+      /* =====================================================================
+         1. GESTION DE LA VALIDATION (COIPNav ou fallback localStorage)
+      ====================================================================== */
+      function getValidatedList() {
+        if (window.COIPNav && typeof window.COIPNav.getValidated === 'function') {
+          return window.COIPNav.getValidated();
+        }
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          const parsed = raw ? JSON.parse(raw) : [];
+          return Array.isArray(parsed) ? parsed : [];
+        } catch {
+          return [];
+        }
+      }
+
+      function isCompValidated() {
+        if (window.COIPNav && typeof window.COIPNav.isValidated === 'function') {
+          return window.COIPNav.isValidated(COMP_ID);
+        }
+        return getValidatedList().includes(COMP_ID);
+      }
+
+      function toggleCompValidation() {
+        if (window.COIPNav && typeof window.COIPNav.toggleValidated === 'function') {
+          window.COIPNav.toggleValidated(COMP_ID);
+        } else {
+          const list = getValidatedList();
+          const idx = list.indexOf(COMP_ID);
+          if (idx >= 0) list.splice(idx, 1);
+          else list.push(COMP_ID);
+          try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+          } catch {}
+          window.dispatchEvent(new CustomEvent('coip:progress-updated', { detail: { validated: list } }));
+        }
+        updateValidateButton();
+      }
+
+      function updateValidateButton() {
+        const btn = document.getElementById('validate-comp-btn');
+        if (!btn) return;
+        const done = isCompValidated();
+        if (done) {
+          btn.className = 'inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold shadow-xs transition';
+          btn.innerHTML = '<span>✓ Compétence validée</span>';
+        } else {
+          btn.className = 'inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-bold shadow-xs transition';
+          btn.innerHTML = '<span>✓ Valider la compétence</span>';
+        }
+      }
+
+      /* =====================================================================
+         2. BARRE LATÉRALE DE SECOURS (si ../nav.js absent en aperçu isolé)
+      ====================================================================== */
+      function initFallbackSidebarIfNeeded() {
+        if (window.COIPNav) return;
+        const aside = document.getElementById('coip-sidebar');
+        if (!aside) return;
+
+        aside.className = 'no-print fixed inset-y-0 left-0 z-40 w-72 bg-slate-900 text-slate-100 flex flex-col border-r border-slate-800 transform -translate-x-full lg:translate-x-0 lg:static transition-transform duration-200 ease-out';
+        aside.innerHTML = `
+          <div class="p-4 border-b border-slate-800 flex items-center justify-between">
+            <a href="../index.html" class="flex items-center gap-2.5">
+              <div class="w-9 h-9 rounded-xl bg-blue-600 flex items-center justify-center font-black text-white text-sm">COIP</div>
+              <div>
+                <div class="text-sm font-extrabold text-white">CNFPC · Classe COIP</div>
+                <div class="text-[11px] text-slate-400">Aperçu local</div>
+              </div>
+            </a>
+            <button id="fallback-close-sidebar" type="button" class="lg:hidden p-1.5 rounded-lg text-slate-400 hover:bg-slate-800 hover:text-white">✕</button>
+          </div>
+          <nav class="flex-1 overflow-y-auto p-3" aria-label="Navigation de secours">
+            <ul class="space-y-1">
+              <li>
+                <a href="../index.html" class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm font-semibold text-slate-300 hover:bg-slate-800 hover:text-white">
+                  <span>🏠</span><span>Accueil COIP</span>
+                </a>
+              </li>
+              <li class="pt-3 pb-1 px-3 text-[10px] font-bold uppercase tracking-wider text-slate-500">Disciplines</li>
+              <li class="rounded-lg bg-slate-800/70 pb-2">
+                <a href="index.html" class="flex items-center justify-between px-3 py-2 text-sm font-bold text-white">
+                  <span>CALIP</span><span class="text-xs text-blue-300">▾</span>
+                </a>
+                <ul class="px-2 space-y-1">
+                  <li>
+                    <a href="ba1.html" aria-current="page" class="flex items-center gap-2 px-2 py-1.5 rounded-md text-xs bg-blue-600 text-white font-bold">
+                      <span class="px-1.5 py-0.5 rounded text-[10px] bg-white/20 border border-white/30">BA1</span>
+                      <span class="truncate">Utiliser les opérations fondamentales</span>
+                    </a>
+                  </li>
+                  <li>
+                    <a href="ba2.html" class="flex items-center gap-2 px-2 py-1.5 rounded-md text-xs text-slate-300 hover:bg-slate-800">
+                      <span class="px-1.5 py-0.5 rounded text-[10px] bg-blue-500/20 text-blue-300 border border-blue-500/30">BA2</span>
+                      <span class="truncate">Se situer dans le temps</span>
+                    </a>
+                  </li>
+                </ul>
+              </li>
+            </ul>
+          </nav>
+        `;
+
+        // Tiroir mobile de secours
+        const overlay = document.createElement('div');
+        overlay.className = 'no-print fixed inset-0 bg-slate-950/60 z-30 hidden lg:hidden';
+        document.body.appendChild(overlay);
+
+        const openMenu = () => {
+          aside.classList.remove('-translate-x-full');
+          overlay.classList.remove('hidden');
+        };
+        const closeMenu = () => {
+          aside.classList.add('-translate-x-full');
+          overlay.classList.add('hidden');
+        };
+
+        const openBtn = document.getElementById('coip-open-sidebar');
+        const closeBtn = document.getElementById('fallback-close-sidebar');
+        if (openBtn) openBtn.addEventListener('click', openMenu);
+        if (closeBtn) closeBtn.addEventListener('click', closeMenu);
+        overlay.addEventListener('click', closeMenu);
+      }
+
+      /* =====================================================================
+         3. ONGLETS PRINCIPAUX (FICHE / EXERCICES) & FILTRES CALCUL POSÉ
+      ====================================================================== */
+      function initMainTabs() {
+        const btnFiche = document.getElementById('tab-btn-fiche');
+        const btnEx = document.getElementById('tab-btn-exercices');
+        const panelFiche = document.getElementById('panel-fiche');
+        const panelEx = document.getElementById('panel-exercices');
+
+        const activate = (tab) => {
+          const isFiche = tab === 'fiche';
+          panelFiche.classList.toggle('hidden', !isFiche);
+          panelEx.classList.toggle('hidden', isFiche);
+          btnFiche.setAttribute('aria-selected', String(isFiche));
+          btnEx.setAttribute('aria-selected', String(!isFiche));
+          btnFiche.className = isFiche
+            ? 'px-4 py-2.5 rounded-xl text-sm font-bold bg-slate-900 text-white shadow-xs transition'
+            : 'px-4 py-2.5 rounded-xl text-sm font-bold text-slate-600 hover:bg-slate-100 transition';
+          btnEx.className = !isFiche
+            ? 'px-4 py-2.5 rounded-xl text-sm font-bold bg-slate-900 text-white shadow-xs transition'
+            : 'px-4 py-2.5 rounded-xl text-sm font-bold text-slate-600 hover:bg-slate-100 transition';
+        };
+
+        btnFiche.addEventListener('click', () => activate('fiche'));
+        btnEx.addEventListener('click', () => activate('exercices'));
+      }
+
+      function initCalcPosFilters() {
+        const buttons = document.querySelectorAll('.calc-filter-btn');
+        const cards = document.querySelectorAll('[data-calc-card]');
+
+        buttons.forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const filter = btn.dataset.calcFilter;
+            buttons.forEach((b) => {
+              const active = b === btn;
+              b.className = active
+                ? 'calc-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-900 text-white transition'
+                : 'calc-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition';
+            });
+            cards.forEach((card) => {
+              const match = filter === 'all' || card.dataset.calcCard === filter;
+              card.classList.toggle('hidden', !match);
+            });
+          });
+        });
+      }
+
+      /* =====================================================================
+         4. SIMULATEUR D'ASCENSEUR (-5 À +5)
+      ====================================================================== */
+      function initElevator() {
+        const shaft = document.getElementById('elev-shaft-labels');
+        const cabin = document.getElementById('elev-cabin');
+        const badge = document.getElementById('elev-current-badge');
+        const feedback = document.getElementById('elev-feedback');
+        let currentFloor = 0;
+
+        // Construction des 11 étages (+5 à -5)
+        const floors = [5, 4, 3, 2, 1, 0, -1, -2, -3, -4, -5];
+        shaft.innerHTML = floors
+          .map((f, idx) => {
+            const topPx = 8 + idx * 30;
+            const isZero = f === 0;
+            const label = f > 0 ? `+${f}` : f === 0 ? '0 (RDC)' : `${f}`;
+            return `
+              <div class="absolute left-0 right-0 flex items-center justify-between px-2 text-[11px] font-mono ${
+                isZero ? 'text-amber-300 font-extrabold border-y border-amber-400/40 bg-amber-400/10' : 'text-slate-400 border-b border-slate-700/50'
+              }" style="top:${topPx}px; height:28px;">
+                <span>${label}</span>
+              </div>
+            `;
+          })
+          .join('');
+
+        function moveTo(floor, msg) {
+          let clamped = floor;
+          let note = '';
+          if (clamped > 5) {
+            clamped = 5;
+            note = ' (bloqué au toit +5)';
+          } else if (clamped < -5) {
+            clamped = -5;
+            note = ' (bloqué au sous-sol −5)';
+          }
+          currentFloor = clamped;
+          const idx = 5 - currentFloor; // +5 -> 0, 0 -> 5, -5 -> 10
+          cabin.style.top = `${16 + idx * 30 - 6}px`;
+          cabin.textContent = currentFloor > 0 ? `+${currentFloor}` : `${currentFloor}`;
+          badge.textContent = currentFloor === 0 ? 'Étage : 0 (RDC)' : `Étage : ${currentFloor > 0 ? '+' + currentFloor : currentFloor}`;
+          if (msg) feedback.innerHTML = msg + note;
+        }
+
+        document.querySelectorAll('.elev-step-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const step = parseInt(btn.dataset.elevStep, 10);
+            const prev = currentFloor;
+            const target = prev + step;
+            const opStr = step > 0 ? `+ ${step}` : `− ${Math.abs(step)}`;
+            const dir = step > 0 ? 'monte' : 'descend';
+            moveTo(target, `<strong>${prev} ${opStr} = ${target}</strong><br>Je pars de ${prev}, je ${dir} de ${Math.abs(step)} étage(s) → j'arrive à <strong>${target}</strong>.`);
+          });
+        });
+
+        document.getElementById('elev-reset-btn').addEventListener('click', () => {
+          moveTo(0, 'Ascenseur ramené au <strong>rez-de-chaussée (0)</strong>.');
+        });
+
+        document.getElementById('elev-launch-btn').addEventListener('click', () => {
+          const start = parseInt(document.getElementById('elev-start').value, 10);
+          const op = document.getElementById('elev-op').value;
+          const delta = Math.max(1, parseInt(document.getElementById('elev-delta').value, 10) || 1);
+          const result = op === '+' ? start + delta : start - delta;
+          const dir = op === '+' ? 'monte' : 'descend';
+          const opDisp = op === '+' ? '+' : '−';
+
+          // Place d'abord au départ puis anime vers l'arrivée
+          moveTo(start, `Départ à l'étage <strong>${start}</strong>...`);
+          setTimeout(() => {
+            moveTo(result, `<strong>${start} ${opDisp} ${delta} = ${result}</strong><br>Je pars de ${start}, je ${dir} de ${delta} étage(s) → j'arrive à <strong>${result}</strong>.`);
+          }, 350);
+        });
+
+        moveTo(0);
+      }
+
+      /* =====================================================================
+         5. TABLE DE MULTIPLICATION 10 × 10 (RÉFÉRENCE, GRILLE, DÉFI)
+      ====================================================================== */
+      function initMultiplicationTools() {
+        // Sous-onglets
+        const tabBtns = document.querySelectorAll('.mult-tab-btn');
+        const panels = {
+          ref: document.getElementById('mult-panel-ref'),
+          fill: document.getElementById('mult-panel-fill'),
+          quiz: document.getElementById('mult-panel-quiz'),
+        };
+
+        tabBtns.forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const target = btn.dataset.multTab;
+            tabBtns.forEach((b) => {
+              const active = b === btn;
+              b.className = active
+                ? 'mult-tab-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-900 text-white transition'
+                : 'mult-tab-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition';
+            });
+            Object.keys(panels).forEach((k) => panels[k].classList.toggle('hidden', k !== target));
+          });
+        });
+
+        // --- A. Table de référence ---
+        const refTable = document.getElementById('mult-ref-table');
+        const refDisplay = document.getElementById('mult-ref-display');
+        let html = '<thead><tr><th class="p-2 bg-slate-900 text-white border border-slate-700">×</th>';
+        for (let c = 1; c <= 10; c++) {
+          html += `<th data-col="${c}" class="p-2 bg-slate-800 text-white border border-slate-700">${c}</th>`;
+        }
+        html += '</tr></thead><tbody>';
+        for (let r = 1; r <= 10; r++) {
+          html += `<tr><th data-row="${r}" class="p-2 bg-slate-800 text-white border border-slate-700">${r}</th>`;
+          for (let c = 1; c <= 10; c++) {
+            html += `<td data-r="${r}" data-c="${c}" class="mult-ref-cell p-2 border border-slate-200 bg-white cursor-pointer hover:font-bold">${r * c}</td>`;
+          }
+          html += '</tr>';
+        }
+        html += '</tbody>';
+        refTable.innerHTML = html;
+
+        function highlightRef(r, c) {
+          refTable.querySelectorAll('td[data-r]').forEach((td) => {
+            const tr = Number(td.dataset.r);
+            const tc = Number(td.dataset.c);
+            td.classList.remove('bg-blue-600', 'text-white', 'font-black', 'bg-blue-100', 'text-blue-900');
+            if (tr === r && tc === c) {
+              td.classList.add('bg-blue-600', 'text-white', 'font-black');
+            } else if (tr === r || tc === c) {
+              td.classList.add('bg-blue-100', 'text-blue-900');
+            }
+          });
+          refDisplay.textContent = `${r} × ${c} = ${r * c}`;
+        }
+
+        refTable.addEventListener('mouseover', (e) => {
+          const td = e.target.closest('td[data-r]');
+          if (td) highlightRef(Number(td.dataset.r), Number(td.dataset.c));
+        });
+        refTable.addEventListener('click', (e) => {
+          const td = e.target.closest('td[data-r]');
+          if (td) highlightRef(Number(td.dataset.r), Number(td.dataset.c));
+        });
+        highlightRef(7, 8);
+
+        // --- B. Grille à compléter (12 cases vides) ---
+        const fillTable = document.getElementById('mult-fill-table');
+        const fillScore = document.getElementById('mult-fill-score');
+
+        function generateFillGrid() {
+          const blanks = new Set();
+          while (blanks.size < 12) {
+            const r = Math.floor(Math.random() * 9) + 2; // 2 à 10
+            const c = Math.floor(Math.random() * 9) + 2;
+            blanks.add(`${r}-${c}`);
+          }
+
+          let gHtml = '<thead><tr><th class="p-1.5 bg-slate-900 text-white border border-slate-700">×</th>';
+          for (let c = 1; c <= 10; c++) gHtml += `<th class="p-1.5 bg-slate-800 text-white border border-slate-700">${c}</th>`;
+          gHtml += '</tr></thead><tbody>';
+
+          for (let r = 1; r <= 10; r++) {
+            gHtml += `<tr><th class="p-1.5 bg-slate-800 text-white border border-slate-700">${r}</th>`;
+            for (let c = 1; c <= 10; c++) {
+              const key = `${r}-${c}`;
+              if (blanks.has(key)) {
+                gHtml += `<td class="p-1 border border-blue-300 bg-blue-50">
+                  <input type="number" data-expected="${r * c}" class="fill-input w-11 text-center font-bold text-xs py-1 rounded border border-blue-300 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500" aria-label="${r} fois ${c}" />
+                </td>`;
+              } else {
+                gHtml += `<td class="p-1.5 border border-slate-200 bg-white text-slate-600">${r * c}</td>`;
+              }
+            }
+            gHtml += '</tr>';
+          }
+          gHtml += '</tbody>';
+          fillTable.innerHTML = gHtml;
+          fillScore.textContent = '0 / 12';
+        }
+
+        document.getElementById('mult-fill-check').addEventListener('click', () => {
+          let ok = 0;
+          fillTable.querySelectorAll('.fill-input').forEach((inp) => {
+            const exp = Number(inp.dataset.expected);
+            const val = Number(inp.value);
+            inp.classList.remove('bg-emerald-100', 'border-emerald-500', 'text-emerald-900', 'bg-rose-100', 'border-rose-500', 'text-rose-900');
+            if (inp.value !== '' && val === exp) {
+              ok++;
+              inp.classList.add('bg-emerald-100', 'border-emerald-500', 'text-emerald-900');
+            } else {
+              inp.classList.add('bg-rose-100', 'border-rose-500', 'text-rose-900');
+            }
+          });
+          fillScore.textContent = `${ok} / 12`;
+        });
+
+        document.getElementById('mult-fill-new').addEventListener('click', generateFillGrid);
+        generateFillGrid();
+
+        // --- C. Défi Rapide ---
+        let qA = 7, qB = 8, qScore = 0, qStreak = 0;
+        const qDisplay = document.getElementById('quiz-question');
+        const qInput = document.getElementById('quiz-input');
+        const qFeedback = document.getElementById('quiz-feedback');
+        const qScoreEl = document.getElementById('quiz-score');
+        const qStreakEl = document.getElementById('quiz-streak');
+
+        function nextQuizQuestion() {
+          qA = Math.floor(Math.random() * 10) + 1;
+          qB = Math.floor(Math.random() * 10) + 1;
+          qDisplay.textContent = `${qA} × ${qB} = ?`;
+          qInput.value = '';
+          qInput.focus();
+        }
+
+        function checkQuiz() {
+          if (qInput.value.trim() === '') return;
+          const ans = Number(qInput.value);
+          const expected = qA * qB;
+          if (ans === expected) {
+            qScore++;
+            qStreak++;
+            qFeedback.className = 'min-h-[1.5rem] text-xs font-bold text-emerald-400';
+            qFeedback.textContent = `✓ Bravo ! ${qA} × ${qB} = ${expected}`;
+          } else {
+            qStreak = 0;
+            qFeedback.className = 'min-h-[1.5rem] text-xs font-bold text-rose-400';
+            qFeedback.textContent = `✗ Raté : ${qA} × ${qB} = ${expected}`;
+          }
+          qScoreEl.textContent = String(qScore);
+          qStreakEl.textContent = String(qStreak);
+          nextQuizQuestion();
+        }
+
+        document.getElementById('quiz-submit').addEventListener('click', checkQuiz);
+        qInput.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') checkQuiz();
+        });
+        nextQuizQuestion();
+      }
+
+      /* =====================================================================
+         6. EXERCICES INTERACTIFS (20 QUESTIONS AUTO-CORRIGÉES)
+      ====================================================================== */
+      const EXERCISE_GROUPS = [
+        {
+          title: "Exercice 1 — L'ascenseur (nombres négatifs)",
+          items: [
+            { id: 'ex1_1', prompt: '3 − 5 =', answer: -2, hint: "Je pars de +3 et je descends de 5 étages → −2." },
+            { id: 'ex1_2', prompt: '−2 + 6 =', answer: 4, hint: "Je pars du sous-sol −2 et je monte de 6 étages → +4." },
+            { id: 'ex1_3', prompt: '−1 − 3 =', answer: -4, hint: "Je pars de −1 et je descends encore de 3 étages → −4." },
+            { id: 'ex1_4', prompt: '−4 + 2 =', answer: -2, hint: "Je pars de −4 et je monte de 2 étages → −2." },
+            { id: 'ex1_5', prompt: "Vous êtes garé au 3e sous-sol (−3) et vous montez de 7 étages. À quel étage arrivez-vous ?", answer: 4, hint: "−3 + 7 = 4 (4e étage)." },
+          ],
+        },
+        {
+          title: 'Exercice 2 — Règles de signes avec parenthèses',
+          items: [
+            { id: 'ex2_1', prompt: '6 + (−4) =', answer: 2, hint: "+ (−4) devient −4, donc 6 − 4 = 2." },
+            { id: 'ex2_2', prompt: '5 − (−3) =', answer: 8, hint: "− (−3) devient +3, donc 5 + 3 = 8." },
+            { id: 'ex2_3', prompt: '−2 + (−5) =', answer: -7, hint: "+ (−5) devient −5, donc −2 − 5 = −7." },
+            { id: 'ex2_4', prompt: '−4 − (−6) =', answer: 2, hint: "− (−6) devient +6, donc −4 + 6 = 2." },
+          ],
+        },
+        {
+          title: 'Exercice 3 — Priorités des opérations',
+          items: [
+            { id: 'ex3_1', prompt: '4 + 3 × 6 =', answer: 22, hint: "Multiplication d'abord : 3 × 6 = 18, puis 4 + 18 = 22." },
+            { id: 'ex3_2', prompt: '(4 + 3) × 6 =', answer: 42, hint: "Parenthèses d'abord : 4 + 3 = 7, puis 7 × 6 = 42." },
+            { id: 'ex3_3', prompt: '25 − 12 ÷ 3 =', answer: 21, hint: "Division d'abord : 12 ÷ 3 = 4, puis 25 − 4 = 21." },
+            { id: 'ex3_4', prompt: '30 − (4 + 2) × 4 =', answer: 6, hint: "4 + 2 = 6, puis 6 × 4 = 24, enfin 30 − 24 = 6." },
+            { id: 'ex3_5', prompt: '10 + 2 × (15 − 8) =', answer: 24, hint: "15 − 8 = 7, puis 2 × 7 = 14, enfin 10 + 14 = 24." },
+          ],
+        },
+        {
+          title: 'Exercice 4 — Calcul posé (entiers et décimaux)',
+          items: [
+            { id: 'ex4_1', prompt: '458 + 1 275 =', answer: 1733, hint: "Aligne les unités : 458 + 1275 = 1733." },
+            { id: 'ex4_2', prompt: '842 − 367 =', answer: 475, hint: "12 − 7 = 5, 13 − 6 = 7, 7 − 3 = 4 → 475." },
+            { id: 'ex4_3', prompt: '34,5 + 12,85 =', answer: 47.35, hint: "Aligne les virgules : 34,50 + 12,85 = 47,35." },
+            { id: 'ex4_4', prompt: '12,4 × 3 =', answer: 37.2, hint: "124 × 3 = 372, puis 1 chiffre après la virgule → 37,2." },
+          ],
+        },
+        {
+          title: 'Exercice 5 — Problèmes concrets',
+          items: [
+            { id: 'ex5_1', prompt: 'Un atelier commande 14 boîtes de 25 vis chacune. Combien de vis au total ?', answer: 350, hint: "14 × 25 = (10 × 25) + (4 × 25) = 250 + 100 = 350 vis." },
+            { id: 'ex5_2', prompt: 'Une facture de 180 € est partagée équitablement entre 4 collègues. Combien paie chaque personne (€) ?', answer: 45, hint: "180 ÷ 4 = 45 € par personne." },
+          ],
+        },
+      ];
+
+      function parseUserNumber(raw) {
+        if (!raw) return NaN;
+        const cleaned = raw.replace(/\s+/g, '').replace(/,/g, '.').replace(/−/g, '-');
+        if (cleaned === '' || cleaned === '-' || cleaned === '.') return NaN;
+        return Number(cleaned);
+      }
+
+      function initExercises() {
+        const container = document.getElementById('exercises-list');
+        const scoreEl = document.getElementById('ex-global-score');
+        let hintsVisible = false;
+        const allItems = EXERCISE_GROUPS.flatMap((g) => g.items);
+
+        container.innerHTML = EXERCISE_GROUPS.map(
+          (group) => `
+          <article class="print-card bg-white rounded-2xl border border-slate-200 shadow-xs p-5 sm:p-6 space-y-4">
+            <h3 class="text-base sm:text-lg font-extrabold text-slate-900">${group.title}</h3>
+            <div class="space-y-3">
+              ${group.items
+                .map(
+                  (item) => `
+                <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 space-y-2">
+                  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                    <label for="${item.id}" class="text-xs sm:text-sm font-semibold text-slate-800">${item.prompt}</label>
+                    <div class="flex items-center gap-2 shrink-0">
+                      <input id="${item.id}" data-ex-id="${item.id}" type="text" inputmode="decimal" placeholder="Réponse"
+                        class="ex-input w-28 px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-sm font-bold text-slate-900 focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20" />
+                      <span id="status-${item.id}" class="w-6 text-center text-sm font-extrabold"></span>
+                    </div>
+                  </div>
+                  <p id="hint-${item.id}" class="ex-hint hidden text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-3 py-1.5">
+                    💡 ${item.hint}
+                  </p>
+                </div>`
+                )
+                .join('')}
+            </div>
+          </article>`
+        ).join('');
+
+        function evaluateOne(item) {
+          const inp = document.getElementById(item.id);
+          const st = document.getElementById(`status-${item.id}`);
+          const val = parseUserNumber(inp.value);
+          inp.classList.remove('border-emerald-500', 'bg-emerald-50', 'border-rose-500', 'bg-rose-50');
+
+          if (inp.value.trim() === '') {
+            st.textContent = '';
+            return false;
+          }
+          const ok = !Number.isNaN(val) && Math.abs(val - item.answer) < 1e-6;
+          if (ok) {
+            inp.classList.add('border-emerald-500', 'bg-emerald-50');
+            st.className = 'w-6 text-center text-sm font-extrabold text-emerald-600';
+            st.textContent = '✓';
+          } else {
+            inp.classList.add('border-rose-500', 'bg-rose-50');
+            st.className = 'w-6 text-center text-sm font-extrabold text-rose-600';
+            st.textContent = '✗';
+          }
+          return ok;
+        }
+
+        function checkAll() {
+          let good = 0;
+          allItems.forEach((item) => {
+            if (evaluateOne(item)) good++;
+          });
+          scoreEl.textContent = `${good} / ${allItems.length} réponses justes`;
+        }
+
+        document.getElementById('ex-check-all').addEventListener('click', checkAll);
+
+        const toggleHintsBtn = document.getElementById('ex-toggle-hints');
+        toggleHintsBtn.addEventListener('click', () => {
+          hintsVisible = !hintsVisible;
+          document.querySelectorAll('.ex-hint').forEach((el) => el.classList.toggle('hidden', !hintsVisible));
+          toggleHintsBtn.textContent = hintsVisible ? 'Masquer les aides' : 'Afficher les aides';
+        });
+
+        document.getElementById('ex-clear-all').addEventListener('click', () => {
+          allItems.forEach((item) => {
+            const inp = document.getElementById(item.id);
+            const st = document.getElementById(`status-${item.id}`);
+            inp.value = '';
+            inp.classList.remove('border-emerald-500', 'bg-emerald-50', 'border-rose-500', 'bg-rose-50');
+            st.textContent = '';
+          });
+          scoreEl.textContent = `0 / ${allItems.length} réponses justes`;
+        });
+
+        // Validation rapide à la touche Entrée
+        container.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' && e.target.classList.contains('ex-input')) {
+            checkAll();
+          }
+        });
+      }
+
+      /* =====================================================================
+         INITIALISATION AU CHARGEMENT DU DOM
+      ====================================================================== */
+      document.addEventListener('DOMContentLoaded', () => {
+        initFallbackSidebarIfNeeded();
+        updateValidateButton();
+
+        document.getElementById('validate-comp-btn').addEventListener('click', toggleCompValidation);
+        document.getElementById('print-btn').addEventListener('click', () => window.print());
+        window.addEventListener('coip:progress-updated', updateValidateButton);
+
+        initMainTabs();
+        initCalcPosFilters();
+        initElevator();
+        initMultiplicationTools();
+        initExercises();
+      });
+    })();
+  </script>
+</body>
+</html>
