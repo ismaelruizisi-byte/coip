@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CAMIP — Programme &amp; Compétences (Oral / Écrit) | COIP</title>
+  <link rel="stylesheet" href="../style.css">
+  <style>
+    /* ======================================================================
+       Styles spécifiques à l'index CAMIP (Oral / Écrit + Niveaux BA / EL / AV)
+       ====================================================================== */
+    .camip-hero-stats {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.75rem;
+      margin-top: 1rem;
+    }
+    .camip-stat-box {
+      padding: 0.85rem 1rem;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 0.2rem;
+    }
+    .camip-stat-val {
+      font-size: 1.35rem;
+      font-weight: 900;
+      color: var(--text-main);
+    }
+    .camip-stat-lbl {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .camip-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+    }
+    .camip-filter-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+    }
+    .camip-chip {
+      padding: 0.36rem 0.75rem;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: #ffffff;
+      color: var(--text-muted);
+      font-size: 0.82rem;
+      font-weight: 700;
+      transition: all 0.14s;
+    }
+    .camip-chip:hover {
+      background: var(--bg-subtle);
+      color: var(--text-main);
+    }
+    .camip-chip.is-active {
+      background: var(--text-main);
+      color: #ffffff;
+      border-color: var(--text-main);
+    }
+
+    .camip-two-cols {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1.25rem;
+      align-items: start;
+    }
+    .camip-col {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: #ffffff;
+      overflow: hidden;
+    }
+    .camip-col-head {
+      padding: 0.85rem 1rem;
+      background: var(--bg-subtle);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+    .camip-col-head h2 {
+      margin: 0;
+      font-size: 1.08rem;
+    }
+    .camip-col-body {
+      padding: 0.95rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .camip-tier-title {
+      margin: 0 0 0.5rem;
+      font-size: 0.85rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .camip-comp-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+    }
+    .camip-comp-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.65rem;
+      padding: 0.65rem 0.8rem;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--bg-subtle);
+      transition: border-color 0.14s, background 0.14s;
+    }
+    .camip-comp-item:hover {
+      border-color: var(--border-strong);
+      background: #ffffff;
+    }
+    .camip-comp-item.is-hidden {
+      display: none;
+    }
+    .camip-comp-main {
+      display: flex;
+      flex-direction: column;
+      gap: 0.15rem;
+      min-width: 0;
+    }
+    .camip-comp-code {
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: var(--text-light);
+    }
+    .camip-comp-title {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+    .camip-comp-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+      flex-shrink: 0;
+    }
+    .camip-check-btn {
+      padding: 0.25rem 0.55rem;
+      border-radius: 7px;
+      border: 1px solid var(--border-strong);
+      background: #ffffff;
+      color: var(--text-muted);
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+    .camip-check-btn.is-done {
+      background: var(--ok-bg);
+      border-color: var(--ok-border);
+      color: #065f46;
+    }
+
+    @media (max-width: 900px) {
+      .camip-two-cols { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 640px) {
+      .camip-hero-stats { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="coip-layout">
+    <aside id="coip-sidebar"></aside>
+
+    <div class="coip-main">
+      <header class="coip-mobile-bar no-print">
+        <div class="brand">
+          <span class="sb-logo" style="width:30px;height:30px;font-size:0.7rem;">COIP</span>
+          <span>COIP · CAMIP</span>
+        </div>
+        <button id="coip-open-sidebar" type="button" class="coip-burger" aria-label="Ouvrir le menu">☰ Menu</button>
+      </header>
+
+      <main class="coip-container">
+        <nav class="breadcrumb no-print" aria-label="Fil d'Ariane">
+          <a href="../index.html">Accueil COIP</a>
+          <span class="sep">›</span>
+          <span class="current">CAMIP — Communication</span>
+        </nav>
+
+        <!-- En-tête de la discipline -->
+        <section class="card page-header">
+          <div style="width:100%;">
+            <span class="badge badge-el">COIP · CAMIP</span>
+            <h1>CAMIP — Compétences à l'oral et à l'écrit</h1>
+            <p>
+              Structuration claire des compétences de communication distinguant l'<strong>Oral</strong> (15 compétences) et l'<strong>Écrit</strong> (8 compétences), réparties selon les trois niveaux : <strong>BA — Base (Obligatoire)</strong>, <strong>EL — Élémentaire</strong> et <strong>AV — Avancé</strong>.
+            </p>
+
+            <div class="camip-hero-stats">
+              <div class="camip-stat-box">
+                <span class="camip-stat-val" id="stat-oral-count">0 / 15</span>
+                <span class="camip-stat-lbl">Compétences Oral validées</span>
+              </div>
+              <div class="camip-stat-box">
+                <span class="camip-stat-val" id="stat-ecrit-count">0 / 8</span>
+                <span class="camip-stat-lbl">Compétences Écrit validées</span>
+              </div>
+              <div class="camip-stat-box">
+                <span class="camip-stat-val" id="stat-ba-camip-count">0 / 13</span>
+                <span class="camip-stat-lbl">Socle BA (9 Oral + 4 Écrit)</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Barre de filtres par volet et par niveau -->
+        <section class="card no-print">
+          <div class="camip-toolbar">
+            <div class="camip-filter-group" id="mod-filters" role="group" aria-label="Filtrer par modalité">
+              <button type="button" class="camip-chip is-active" data-mod="ALL">Oral &amp; Écrit</button>
+              <button type="button" class="camip-chip" data-mod="ORAL">🗣️ Oral uniquement</button>
+              <button type="button" class="camip-chip" data-mod="ECRIT">✍️ Écrit uniquement</button>
+            </div>
+
+            <div class="camip-filter-group" id="lvl-filters" role="group" aria-label="Filtrer par niveau">
+              <button type="button" class="camip-chip is-active" data-lvl="ALL">Tous niveaux</button>
+              <button type="button" class="camip-chip" data-lvl="BA">BA — Base (Obligatoire)</button>
+              <button type="button" class="camip-chip" data-lvl="EL">EL — Élémentaire</button>
+              <button type="button" class="camip-chip" data-lvl="AV">AV — Avancé</button>
+            </div>
+          </div>
+
+          <div class="callout callout-tip" style="margin:0;">
+            <strong>Conseil d'organisation :</strong> l'affichage côte à côte (ou filtré par modalité et niveau) permet d'évaluer séparément l'<strong>Oral</strong> et l'<strong>Écrit</strong> tout en gardant le même suivi de validation dans le navigateur.
+          </div>
+        </section>
+
+        <!-- Colonnes Oral et Écrit -->
+        <div class="camip-two-cols" id="camip-columns">
+          <!-- Colonne ORAL -->
+          <section class="camip-col" id="col-oral">
+            <div class="camip-col-head">
+              <h2>🗣️ Oral</h2>
+              <span class="badge badge-ba" id="badge-oral-total">15 compétences</span>
+            </div>
+            <div class="camip-col-body" id="camip-oral-body"></div>
+          </section>
+
+          <!-- Colonne ÉCRIT -->
+          <section class="camip-col" id="col-ecrit">
+            <div class="camip-col-head">
+              <h2>✍️ Écrit</h2>
+              <span class="badge badge-el" id="badge-ecrit-total">8 compétences</span>
+            </div>
+            <div class="camip-col-body" id="camip-ecrit-body"></div>
+          </section>
+        </div>
+
+        <!-- Navigation bas de page -->
+        <nav class="pager-bar no-print">
+          <a href="../index.html" class="btn btn-secondary">← Retour à l'accueil COIP</a>
+          <a href="oral-ba1.html" class="btn btn-primary">Commencer par Oral BA1 →</a>
+        </nav>
+      </main>
+    </div>
+  </div>
+
+  <script src="../nav.js" data-root="../" data-discipline="camip" data-page="index"></script>
+  <script>
+    (function () {
+      const CAMIP_COMPETENCES = [
+        // ORAL — BA (9)
+        { id: 'CAMIP_O_BA1', mod: 'ORAL', lvl: 'BA', code: 'Oral · BA1', title: 'Écouter un interlocuteur', href: 'oral-ba1.html' },
+        { id: 'CAMIP_O_BA2', mod: 'ORAL', lvl: 'BA', code: 'Oral · BA2', title: 'Comprendre des consignes ou des énoncés simples', href: 'oral-ba2.html' },
+        { id: 'CAMIP_O_BA3', mod: 'ORAL', lvl: 'BA', code: 'Oral · BA3', title: "Comprendre le sens de l'information délivrée", href: 'oral-ba3.html' },
+        { id: 'CAMIP_O_BA4', mod: 'ORAL', lvl: 'BA', code: 'Oral · BA4', title: 'Formuler des questions de compréhension', href: 'oral-ba4.html' },
+        { id: 'CAMIP_O_BA5', mod: 'ORAL', lvl: 'BA', code: 'Oral · BA5', title: 'Réagir de manière intelligible', href: 'oral-ba5.html' },
+        { id: 'CAMIP_O_BA6', mod: 'ORAL', lvl: 'BA', code: 'Oral · BA6', title: 'Expliciter un problème rencontré', href: 'oral-ba6.html' },
+        { id: 'CAMIP_O_BA7', mod: 'ORAL', lvl: 'BA', code: 'Oral · BA7', title: 'Reformuler une situation', href: 'oral-ba7.html' },
+        { id: 'CAMIP_O_BA8', mod: 'ORAL', lvl: 'BA', code: 'Oral · BA8', title: 'Reformuler correctement une consigne', href: 'oral-ba8.html' },
+        { id: 'CAMIP_O_BA9', mod: 'ORAL', lvl: 'BA', code: 'Oral · BA9', title: 'Exprimer ses opinions, désirs, appréhensions, sentiments', href: 'oral-ba9.html' },
+
+        // ORAL — EL (3)
+        { id: 'CAMIP_O_EL1', mod: 'ORAL', lvl: 'EL', code: 'Oral · EL1', title: 'Interagir avec un débit lent et bien articulé', href: 'oral-el1.html' },
+        { id: 'CAMIP_O_EL2', mod: 'ORAL', lvl: 'EL', code: "Se positionner d'une manière compréhensible par rapport à des propos ou par rapport à un texte lu", href: 'oral-el2.html' },
+        { id: 'CAMIP_O_EL3', mod: 'ORAL', lvl: 'EL', code: 'Oral · EL3', title: 'Produire des phrases simples et grammaticalement valables', href: 'oral-el3.html' },
+
+        // ORAL — AV (2)
+        { id: 'CAMIP_O_AV1', mod: 'ORAL', lvl: 'AV', code: 'Oral · AV1', title: 'Reformuler correctement un ensemble de consignes', href: 'oral-av1.html' },
+        { id: 'CAMIP_O_AV2', mod: 'ORAL', lvl: 'AV', code: 'Oral · AV2', title: 'Parler en interaction et en continu de sujets discutés et travaillés auparavant', href: 'oral-av2.html' },
+
+        // ÉCRIT — BA (4)
+        { id: 'CAMIP_E_BA1', mod: 'ECRIT', lvl: 'BA', code: 'Écrit · BA1', title: "Comprendre le sens et les informations d'un document", href: 'ecrit-ba1.html' },
+        { id: 'CAMIP_E_BA2', mod: 'ECRIT', lvl: 'BA', code: 'Écrit · BA2', title: 'Rédiger un document professionnel ou non avec guidance', href: 'ecrit-ba2.html' },
+        { id: 'CAMIP_E_BA3', mod: 'ECRIT', lvl: 'BA', code: 'Écrit · BA3', title: 'Employer un vocabulaire adéquat', href: 'ecrit-ba3.html' },
+        { id: 'CAMIP_E_BA4', mod: 'ECRIT', lvl: 'BA', code: 'Écrit · BA4', title: "Engager une démarche de recherche si nécessaire (s'appuyer sur des méthodes de travail)", href: 'ecrit-ba4.html' },
+
+        // ÉCRIT — EL (2)
+        { id: 'CAMIP_E_EL1', mod: 'ECRIT', lvl: 'EL', code: 'Écrit · EL1', title: 'Produire des phrases simples en respectant la syntaxe et la grammaire', href: 'ecrit-el1.html' },
+        { id: 'CAMIP_E_EL2', mod: 'ECRIT', lvl: 'EL', code: 'Écrit · EL2', title: 'Écrire des textes simples et variés', href: 'ecrit-el2.html' },
+
+        // ÉCRIT — AV (2)
+        { id: 'CAMIP_E_AV1', mod: 'ECRIT', lvl: 'AV', code: 'Écrit · AV1', title: "Utiliser différentes stratégies de lecture (lecture globale, sélective et détaillée) afin de trouver et de comprendre des informations spécifiques et générales", href: 'ecrit-av1.html' },
+        { id: 'CAMIP_E_AV2', mod: 'ECRIT', lvl: 'AV', code: "Comprendre l'implicite au niveau linguistique et lexical", href: 'ecrit-av2.html' }
+      ];
+
+      const LEVEL_LABELS = {
+        BA: 'BA — Base (Obligatoire)',
+        EL: 'EL — Élémentaire',
+        AV: 'AV — Avancé'
+      };
+
+      const LEVEL_BADGE = {
+        BA: 'badge-ba',
+        EL: 'badge-el',
+        AV: 'badge-av'
+      };
+
+      let activeMod = 'ALL';
+      let activeLvl = 'ALL';
+
+      function isCompDone(id) {
+        return !!(window.COIPNav && typeof window.COIPNav.isValidated === 'function' && window.COIPNav.isValidated(id));
+      }
+
+      function renderColumn(containerId, mod) {
+        const body = document.getElementById(containerId);
+        if (!body) return;
+
+        let html = '';
+        ['BA', 'EL', 'AV'].forEach(function (lvl) {
+          const items = CAMIP_COMPETENCES.filter(function (c) {
+            return c.mod === mod && c.lvl === lvl;
+          });
+          if (!items.length) return;
+
+          html += `<div data-tier-box="${mod}-${lvl}">`;
+          html += `<div class="camip-tier-title"><span>${LEVEL_LABELS[lvl]}</span><span class="badge ${LEVEL_BADGE[lvl]}">${items.length}</span></div>`;
+          html += `<ul class="camip-comp-list">`;
+
+          items.forEach(function (item) {
+            const done = isCompDone(item.id);
+            const hidden = (activeLvl !== 'ALL' && activeLvl !== item.lvl);
+            html += `
+              <li class="camip-comp-item ${hidden ? 'is-hidden' : ''}" data-lvl="${item.lvl}">
+                <div class="camip-comp-main">
+                  <span class="camip-comp-code">${item.code}</span>
+                  <span class="camip-comp-title">${item.title}</span>
+                </div>
+                <div class="camip-comp-actions no-print">
+                  <button type="button" class="camip-check-btn ${done ? 'is-done' : ''}" data-toggle-id="${item.id}">${done ? '✓ Validé' : 'Valider'}</button>
+                  <a href="${item.href}" class="btn btn-secondary btn-sm">Ouvrir</a>
+                </div>
+              </li>`;
+          });
+
+          html += `</ul></div>`;
+        });
+
+        body.innerHTML = html;
+
+        body.querySelectorAll('[data-toggle-id]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            if (window.COIPNav && typeof window.COIPNav.toggleValidated === 'function') {
+              window.COIPNav.toggleValidated(btn.dataset.toggleId);
+              refreshAll();
+            }
+          });
+        });
+      }
+
+      function updateStatsAndFilters() {
+        const colOral = document.getElementById('col-oral');
+        const colEcrit = document.getElementById('col-ecrit');
+        const gridWrap = document.getElementById('camip-columns');
+
+        if (colOral) colOral.style.display = (activeMod === 'ALL' || activeMod === 'ORAL') ? '' : 'none';
+        if (colEcrit) colEcrit.style.display = (activeMod === 'ALL' || activeMod === 'ECRIT') ? '' : 'none';
+        if (gridWrap) {
+          gridWrap.style.gridTemplateColumns = (activeMod === 'ALL') ? '' : '1fr';
+        }
+
+        const oralAll = CAMIP_COMPETENCES.filter(function (c) { return c.mod === 'ORAL'; });
+        const ecritAll = CAMIP_COMPETENCES.filter(function (c) { return c.mod === 'ECRIT'; });
+        const baAll = CAMIP_COMPETENCES.filter(function (c) { return c.lvl === 'BA'; });
+
+        const oralDone = oralAll.filter(function (c) { return isCompDone(c.id); }).length;
+        const ecritDone = ecritAll.filter(function (c) { return isCompDone(c.id); }).length;
+        const baDone = baAll.filter(function (c) { return isCompDone(c.id); }).length;
+
+        const elOral = document.getElementById('stat-oral-count');
+        const elEcrit = document.getElementById('stat-ecrit-count');
+        const elBa = document.getElementById('stat-ba-camip-count');
+        if (elOral) elOral.textContent = oralDone + ' / ' + oralAll.length;
+        if (elEcrit) elEcrit.textContent = ecritDone + ' / ' + ecritAll.length;
+        if (elBa) elBa.textContent = baDone + ' / ' + baAll.length;
+      }
+
+      function refreshAll() {
+        renderColumn('camip-oral-body', 'ORAL');
+        renderColumn('camip-ecrit-body', 'ECRIT');
+        updateStatsAndFilters();
+      }
+
+      function initFilters() {
+        document.querySelectorAll('#mod-filters [data-mod]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            activeMod = btn.dataset.mod;
+            document.querySelectorAll('#mod-filters [data-mod]').forEach(function (b) {
+              b.classList.toggle('is-active', b === btn);
+            });
+            updateStatsAndFilters();
+          });
+        });
+
+        document.querySelectorAll('#lvl-filters [data-lvl]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            activeLvl = btn.dataset.lvl;
+            document.querySelectorAll('#lvl-filters [data-lvl]').forEach(function (b) {
+              b.classList.toggle('is-active', b === btn);
+            });
+            refreshAll();
+          });
+        });
+      }
+
+      document.addEventListener('DOMContentLoaded', function () {
+        initFilters();
+        refreshAll();
+      });
+
+      window.addEventListener('coip:progress-updated', refreshAll);
+    })();
+  </script>
+</body>
+</html>

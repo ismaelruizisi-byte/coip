@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LUXEM — BA3 : Maîtriser les formules de politesse | COIP</title>
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+  <div class="coip-layout">
+    <aside id="coip-sidebar"></aside>
+    <div class="coip-main">
+      <header class="coip-mobile-bar no-print">
+        <div class="brand">
+          <span class="sb-logo" style="width:30px;height:30px;font-size:0.7rem;">COIP</span>
+          <span>LUXEM · BA3</span>
+        </div>
+        <button id="coip-open-sidebar" type="button" class="coip-burger" aria-label="Ouvrir le menu">☰ Menu</button>
+      </header>
+
+      <main class="coip-container">
+        <nav class="breadcrumb no-print" aria-label="Fil d'Ariane">
+          <a href="../index.html">Accueil COIP</a>
+          <span class="sep">›</span>
+          <a href="index.html">LUXEM</a>
+          <span class="sep">›</span>
+          <span class="current">BA3 — Maîtriser les formules de politesse</span>
+        </nav>
+
+        <section class="card page-header">
+          <div>
+            <span class="badge badge-ba">LUXEM · BA — Base (Obligatoire) · BA3</span>
+            <h1>Maîtriser les formules de politesse</h1>
+            <p>Saluer, remercier, s'excuser, demander poliment et prendre congé en luxembourgeois selon le moment de la journée et le degré de proximité avec l'interlocuteur.</p>
+          </div>
+          <div class="header-actions no-print">
+            <button type="button" class="btn btn-secondary" onclick="window.print()">🖨️ Imprimer</button>
+            <button id="validate-comp-btn" type="button" class="btn btn-primary">✓ Valider LUXEM BA3</button>
+          </div>
+        </section>
+
+        <div class="tabs-bar no-print" role="tablist">
+          <button type="button" class="tab-btn is-active" data-tab-target="panel-cours" role="tab">📖 Fiche explicative</button>
+          <button type="button" class="tab-btn" data-tab-target="panel-exos" role="tab">✏️ Exercices interactifs</button>
+        </div>
+
+        <div id="panel-cours" class="tab-panel is-active">
+          <section class="card">
+            <h2>1. L'essentiel à retenir : les repères de politesse</h2>
+            <p style="margin-top:0;color:var(--text-muted);">
+              En luxembourgeois, les formules de politesse ouvrent et clôturent l'échange avec courtoisie : savoir saluer, remercier et s'excuser facilite immédiatement le contact.
+            </p>
+            <div class="grid-3">
+              <div class="callout">
+                <strong>1. Saluer et prendre congé</strong><br>
+                <em>Moien</em> (Bonjour), <em>Gudde Moien</em> (Bonjour le matin), <em>Gudden Owend</em> (Bonsoir), <em>Äddi</em> / <em>Äddi bis geschwënn</em> (Au revoir / À bientôt).
+              </div>
+              <div class="callout callout-warn">
+                <strong>2. Remercier et demander</strong><br>
+                <em>Merci</em> / <em>Villmools Merci</em> (Merci / Merci beaucoup), <em>wann ech gelift</em> / <em>wannechgelift</em> (s'il vous plaît / s'il te plaît).
+              </div>
+              <div class="callout callout-tip">
+                <strong>3. S'excuser</strong><br>
+                <em>Entschëllegt</em> / <em>Pardon</em> (Excusez-moi / Pardon) pour attirer l'attention poliment, passer ou s'excuser d'un petit contretemps.
+              </div>
+            </div>
+          </section>
+
+          <section class="card">
+            <h2>2. Formules de politesse selon la situation</h2>
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Situation</th>
+                  <th>Luxembourgeois</th>
+                  <th>Sens en français</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Remercier chaleureusement</strong></td>
+                  <td><em>Villmools Merci!</em></td>
+                  <td>Merci beaucoup !</td>
+                </tr>
+                <tr>
+                  <td><strong>Demander avec courtoisie</strong></td>
+                  <td><em>Ech hätt gär ee Kaffi, wannechgelift.</em></td>
+                  <td>Je voudrais un café, s'il vous plaît.</td>
+                </tr>
+                <tr>
+                  <td><strong>S'excuser brièvement</strong></td>
+                  <td><em>Entschëllegt, ech si spéit.</em></td>
+                  <td>Excusez-moi, je suis en retard.</td>
+                </tr>
+              </tbody>
+            </table>
+          </section>
+        </div>
+
+        <div id="panel-exos" class="tab-panel">
+          <section class="card">
+            <div class="page-header" style="margin-bottom:1rem;">
+              <div>
+                <h2 style="margin:0;">Exercice : Choisir la formule de politesse adaptée</h2>
+                <p style="margin:0.2rem 0 0;font-size:0.88rem;color:var(--text-muted);">Sélectionnez la formule la plus appropriée à chaque situation.</p>
+              </div>
+              <span id="lba3-score" class="badge badge-ba">Score : 0 / 3</span>
+            </div>
+            <div id="lba3-exos" class="exo-list"></div>
+          </section>
+        </div>
+
+        <nav class="pager-bar no-print">
+          <a href="ba2.html" class="btn btn-secondary">← Compétence précédente : LUXEM BA2</a>
+          <a href="ba4.html" class="btn btn-primary">Compétence suivante : LUXEM BA4 →</a>
+        </nav>
+      </main>
+    </div>
+  </div>
+
+  <script src="../nav.js" data-root="../" data-discipline="luxem" data-page="ba3"></script>
+  <script>
+    (function () {
+      var COMP_ID = 'LUXEM_BA3';
+      var QS = [
+        {
+          q: 'Quelqu’un vous rend service et vous voulez le remercier chaleureusement.',
+          opts: [
+            '« Villmools Merci! »',
+            '« Entschëllegt! »'
+          ],
+          ok: 0,
+          why: '« Villmools Merci! » signifie « Merci beaucoup ! » et permet d’exprimer sa gratitude.'
+        },
+        {
+          q: 'Vous devez vous excuser parce que vous arrivez en retard.',
+          opts: [
+            '« Entschëllegt, ech si spéit. »',
+            '« Gudden Owend! »'
+          ],
+          ok: 0,
+          why: '« Entschëllegt, ech si spéit. » signifie « Excusez-moi, je suis en retard. ».'
+        },
+        {
+          q: 'Vous saluez quelqu’un en fin de journée / en soirée.',
+          opts: [
+            '« Gudden Owend! »',
+            '« Äddi bis muer! »'
+          ],
+          ok: 0,
+          why: '« Gudden Owend! » est la formule de salutation courante pour « Bonsoir ! ».'
+        }
+      ];
+
+      function syncBtn() {
+        var b = document.getElementById('validate-comp-btn');
+        if (!b || !window.COIPNav) return;
+        var done = window.COIPNav.isValidated(COMP_ID);
+        b.className = 'btn ' + (done ? 'btn-success' : 'btn-primary');
+        b.textContent = done ? '✓ Compétence LUXEM BA3 validée' : '✓ Valider LUXEM BA3';
+      }
+
+      function initExos() {
+        var box = document.getElementById('lba3-exos');
+        if (!box) return;
+        var res = [null, null, null];
+        var html = '';
+        for (var i = 0; i < QS.length; i++) {
+          var item = QS[i];
+          var optsHtml = '';
+          for (var j = 0; j < item.opts.length; j++) {
+            optsHtml += '<button type="button" class="btn btn-secondary btn-sm" data-i="' + i + '" data-j="' + j + '">' + item.opts[j] + '</button>';
+          }
+          html += '<div class="exo-item"><strong>' + (i + 1) + '. ' + item.q + '</strong><div class="exo-row">' +
+            optsHtml +
+            '</div><div class="exo-feedback" id="lba3-fb-' + i + '"></div></div>';
+        }
+        box.innerHTML = html;
+
+        var btns = box.querySelectorAll('[data-i]');
+        for (var k = 0; k < btns.length; k++) {
+          btns[k].addEventListener('click', function () {
+            var i = parseInt(this.getAttribute('data-i'), 10);
+            var j = parseInt(this.getAttribute('data-j'), 10);
+            var ok = j === QS[i].ok;
+            res[i] = ok;
+            var fb = document.getElementById('lba3-fb-' + i);
+            fb.className = 'exo-feedback ' + (ok ? 'is-ok' : 'is-err');
+            fb.textContent = (ok ? '✓ ' : '✗ ') + QS[i].why;
+            var score = 0;
+            for (var s = 0; s < res.length; s++) {
+              if (res[s]) score++;
+            }
+            document.getElementById('lba3-score').textContent = 'Score : ' + score + ' / ' + QS.length;
+          });
+        }
+      }
+
+      document.addEventListener('DOMContentLoaded', function () {
+        syncBtn();
+        var vb = document.getElementById('validate-comp-btn');
+        if (vb) {
+          vb.addEventListener('click', function () {
+            if (window.COIPNav) window.COIPNav.toggleValidated(COMP_ID);
+          });
+        }
+        initExos();
+      });
+
+      window.addEventListener('coip:progress-updated', syncBtn);
+    })();
+  </script>
+</body>
+</html>

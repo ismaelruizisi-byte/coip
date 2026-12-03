@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TICIP — Technologies de l'information | COIP</title>
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+  <div class="coip-layout">
+    <aside id="coip-sidebar"></aside>
+    <div class="coip-main">
+      <header class="coip-mobile-bar no-print">
+        <div class="brand">
+          <span class="sb-logo" style="width:30px;height:30px;font-size:0.7rem;">COIP</span>
+          <span>TICIP · Accueil</span>
+        </div>
+        <button id="coip-open-sidebar" type="button" class="coip-burger" aria-label="Ouvrir le menu">☰ Menu</button>
+      </header>
+
+      <main class="coip-container">
+        <nav class="breadcrumb no-print" aria-label="Fil d'Ariane">
+          <a href="../index.html">Accueil COIP</a>
+          <span class="sep">›</span>
+          <span class="current">TICIP — Technologies de l'information</span>
+        </nav>
+
+        <section class="card page-header">
+          <div>
+            <span class="badge badge-ba">TICIP · TI1 - BA</span>
+            <h1>Technologies de l'information (TICIP)</h1>
+            <p>Développer une utilisation responsable et autonome de l'outil informatique, du traitement de texte, de la recherche documentaire et de la communication numérique.</p>
+          </div>
+          <div class="header-actions no-print">
+            <button type="button" class="btn btn-secondary" onclick="window.print()">🖨️ Imprimer</button>
+            <a href="ba1.html" class="btn btn-primary">Commencer TI1 - BA →</a>
+          </div>
+        </section>
+
+        <section class="card">
+          <h2>Compétences TICIP (TI1 - BA)</h2>
+          <div id="ticip-list" class="exo-list"></div>
+        </section>
+
+        <nav class="pager-bar no-print">
+          <a href="../index.html" class="btn btn-secondary">← Retour à l'accueil COIP</a>
+          <a href="ba1.html" class="btn btn-primary">Ouvrir BA1 →</a>
+        </nav>
+      </main>
+    </div>
+  </div>
+
+  <script src="../nav.js" data-root="../" data-discipline="ticip" data-page="index"></script>
+  <script>
+    (function () {
+      const ITEMS = [
+        { id: 'TICIP_BA1', code: 'BA1', level: 'BA', slug: 'ba1', title: 'Adopter une attitude responsable dans l’utilisation des outils interactifs' },
+        { id: 'TICIP_BA2', code: 'BA2', level: 'BA', slug: 'ba2', title: 'S’approprier l’outil informatique' },
+        { id: 'TICIP_BA3', code: 'BA3', level: 'BA', slug: 'ba3', title: 'Maîtriser les bases du traitement de texte' },
+        { id: 'TICIP_EL1', code: 'EL1', level: 'EL', slug: 'el1', title: 'S’informer, se documenter' },
+        { id: 'TICIP_AV1', code: 'AV1', level: 'AV', slug: 'av1', title: 'Communiquer, échanger' }
+      ];
+
+      function render() {
+        const box = document.getElementById('ticip-list');
+        if (!box) return;
+        const doneSet = new Set(window.COIPNav ? window.COIPNav.getValidated() : []);
+        box.innerHTML = ITEMS.map(function (it) {
+          const done = doneSet.has(it.id);
+          const badgeCls = it.level === 'EL' ? 'badge-el' : (it.level === 'AV' ? 'badge-av' : 'badge-ba');
+          return '<div class="exo-item"><div class="exo-row" style="justify-content:space-between;">' +
+            '<div><span class="badge ' + badgeCls + '">' + it.code + '</span> <strong>' + it.title + '</strong></div>' +
+            '<div class="header-actions no-print">' +
+            '<button type="button" class="btn btn-secondary btn-sm" data-id="' + it.id + '">' + (done ? '✓ Validée' : 'Valider') + '</button>' +
+            '<a href="' + it.slug + '.html" class="btn btn-primary btn-sm">Ouvrir →</a>' +
+            '</div></div></div>';
+        }).join('');
+
+        box.querySelectorAll('[data-id]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            if (window.COIPNav) window.COIPNav.toggleValidated(btn.dataset.id);
+          });
+        });
+      }
+
+      document.addEventListener('DOMContentLoaded', render);
+      window.addEventListener('coip:progress-updated', render);
+    })();
+  </script>
+</body>
+</html>

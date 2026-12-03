@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TICIP — AV1 : Communiquer, échanger | COIP</title>
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+  <div class="coip-layout">
+    <aside id="coip-sidebar"></aside>
+    <div class="coip-main">
+      <header class="coip-mobile-bar no-print">
+        <div class="brand">
+          <span class="sb-logo" style="width:30px;height:30px;font-size:0.7rem;">COIP</span>
+          <span>TICIP · AV1</span>
+        </div>
+        <button id="coip-open-sidebar" type="button" class="coip-burger" aria-label="Ouvrir le menu">☰ Menu</button>
+      </header>
+
+      <main class="coip-container">
+        <nav class="breadcrumb no-print" aria-label="Fil d'Ariane">
+          <a href="../index.html">Accueil COIP</a>
+          <span class="sep">›</span>
+          <a href="index.html">TICIP</a>
+          <span class="sep">›</span>
+          <span class="current">AV1 — Communiquer, échanger</span>
+        </nav>
+
+        <section class="card page-header">
+          <div>
+            <span class="badge badge-av">TICIP · AV — Avancé · AV1</span>
+            <h1>Communiquer, échanger</h1>
+            <p>Communiquer efficacement à distance ou en environnement numérique (courriel, messagerie, espace collaboratif, visioconférence) en adaptant le canal, le ton et la clarté du message au destinataire et à l'objectif.</p>
+          </div>
+          <div class="header-actions no-print">
+            <button type="button" class="btn btn-secondary" onclick="window.print()">🖨️ Imprimer</button>
+            <button id="validate-comp-btn" type="button" class="btn btn-primary">✓ Valider TICIP AV1</button>
+          </div>
+        </section>
+
+        <div class="tabs-bar no-print" role="tablist">
+          <button type="button" class="tab-btn is-active" data-tab-target="panel-cours" role="tab">📖 Fiche explicative</button>
+          <button type="button" class="tab-btn" data-tab-target="panel-exos" role="tab">✏️ Exercices interactifs</button>
+        </div>
+
+        <div id="panel-cours" class="tab-panel is-active">
+          <section class="card">
+            <h2>1. L'essentiel à retenir : communiquer clairement en ligne</h2>
+            <p style="margin-top:0;color:var(--text-muted);">
+              Échanger numériquement demande de choisir le bon outil, de structurer son message pour éviter les malentendus et d'adopter une posture adaptée à la situation.
+            </p>
+            <div class="grid-3">
+              <div class="callout">
+                <strong>1. Choisir le canal adapté</strong><br>
+                Utiliser un courriel structuré pour une demande formelle ou un document joint, une messagerie instantanée pour un échange rapide, ou une visioconférence pour dialoguer de vive voix.
+              </div>
+              <div class="callout callout-warn">
+                <strong>2. Rédiger un message clair</strong><br>
+                Indiquer un objet précis dans un courriel, aller à l'essentiel, formuler clairement la demande ou la réponse et relire avant d'envoyer.
+              </div>
+              <div class="callout callout-tip">
+                <strong>3. Soigner l'échange et le suivi</strong><br>
+                Répondre dans un délai raisonnable, vérifier les destinataires et les pièces jointes, et garder un ton courtois et constructif.
+              </div>
+            </div>
+          </section>
+
+          <section class="card">
+            <h2>2. Repères selon le moyen de communication numérique</h2>
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Canal numérique</th>
+                  <th>Bonnes pratiques d'échange</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Courriel (e-mail)</strong></td>
+                  <td>Rédiger un objet clair, saluer, exposer brièvement le contexte et la demande, mentionner la pièce jointe si présente et signer.</td>
+                </tr>
+                <tr>
+                  <td><strong>Messagerie / espace collaboratif</strong></td>
+                  <td>Rester concis, poster au bon endroit, éviter les abréviations ambiguës et répondre de manière lisible.</td>
+                </tr>
+                <tr>
+                  <td><strong>Réunion à distance / audio-visio</strong></td>
+                  <td>Vérifier le micro et la caméra, couper son micro quand on n'a pas la parole et demander la parole ou reformuler si un point est flou.</td>
+                </tr>
+              </tbody>
+            </table>
+          </section>
+        </div>
+
+        <div id="panel-exos" class="tab-panel">
+          <section class="card">
+            <div class="page-header" style="margin-bottom:1rem;">
+              <div>
+                <h2 style="margin:0;">Exercice : Choisir la pratique de communication numérique adaptée</h2>
+                <p style="margin:0.2rem 0 0;font-size:0.88rem;color:var(--text-muted);">Sélectionnez la réaction la plus efficace et respectueuse dans chaque situation.</p>
+              </div>
+              <span id="tav1-score" class="badge badge-av">Score : 0 / 3</span>
+            </div>
+            <div id="tav1-exos" class="exo-list"></div>
+          </section>
+        </div>
+
+        <nav class="pager-bar no-print">
+          <a href="el1.html" class="btn btn-secondary">← Compétence précédente : TICIP EL1</a>
+          <a href="index.html" class="btn btn-primary">Retour à l'accueil TICIP →</a>
+        </nav>
+      </main>
+    </div>
+  </div>
+
+  <script src="../nav.js" data-root="../" data-discipline="ticip" data-page="av1"></script>
+  <script>
+    (function () {
+      var COMP_ID = 'TICIP_AV1';
+      var QS = [
+        {
+          q: 'Vous envoyez un courriel professionnel ou pédagogique avec un document joint à un formateur ou un responsable.',
+          opts: [
+            'Indiquer un objet précis, rédiger un message clair et vérifier que la pièce jointe est bien ajoutée avant l’envoi.',
+            'Envoyer le message sans objet ni formule de politesse avec uniquement « regarde ».'
+          ],
+          ok: 0,
+          why: 'Un objet explicite, un message structuré et la vérification de la pièce jointe facilitent le traitement de votre demande.'
+        },
+        {
+          q: 'Lors d’un échange écrit à distance, un point de votre message est mal compris par votre interlocuteur.',
+          opts: [
+            'Reformuler calmement et précisément ce que vous vouliez dire afin de lever l’ambiguïté.',
+            'Répondre sèchement en reprochant à l’autre de ne pas savoir lire.'
+          ],
+          ok: 0,
+          why: 'Reformuler avec clarté et courtoisie permet de rétablir une compréhension mutuelle efficace.'
+        },
+        {
+          q: 'Vous devez transmettre une information importante à un groupe de travail en ligne.',
+          opts: [
+            'Publier un message lisible et structuré dans l’espace prévu avec les informations essentielles et l’échéance éventuelle.',
+            'Envoyer des informations incomplètes dispersées dans plusieurs fils sans lien.'
+          ],
+          ok: 0,
+          why: 'Un message structuré au bon endroit permet à chacun de repérer facilement l’information et les actions attendues.'
+        }
+      ];
+
+      function syncBtn() {
+        var b = document.getElementById('validate-comp-btn');
+        if (!b || !window.COIPNav) return;
+        var done = window.COIPNav.isValidated(COMP_ID);
+        b.className = 'btn ' + (done ? 'btn-success' : 'btn-primary');
+        b.textContent = done ? '✓ Compétence TICIP AV1 validée' : '✓ Valider TICIP AV1';
+      }
+
+      function initExos() {
+        var box = document.getElementById('tav1-exos');
+        if (!box) return;
+        var res = [null, null, null];
+        var html = '';
+        for (var i = 0; i < QS.length; i++) {
+          var item = QS[i];
+          var optsHtml = '';
+          for (var j = 0; j < item.opts.length; j++) {
+            optsHtml += '<button type="button" class="btn btn-secondary btn-sm" data-i="' + i + '" data-j="' + j + '">' + item.opts[j] + '</button>';
+          }
+          html += '<div class="exo-item"><strong>' + (i + 1) + '. ' + item.q +

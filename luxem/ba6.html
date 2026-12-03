@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LUXEM — BA6 : Communiquer de façon simple (débit lent et clair) | COIP</title>
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+  <div class="coip-layout">
+    <aside id="coip-sidebar"></aside>
+    <div class="coip-main">
+      <header class="coip-mobile-bar no-print">
+        <div class="brand">
+          <span class="sb-logo" style="width:30px;height:30px;font-size:0.7rem;">COIP</span>
+          <span>LUXEM · BA6</span>
+        </div>
+        <button id="coip-open-sidebar" type="button" class="coip-burger" aria-label="Ouvrir le menu">☰ Menu</button>
+      </header>
+
+      <main class="coip-container">
+        <nav class="breadcrumb no-print" aria-label="Fil d'Ariane">
+          <a href="../index.html">Accueil COIP</a>
+          <span class="sep">›</span>
+          <a href="index.html">LUXEM</a>
+          <span class="sep">›</span>
+          <span class="current">BA6 — Communiquer de façon simple (débit lent et clair)</span>
+        </nav>
+
+        <section class="card page-header">
+          <div>
+            <span class="badge badge-ba">LUXEM · BA — Base (Obligatoire) · BA6</span>
+            <h1>Communiquer de façon simple (débit lent et clair)</h1>
+            <p>Échanger à l'oral ou par messages courts en luxembourgeois en parlant lentement, en articulant nettement les mots simples et en vérifiant que le message a été compris.</p>
+          </div>
+          <div class="header-actions no-print">
+            <button type="button" class="btn btn-secondary" onclick="window.print()">🖨️ Imprimer</button>
+            <button id="validate-comp-btn" type="button" class="btn btn-primary">✓ Valider LUXEM BA6</button>
+          </div>
+        </section>
+
+        <div class="tabs-bar no-print" role="tablist">
+          <button type="button" class="tab-btn is-active" data-tab-target="panel-cours" role="tab">📖 Fiche explicative</button>
+          <button type="button" class="tab-btn" data-tab-target="panel-exos" role="tab">✏️ Exercices interactifs</button>
+        </div>
+
+        <div id="panel-cours" class="tab-panel is-active">
+          <section class="card">
+            <h2>1. L'essentiel à retenir : parler lentement et clairement</h2>
+            <p style="margin-top:0;color:var(--text-muted);">
+              Au niveau BA6, la priorité n'est pas la vitesse mais la compréhension mutuelle : un débit posé, une articulation soignée et des phrases courtes rendent l'échange accessible.
+            </p>
+            <div class="grid-3">
+              <div class="callout">
+                <strong>1. Ralentir le débit</strong><br>
+                Prendre le temps entre chaque groupe de mots plutôt que de précipiter sa phrase.
+              </div>
+              <div class="callout callout-warn">
+                <strong>2. Articuler et simplifier</strong><br>
+                Prononcer distinctement les mots clés et privilégier des phrases courtes et connues.
+              </div>
+              <div class="callout callout-tip">
+                <strong>3. Vérifier et ajuster</strong><br>
+                Demander de répéter lentement si besoin (<em>« Méi lues, wannechgelift. »</em> — Plus lentement, s'il vous plaît.) et confirmer ce qui est compris.
+              </div>
+            </div>
+          </section>
+
+          <section class="card">
+            <h2>2. Repères pour un échange simple et clair</h2>
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Situation d'échange</th>
+                  <th>Formulation simple en luxembourgeois</th>
+                  <th>Sens en français</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Demander un débit plus lent</strong></td>
+                  <td><em>Méi lues, wannechgelift.</em></td>
+                  <td>Plus lentement, s'il vous plaît.</td>
+                </tr>
+                <tr>
+                  <td><strong>Demander de répéter</strong></td>
+                  <td><em>Kënnt Dir dat widderhuelen?</em></td>
+                  <td>Pouvez-vous répéter cela ?</td>
+                </tr>
+                <tr>
+                  <td><strong>Confirmer la compréhension</strong></td>
+                  <td><em>Jo, ech verstinn dat gutt.</em></td>
+                  <td>Oui, je comprends bien cela.</td>
+                </tr>
+              </tbody>
+            </table>
+          </section>
+        </div>
+
+        <div id="panel-exos" class="tab-panel">
+          <section class="card">
+            <div class="page-header" style="margin-bottom:1rem;">
+              <div>
+                <h2 style="margin:0;">Exercice : Adopter un débit lent et des échanges clairs</h2>
+                <p style="margin:0.2rem 0 0;font-size:0.88rem;color:var(--text-muted);">Sélectionnez la réaction la plus adaptée pour maintenir une communication simple et claire.</p>
+              </div>
+              <span id="lba6-score" class="badge badge-ba">Score : 0 / 3</span>
+            </div>
+            <div id="lba6-exos" class="exo-list"></div>
+          </section>
+        </div>
+
+        <nav class="pager-bar no-print">
+          <a href="ba5.html" class="btn btn-secondary">← Compétence précédente : LUXEM BA5</a>
+          <a href="el1.html" class="btn btn-primary">Compétence suivante : LUXEM EL1 →</a>
+        </nav>
+      </main>
+    </div>
+  </div>
+
+  <script src="../nav.js" data-root="../" data-discipline="luxem" data-page="ba6"></script>
+  <script>
+    (function () {
+      var COMP

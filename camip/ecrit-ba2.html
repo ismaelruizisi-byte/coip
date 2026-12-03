@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CAMIP — Écrit BA2 : Rédiger un document professionnel ou non avec guidance | COIP</title>
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+  <div class="coip-layout">
+    <aside id="coip-sidebar"></aside>
+    <div class="coip-main">
+      <header class="coip-mobile-bar no-print">
+        <div class="brand">
+          <span class="sb-logo" style="width:30px;height:30px;font-size:0.7rem;">COIP</span>
+          <span>CAMIP · Écrit BA2</span>
+        </div>
+        <button id="coip-open-sidebar" type="button" class="coip-burger" aria-label="Ouvrir le menu">☰ Menu</button>
+      </header>
+
+      <main class="coip-container">
+        <nav class="breadcrumb no-print" aria-label="Fil d'Ariane">
+          <a href="../index.html">Accueil COIP</a>
+          <span class="sep">›</span>
+          <a href="index.html">CAMIP</a>
+          <span class="sep">›</span>
+          <span class="current">Écrit · BA2 — Rédiger un document professionnel ou non avec guidance</span>
+        </nav>
+
+        <section class="card page-header">
+          <div>
+            <span class="badge badge-ba">Écrit · BA — Base (Obligatoire) · BA2</span>
+            <h1>Rédiger un document professionnel ou non avec guidance</h1>
+            <p>Compléter ou rédiger un message court, un e-mail simple, un formulaire ou un compte rendu guidé en respectant le destinataire, l'objet, les informations demandées et la formule de politesse.</p>
+          </div>
+          <div class="header-actions no-print">
+            <button type="button" class="btn btn-secondary" onclick="window.print()">🖨️ Imprimer</button>
+            <button id="validate-comp-btn" type="button" class="btn btn-primary">✓ Valider Écrit BA2</button>
+          </div>
+        </section>
+
+        <div class="tabs-bar no-print" role="tablist">
+          <button type="button" class="tab-btn is-active" data-tab-target="panel-cours" role="tab">📖 Fiche explicative</button>
+          <button type="button" class="tab-btn" data-tab-target="panel-exos" role="tab">✏️ Exercices interactifs</button>
+        </div>
+
+        <div id="panel-cours" class="tab-panel is-active">
+          <section class="card">
+            <h2>1. L'essentiel à retenir : suivre le cadre proposé</h2>
+            <p style="margin-top:0;color:var(--text-muted);">
+              Rédiger avec guidance consiste à s'appuyer sur une trame, un modèle ou des consignes précises pour produire un écrit clair, complet et adapté à son destinataire.
+            </p>
+            <div class="grid-3">
+              <div class="callout">
+                <strong>1. Identifier le destinataire</strong><br>
+                Adapter le ton (vouvoiement et formule de politesse pour un formateur ou un employeur ; ton simple et poli pour un collègue).
+              </div>
+              <div class="callout callout-warn">
+                <strong>2. Respecter toutes les rubriques</strong><br>
+                Remplir chaque élément de la trame : objet précis, date, motif, demande ou information principale, signature.
+              </div>
+              <div class="callout callout-tip">
+                <strong>3. Relire avant d'envoyer</strong><br>
+                Vérifier les noms propres, la date, l'heure, la ponctuation de base et l'absence de mots oubliés.
+              </div>
+            </div>
+          </section>
+
+          <section class="card">
+            <h2>2. Modèle guidé : e-mail d'information ou d'absence</h2>
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Étape de la trame</th>
+                  <th>Exemple rédigé</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Objet</strong></td>
+                  <td>Absence prévue le jeudi 18 avril matin — Groupe A</td>
+                </tr>
+                <tr>
+                  <td><strong>Formule d'appel</strong></td>
+                  <td>Bonjour Madame, / Bonjour Monsieur,</td>
+                </tr>
+                <tr>
+                  <td><strong>Message principal</strong></td>
+                  <td>Je vous informe que je serai absent(e) le jeudi 18 avril de 8h30 à 12h00 en raison d'un rendez-vous médical. Je rattraperai les exercices dès mon retour à 13h30.</td>
+                </tr>
+                <tr>
+                  <td><strong>Formule de clôture &amp; signature</strong></td>
+                  <td>Cordialement,<br>Prénom Nom</td>
+                </tr>
+              </tbody>
+            </table>
+          </section>
+        </div>
+
+        <div id="panel-exos" class="tab-panel">
+          <section class="card">
+            <div class="page-header" style="margin-bottom:1rem;">
+              <div>
+                <h2 style="margin:0;">Exercice : Choisir l'élément adapté à la trame</h2>
+                <p style="margin:0.2rem 0 0;font-size:0.88rem;color:var(--text-muted);">Sélectionnez la formulation qui respecte la consigne de rédaction guidée.</p>
+              </div>
+              <span id="eba2-score" class="badge badge-ba">Score : 0 / 3</span>
+            </div>
+            <div id="eba2-exos" class="exo-list"></div>
+          </section>
+        </div>
+
+        <nav class="pager-bar no-print">
+          <a href="ecrit-ba1.html" class="btn btn-secondary">← Compétence précédente : Écrit BA1</a>
+          <a href="ecrit-ba3.html" class="btn btn-primary">Compétence suivante : Écrit BA3 →</a>
+        </nav>
+      </main>
+    </div>
+  </div>
+
+  <script src="../nav.js" data-root="../" data-discipline="camip" data-page="ecrit-ba2"></script>
+  <script>
+    (function () {
+      const COMP_ID = 'CAMIP_E_BA2';
+      const QS = [
+        {
+          q: 'Vous écrivez un e-mail au secrétariat pour demander une attestation de présence. Quel objet choisir ?',
+          opts: [
+            'Demande d’attestation de présence — Prénom Nom',
+            'Salut c’est moi'
+          ],
+          ok: 0,
+          why: 'Un objet précis indique immédiatement le motif du message et l’identité de l’expéditeur.'
+        },
+        {
+          q: 'La trame demande d’indiquer le jour, l’heure et le motif d’un retard. Quelle phrase est complète ?',
+          opts: [
+            '« Je serai en retard mardi 12 mai et j’arriverai à 9h15 en raison d’un problème de train. »',
+            '« Je vais arriver plus tard parce que j’ai eu un souci. »'
+          ],
+          ok: 0,
+          why: 'Tous les repères demandés par la guidance (jour, heure d’arrivée, motif) sont présents.'
+        },
+        {
+          q: 'Quelle formule convient pour terminer un message adressé à un formateur ou un tuteur de stage ?',
+          opts: [
+            '« Je vous remercie par avance. Cordialement, Prénom Nom »',
+            '« À plus, bisous »'
+          ],
+          ok: 0,
+          why: 'La formule de politesse et la signature respectent le cadre professionnel.'
+        }
+      ];
+
+      function syncBtn() {
+        const b = document.getElementById('validate-comp-btn');
+        if (!b || !window.COIPNav) return;
+        const done = window.COIPNav.isValidated(COMP_ID);
+        b.className = 'btn ' + (done ? 'btn-success' : 'btn-primary');
+        b.textContent = done ? '✓ Compétence Écrit BA2 validée' : '✓ Valider Écrit BA2';
+      }
+
+      function initExos() {
+        const box = document.getElementById('eba2-exos');
+        if (!box) return;
+        const res = [null, null, null];
+        box.innerHTML = QS.map(function (item, i) {
+          return '<div class="exo-item"><strong>' + (i + 1) + '. ' + item.q + '</strong><div class="exo-row">' +
+            item.opts.map(function (o, j) {
+              return '<button type="button" class="btn btn-secondary btn-sm" data-i="' + i + '" data-j="' + j + '">' + o + '</button>';
+            }).join('') +
+            '</div><div class="exo-feedback" id="eba2-fb-' + i + '"></div></div>';
+        }).join('');
+
+        box.querySelectorAll('[data-i]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            const i = parseInt(btn.dataset.i, 10);
+            const j = parseInt(btn.dataset.j, 10);
+            const ok = j === QS[i].ok;
+            res[i] = ok;
+            const fb = document.getElementById('eba2-fb-' + i);
+            fb.className = 'exo-feedback ' + (ok ? 'is-ok' : 'is-err');
+            fb.textContent = (ok ? '✓ ' : '✗ ') + QS[i].why;
+            document.getElementById('eba2-score').textContent = 'Score : ' + res.filter(Boolean).length + ' / ' + QS.length;
+          });
+        });
+      }
+
+      document.addEventListener('DOMContentLoaded', function () {
+        syncBtn();
+        const vb = document.getElementById('validate-comp-btn');
+        if (vb) vb.addEventListener('click', function () { if (window.COIPNav) window.COIPNav.toggleValidated(COMP_ID); });
+        initExos();
+      });
+
+      window.addEventListener('coip:progress-updated', syncBtn);
+    })();
+  </script>
+</body>
+</html>

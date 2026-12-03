@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LUXEM — BA2 : Formuler des énoncés très simples pour des besoins concrets | COIP</title>
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+  <div class="coip-layout">
+    <aside id="coip-sidebar"></aside>
+    <div class="coip-main">
+      <header class="coip-mobile-bar no-print">
+        <div class="brand">
+          <span class="sb-logo" style="width:30px;height:30px;font-size:0.7rem;">COIP</span>
+          <span>LUXEM · BA2</span>
+        </div>
+        <button id="coip-open-sidebar" type="button" class="coip-burger" aria-label="Ouvrir le menu">☰ Menu</button>
+      </header>
+
+      <main class="coip-container">
+        <nav class="breadcrumb no-print" aria-label="Fil d'Ariane">
+          <a href="../index.html">Accueil COIP</a>
+          <span class="sep">›</span>
+          <a href="index.html">LUXEM</a>
+          <span class="sep">›</span>
+          <span class="current">BA2 — Arriver à formuler une série d'énoncés très simples visant à satisfaire des besoins concrets</span>
+        </nav>
+
+        <section class="card page-header">
+          <div>
+            <span class="badge badge-ba">LUXEM · BA — Base (Obligatoire) · BA2</span>
+            <h1>Arriver à formuler une série d'énoncés très simples visant à satisfaire des besoins concrets</h1>
+            <p>Produire un enchaînement d'énoncés courts et directs en luxembourgeois pour demander, indiquer ou obtenir ce dont on a besoin au quotidien (acheter, s'orienter, demander de l'aide, fixer un horaire ou une quantité).</p>
+          </div>
+          <div class="header-actions no-print">
+            <button type="button" class="btn btn-secondary" onclick="window.print()">🖨️ Imprimer</button>
+            <button id="validate-comp-btn" type="button" class="btn btn-primary">✓ Valider LUXEM BA2</button>
+          </div>
+        </section>
+
+        <div class="tabs-bar no-print" role="tablist">
+          <button type="button" class="tab-btn is-active" data-tab-target="panel-cours" role="tab">📖 Fiche explicative</button>
+          <button type="button" class="tab-btn" data-tab-target="panel-exos" role="tab">✏️ Exercices interactifs</button>
+        </div>
+
+        <div id="panel-cours" class="tab-panel is-active">
+          <section class="card">
+            <h2>1. L'essentiel à retenir : enchaîner des énoncés simples et utiles</h2>
+            <p style="margin-top:0;color:var(--text-muted);">
+              Pour répondre à un besoin concret, il est plus efficace d'aligner deux ou trois phrases courtes et claires que de chercher une tournure complexe.
+            </p>
+            <div class="grid-3">
+              <div class="callout">
+                <strong>1. Exprimer une demande concrète</strong><br>
+                <em>Ech hätt gär…</em> (Je voudrais…), <em>Kann ech… kréien?</em> (Puis-je avoir… ?), <em>Hëllef, wannechgelift.</em> (De l'aide, s'il vous plaît.).
+              </div>
+              <div class="callout callout-warn">
+                <strong>2. Préciser quantité, lieu ou moment</strong><br>
+                <em>Ee Kaffi an ee Croissant.</em> (Un café et un croissant.), <em>Haut um néng Auer.</em> (Aujourd'hui à neuf heures.), <em>Hei ass et.</em> (C'est ici.).
+              </div>
+              <div class="callout callout-tip">
+                <strong>3. Relier les énoncés simplement</strong><br>
+                Enchaîner naturellement les phrases courtes : <em>« Moien. Ech hätt gär ee Ticket. Wéi vill kascht dat? »</em>.
+              </div>
+            </div>
+          </section>
+
+          <section class="card">
+            <h2>2. Exemples de séries d'énoncés pour des besoins courants</h2>
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Besoin concret</th>
+                  <th>Série d'énoncés simples en luxembourgeois</th>
+                  <th>Traduction</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Acheter un billet ou un produit</strong></td>
+                  <td><em>Moien. Ech hätt gär ee Ticket. Wéi vill kascht dat?</em></td>
+                  <td>Bonjour. Je voudrais un ticket. Combien ça coûte ?</td>
+                </tr>
+                <tr>
+                  <td><strong>Demander de l'aide ou une précision</strong></td>
+                  <td><em>Entschëllegt. Ech verstinn dat net. Kënnt Dir mir hëllefen?</em></td>
+                  <td>Excusez-moi. Je ne comprends pas cela. Pouvez-vous m'aider ?</td>
+                </tr>
+                <tr>
+                  <td><strong>Indiquer un horaire ou un rendez-vous</strong></td>
+                  <td><em>Ech komme muer. Ech si pünktlech do.</em></td>
+                  <td>Je viens demain. Je serai là à l'heure.</td>
+                </tr>
+              </tbody>
+            </table>
+          </section>
+        </div>
+
+        <div id="panel-exos" class="tab-panel">
+          <section class="card">
+            <div class="page-header" style="margin-bottom:1rem;">
+              <div>
+                <h2 style="margin:0;">Exercice : Choisir la série d'énoncés adaptée au besoin</h2>
+                <p style="margin:0.2rem 0 0;font-size:0.88rem;color:var(--text-muted);">Sélectionnez l'enchaînement d'énoncés simples le plus pertinent dans chaque situation.</p>
+              </div>
+              <span id="lba2-score" class="badge badge-ba">Score : 0 / 3</span>
+            </div>
+            <div id="lba2-exos" class="exo-list"></div>
+          </section>
+        </div>
+
+        <nav class="pager-bar no-print">
+          <a href="ba1.html" class="btn btn-secondary">← Compétence précédente : LUXEM BA1</a>
+          <a href="ba3.html" class="btn btn-primary">Compétence suivante : LUXEM BA3 →</a>
+        </nav>
+      </main>
+    </div>
+  </div>
+
+  <script src="../nav.js" data-root="../" data-discipline="luxem" data-page="ba2"></script>
+  <script>
+    (function () {
+      var COMP_ID = 'LUXEM_BA2';
+      var QS = [
+        {
+          q: 'Vous voulez commander un café et demander le prix de façon simple.',
+          opts: [
+            '« Moien. Ech hätt gär ee Kaffi. Wéi vill kascht dat? »',
+            '« Äddi bis muer. Ech wunnen zu Esch. »'
+          ],
+          ok: 0,
+          why: 'Cet enchaînement salue, formule la demande (« Ech hätt gär ee Kaffi ») et demande le prix (« Wéi vill kascht dat? »).'
+        },
+        {
+          q: 'Vous ne comprenez pas une consigne et souhaitez demander de l’aide poliment.',
+          opts: [
+            '« Ech verstinn dat net. Kënnt Dir mir hëllefen? »',
+            '« Ee Kaffi, wannechgelift. »'
+          ],
+          ok: 0,
+          why: 'Les deux phrases courtes expriment directement l’incompréhension et la demande d’aide.'
+        },
+        {
+          q: 'Vous souhaitez indiquer que vous venez demain et que vous serez à l’heure.',
+          opts: [
+            '« Ech komme muer. Ech si pünktlech do. »',
+            '« Wéi geet et? Ech si midd. »'
+          ],
+          ok: 0,
+          why: 'Ces énoncés simples précisent le moment (« muer ») et la ponctualité (« pünktlech »).'
+        }
+      ];
+
+      function syncBtn() {
+        var b = document.getElementById('validate-comp-btn');
+        if (!b || !window.COIPNav) return;
+        var done = window.COIPNav.isValidated(COMP_ID);
+        b.className = 'btn ' + (done ? 'btn-success' : 'btn-primary');
+        b.textContent = done ? '✓ Compétence LUXEM BA2 validée' : '✓ Valider LUXEM BA2';
+      }
+
+      function initExos() {
+        var box = document.getElementById('lba2-exos');
+        if (!box) return;
+        var res = [null, null, null];
+        var html = '';
+        for (var i = 0; i < QS.length; i++) {
+          var item = QS[i];
+          var optsHtml = '';
+          for

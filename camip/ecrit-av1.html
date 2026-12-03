@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CAMIP — Écrit AV1 : Utiliser différentes stratégies de lecture | COIP</title>
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+  <div class="coip-layout">
+    <aside id="coip-sidebar"></aside>
+    <div class="coip-main">
+      <header class="coip-mobile-bar no-print">
+        <div class="brand">
+          <span class="sb-logo" style="width:30px;height:30px;font-size:0.7rem;">COIP</span>
+          <span>CAMIP · Écrit AV1</span>
+        </div>
+        <button id="coip-open-sidebar" type="button" class="coip-burger" aria-label="Ouvrir le menu">☰ Menu</button>
+      </header>
+
+      <main class="coip-container">
+        <nav class="breadcrumb no-print" aria-label="Fil d'Ariane">
+          <a href="../index.html">Accueil COIP</a>
+          <span class="sep">›</span>
+          <a href="index.html">CAMIP</a>
+          <span class="sep">›</span>
+          <span class="current">Écrit · AV1 — Utiliser différentes stratégies de lecture (lecture globale, sélective et détaillée) afin de trouver et de comprendre des informations spécifiques et générales</span>
+        </nav>
+
+        <section class="card page-header">
+          <div>
+            <span class="badge badge-av">Écrit · AV — Avancé · AV1</span>
+            <h1>Utiliser différentes stratégies de lecture (lecture globale, sélective et détaillée) afin de trouver et de comprendre des informations spécifiques et générales</h1>
+            <p>Adapter sa manière de lire à l'objectif poursuivi : repérer le sens général et la structure d'un texte (lecture globale), cibler une donnée précise (lecture sélective) ou analyser finement des nuances, conditions et liens logiques (lecture détaillée).</p>
+          </div>
+          <div class="header-actions no-print">
+            <button type="button" class="btn btn-secondary" onclick="window.print()">🖨️ Imprimer</button>
+            <button id="validate-comp-btn" type="button" class="btn btn-primary">✓ Valider Écrit AV1</button>
+          </div>
+        </section>
+
+        <div class="tabs-bar no-print" role="tablist">
+          <button type="button" class="tab-btn is-active" data-tab-target="panel-cours" role="tab">📖 Fiche explicative</button>
+          <button type="button" class="tab-btn" data-tab-target="panel-exos" role="tab">✏️ Exercices interactifs</button>
+        </div>
+
+        <div id="panel-cours" class="tab-panel is-active">
+          <section class="card">
+            <h2>1. L'essentiel à retenir : choisir la bonne stratégie de lecture</h2>
+            <p style="margin-top:0;color:var(--text-muted);">
+              Un lecteur efficace ne lit pas un règlement, un article ou une procédure de la même façon selon ce qu'il cherche : il combine <strong>lecture globale</strong>, <strong>lecture sélective</strong> et <strong>lecture détaillée</strong>.
+            </p>
+            <div class="grid-3">
+              <div class="callout">
+                <strong>Lecture globale</strong><br>
+                Parcourir le titre, les intertitres, le premier et le dernier paragraphe pour comprendre le sujet général, l'intention et l'organisation du document.
+              </div>
+              <div class="callout callout-warn">
+                <strong>Lecture sélective</strong><br>
+                Balayer rapidement le texte avec des mots clés, chiffres, dates ou noms pour localiser une information spécifique sans tout lire mot à mot.
+              </div>
+              <div class="callout callout-tip">
+                <strong>Lecture détaillée</strong><br>
+                Lire attentivement un passage précis pour en saisir les nuances, exceptions, conditions et relations de cause ou de conséquence.
+              </div>
+            </div>
+          </section>
+
+          <section class="card">
+            <h2>2. Quand utiliser chaque stratégie ?</h2>
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Stratégie</th>
+                  <th>Objectif de lecture</th>
+                  <th>Exemple d'usage</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Globale</strong></td>
+                  <td>Saisir l'idée générale et le plan d'ensemble</td>
+                  <td>Découvrir de quoi traite une circulaire de quatre pages avant de décider si elle concerne votre service.</td>
+                </tr>
+                <tr>
+                  <td><strong>Sélective</strong></td>
+                  <td>Repérer une donnée ponctuelle et spécifique</td>
+                  <td>Chercher la date limite d'inscription ou le numéro de téléphone d'un contact dans une notice.</td>
+                </tr>
+                <tr>
+                  <td><strong>Détaillée</strong></td>
+                  <td>Comprendre précisément une règle ou une condition</td>
+                  <td>Vérifier les exceptions et les pièces justificatives exigées pour bénéficier d'une dérogation.</td>
+                </tr>
+              </tbody>
+            </table>
+          </section>
+        </div>
+
+        <div id="panel-exos" class="tab-panel">
+          <section class="card">
+            <div class="page-header" style="margin-bottom:1rem;">
+              <div>
+                <h2 style="margin:0;">Exercice : Identifier la stratégie adaptée et prélever l'information</h2>
+                <p style="margin:0.2rem 0 0;font-size:0.88rem;color:var(--text-muted);">
+                  Texte : <em>« Guide d'inscription aux sessions d'été — Les demandes sont ouvertes du 2 mai au 10 juin. Tout dossier incomplet est mis en attente ; toutefois, un justificatif manquant peut être ajouté jusqu'au 15 juin sur présentation d'un accusé de réception. »</em>
+                </p>
+              </div>
+              <span id="eav1-score" class="badge badge-av">Score : 0 / 3</span>
+            </div>
+            <div id="eav1-exos" class="exo-list"></div>
+          </section>
+        </div>
+
+        <nav class="pager-bar no-print">
+          <a href="ecrit-el2.html" class="btn btn-secondary">← Compétence précédente : Écrit EL2</a>
+          <a href="ecrit-av2.html" class="btn btn-primary">Compétence suivante : Écrit AV2 →</a>
+        </nav>
+      </main>
+    </div>
+  </div>
+
+  <script src="../nav.js" data-root="../" data-discipline="camip" data-page="ecrit-av1"></script>
+  <script>
+    (function () {
+      var COMP_ID = 'CAMIP_E_AV1';
+      var STORAGE_KEY = 'calip_coip_validated_v2';
+      var QS = [
+        {
+          q: 'Vous voulez savoir rapidement quel est le thème principal de ce texte : quelle stratégie mobilisez-vous ?',
+          opts: [
+            'La lecture globale (titre et idée générale)',
+            'La recherche d’une exception chiffrée au milieu d’une phrase'
+          ],
+          ok: 0,
+          why: 'La lecture globale permet d’identifier immédiatement le sujet d’ensemble du document (les inscriptions aux sessions d’été).'
+        },
+        {
+          q: 'Vous cherchez uniquement la période d’ouverture des demandes : quelle stratégie utilisez-vous ?',
+          opts: [
+            'La lecture sélective ciblée sur les dates (« du 2 mai au 10 juin »)',
+            'La réécriture complète du texte'
+          ],
+          ok: 0,
+          why: 'La lecture sélective permet de prélever rapidement une information spécifique (ici les dates du 2 mai au 10 juin).'
+        },
+        {
+          q: 'À l’issue d’une lecture détaillée, quelle condition s’applique à un justificatif manquant ?',
+          opts: [
+            'Il peut être ajouté jusqu’au 15 juin si l’on présente un accusé de réception.',
+            'Il est définitivement refusé dès le 2 mai.'
+          ],
+          ok: 0,
+          why: 'La lecture détaillée permet de relever la condition précise : jusqu’au 15 juin avec un accusé de réception.'
+        }
+      ];
+
+      function readValidatedFallback() {
+        try {
+          var raw = localStorage.getItem(STORAGE_KEY);
+          var parsed = raw ? JSON.parse(raw) : [];
+          return Object.prototype.toString.call(parsed) === '[object Array]' ? parsed : [];
+        } catch (e) {
+          return [];
+        }
+      }
+
+      function writeValidatedFallback(list) {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+        } catch (e) {}
+        try {
+          window.dispatchEvent(new CustomEvent('coip:progress-updated', { detail: { validated: list } }));
+        } catch (e) {}
+      }
+
+      function isCompDone() {
+        if (window.COIPNav && typeof window.COIPNav.isValidated === 'function') {
+          return window.COIPNav.isValidated(COMP_ID);
+        }
+        return readValidatedFallback().indexOf(COMP_ID) >= 0;
+      }
+
+      function toggleCompDone() {
+        if (window.COIPNav && typeof window.COIPNav.toggleValidated === 'function') {
+          window.COIPNav.toggleValidated(COMP_ID);
+          return;
+        }
+        var list = readValidatedFallback();
+        var idx = list.indexOf(COMP_ID);
+        if (idx >= 0) list.splice(idx, 1);
+        else list.push(COMP_ID);
+        writeValidatedFallback(list);
+        syncBtn();
+      }
+
+      function ensureFallbackSidebar() {
+        var aside = document.getElementById('coip-sidebar');
+        if (!aside || aside.children.length > 0) return;
+        aside.innerHTML =
+          '<div class="sb-header">' +
+            '<div class="sb-brand-row">' +
+              '<a href="../index.html" class="sb-brand">' +
+                '<div class="sb-logo">COIP</div>' +
+                '<div>' +
+                  '<div class="sb-title">CNFPC · Classe COIP</div>' +
+                  '<div class="sb-subtitle">Portail des disciplines</div>' +
+                '</div>' +
+              '</a>' +
+            '</div>' +
+          '</div>' +
+          '<nav class="sb-nav" aria-label="Navigation COIP">' +
+            '<ul class="sb-list">' +
+              '<li><a href="../index.html" class="sb-home-link"><span>🏠</span><span>Accueil COIP</span></a></li>' +
+              '<li class="sb-section-label">CAMIP — Écrit</li>' +
+              '<li><a href="index.html" class="sb-disc-link"><span>Accueil CAMIP</span></a></li>' +
+              '<li><a href="ecrit-ba1.html" class="sb-comp-link"><span class="sb-comp-code lvl-BA">E·BA</span><span class="sb-comp-title">Écrit BA1</span></a></li>' +
+              '<li><a href="ecrit-ba2.html" class="sb-comp-link"><span class="sb-comp-code lvl-BA">E·BA</span><span class="sb-comp-title">Écrit BA2</span></a></li>' +
+              '<li><a href="ecrit-ba3.html" class="sb-comp-link"><span class="sb-comp-code lvl-BA">E·BA</span><span class="sb-comp-title">Écrit BA3</span></a></li>' +
+              '<li><a href="ecrit-ba4.html" class="sb-comp-link"><span class="sb-comp-code lvl-BA">E·BA</span><span class="sb-comp-title">Écrit BA4</span></a></li>' +
+              '<li><a href="ecrit-el1.html" class="

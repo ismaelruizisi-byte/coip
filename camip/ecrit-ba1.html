@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CAMIP — Écrit BA1 : Comprendre le sens et les informations d'un document | COIP</title>
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+  <div class="coip-layout">
+    <aside id="coip-sidebar"></aside>
+    <div class="coip-main">
+      <header class="coip-mobile-bar no-print">
+        <div class="brand">
+          <span class="sb-logo" style="width:30px;height:30px;font-size:0.7rem;">COIP</span>
+          <span>CAMIP · Écrit BA1</span>
+        </div>
+        <button id="coip-open-sidebar" type="button" class="coip-burger" aria-label="Ouvrir le menu">☰ Menu</button>
+      </header>
+
+      <main class="coip-container">
+        <nav class="breadcrumb no-print" aria-label="Fil d'Ariane">
+          <a href="../index.html">Accueil COIP</a>
+          <span class="sep">›</span>
+          <a href="index.html">CAMIP</a>
+          <span class="sep">›</span>
+          <span class="current">Écrit · BA1 — Comprendre le sens et les informations d'un document</span>
+        </nav>
+
+        <section class="card page-header">
+          <div>
+            <span class="badge badge-ba">Écrit · BA — Base (Obligatoire) · BA1</span>
+            <h1>Comprendre le sens et les informations d'un document</h1>
+            <p>Repérer l'idée générale d'un document écrit (note, affiche, consigne, courrier, formulaire) et prélever les informations concrètes utiles (qui, quoi, où, quand, conditions).</p>
+          </div>
+          <div class="header-actions no-print">
+            <button type="button" class="btn btn-secondary" onclick="window.print()">🖨️ Imprimer</button>
+            <button id="validate-comp-btn" type="button" class="btn btn-primary">✓ Valider Écrit BA1</button>
+          </div>
+        </section>
+
+        <div class="tabs-bar no-print" role="tablist">
+          <button type="button" class="tab-btn is-active" data-tab-target="panel-cours" role="tab">📖 Fiche explicative</button>
+          <button type="button" class="tab-btn" data-tab-target="panel-exos" role="tab">✏️ Exercices interactifs</button>
+        </div>
+
+        <div id="panel-cours" class="tab-panel is-active">
+          <section class="card">
+            <h2>1. L'essentiel à retenir : lire un document avec méthode</h2>
+            <p style="margin-top:0;color:var(--text-muted);">
+              Avant de chercher chaque détail, identifiez <strong>de quoi parle le document</strong> (le sens global), puis relevez les <strong>informations précises</strong> dont vous avez besoin.
+            </p>
+            <div class="grid-3">
+              <div class="callout">
+                <strong>1. Saisir le sens global</strong><br>
+                Lire le titre, l'objet ou l'en-tête pour savoir de quel type de document il s'agit (convocation, consigne, note d'information…).
+              </div>
+              <div class="callout callout-warn">
+                <strong>2. Prélever les repères clés</strong><br>
+                Rechercher les données concrètes : date, heure, lieu, personne à contacter, pièce à apporter ou action à faire.
+              </div>
+              <div class="callout callout-tip">
+                <strong>3. Vérifier les conditions</strong><br>
+                Faire attention aux mots qui limitent ou précisent : <em>« avant le », « uniquement », « obligatoire », « sauf »</em>.
+              </div>
+            </div>
+          </section>
+
+          <section class="card">
+            <h2>2. Exemple de lecture d'une note d'information</h2>
+            <div class="callout" style="margin-bottom:1rem;">
+              <strong>Note d'organisation — Atelier d'accueil</strong><br>
+              Les participants du groupe B sont invités à se présenter en <strong>salle 12</strong> le <strong>mardi 15 avril à 8h30</strong> munis de leur badge et d'un stylo bleu. En cas d'absence, prévenir le secrétariat avant 8h00.
+            </div>
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Question de lecture</th>
+                  <th>Information prélevée dans le document</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Qui est concerné ?</strong></td>
+                  <td>Les participants du groupe B.</td>
+                </tr>
+                <tr>
+                  <td><strong>Quand et où ?</strong></td>
+                  <td>Le mardi 15 avril à 8h30, en salle 12.</td>
+                </tr>
+                <tr>
+                  <td><strong>Que faut-il apporter et quelle est la règle en cas d'absence ?</strong></td>
+                  <td>Le badge et un stylo bleu ; prévenir le secrétariat avant 8h00 en cas d'absence.</td>
+                </tr>
+              </tbody>
+            </table>
+          </section>
+        </div>
+
+        <div id="panel-exos" class="tab-panel">
+          <section class="card">
+            <div class="page-header" style="margin-bottom:1rem;">
+              <div>
+                <h2 style="margin:0;">Exercice : Prélever la bonne information dans le document</h2>
+                <p style="margin:0.2rem 0 0;font-size:0.88rem;color:var(--text-muted);">
+                  Document : <em>« La permanence informatique est ouverte le jeudi de 14h à 16h30 au bâtiment C (bureau 204). L'inscription préalable n'est pas obligatoire, mais il est conseillé d'apporter sa clé USB. »</em>
+                </p>
+              </div>
+              <span id="eba1-score" class="badge badge-ba">Score : 0 / 4</span>
+            </div>
+            <div id="eba1-exos" class="exo-list"></div>
+          </section>
+        </div>
+
+        <nav class="pager-bar no-print">
+          <a href="index.html" class="btn btn-secondary">← Retour à l'accueil CAMIP</a>
+          <a href="ecrit-ba2.html" class="btn btn-primary">Compétence suivante : Écrit BA2 →</a>
+        </nav>
+      </main>
+    </div>
+  </div>
+
+  <script src="../nav.js" data-root="../" data-discipline="camip" data-page="ecrit-ba1"></script>
+  <script>
+    (function () {
+      const COMP_ID = 'CAMIP_E_BA1';
+      const QS = [
+        {
+          q: 'À quel moment a lieu la permanence informatique ?',
+          opts: ['Le jeudi de 14h à 16h30', 'Le mardi matin de 8h30 à 12h'],
+          ok: 0,
+          why: 'Le document indique explicitement : « le jeudi de 14h à 16h30 ».'
+        },
+        {
+          q: 'Où se situe le lieu indiqué ?',
+          opts: ['Bâtiment C, bureau 204', 'Salle 12, bâtiment A'],
+          ok: 0,
+          why: 'L’emplacement mentionné est le bâtiment C, bureau 204.'
+        },
+        {
+          q: 'Faut-il obligatoirement s’inscrire avant de venir ?',
+          opts: ['Non, l’inscription préalable n’est pas obligatoire', 'Oui, l’inscription est obligatoire 48h avant'],
+          ok: 0,
+          why: 'Le texte précise que l’inscription préalable n’est pas obligatoire.'

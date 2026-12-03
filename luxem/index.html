@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LUXEM / LUXIP — Luxembourgeois | COIP</title>
+  <link rel="stylesheet" href="../style.css">
+  <style>
+    .lux-levels-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.9rem;
+    }
+    .lux-lvl-card {
+      padding: 1rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--bg-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+    }
+    .lux-lvl-card h3 {
+      margin: 0;
+      font-size: 0.98rem;
+      color: var(--text-main);
+    }
+    .lux-lvl-card p {
+      margin: 0;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .lux-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+    }
+    .lux-filter-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+    }
+    .lux-filter-btn {
+      padding: 0.42rem 0.8rem;
+      border-radius: 999px;
+      border: 1.5px solid var(--border-strong);
+      background: #ffffff;
+      color: var(--text-main);
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.14s;
+    }
+    .lux-filter-btn:hover {
+      background: var(--bg-subtle);
+    }
+    .lux-filter-btn.is-active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+    .lux-search {
+      min-width: 220px;
+      padding: 0.45rem 0.75rem;
+      border: 1.5px solid var(--border-strong);
+      border-radius: var(--radius);
+      font-size: 0.86rem;
+      background: #ffffff;
+      color: var(--text-main);
+    }
+
+    .lux-comp-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+    }
+    .lux-comp-item {
+      padding: 0.9rem 1rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.9rem;
+    }
+    .lux-comp-item.is-done {
+      border-color: var(--ok-border);
+      background: var(--ok-bg);
+    }
+    .lux-comp-main {
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+      min-width: 0;
+    }
+    .lux-comp-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.45rem;
+    }
+    .lux-comp-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+    .lux-comp-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      flex-shrink: 0;
+    }
+
+    @media (max-width: 860px) {
+      .lux-levels-grid { grid-template-columns: 1fr; }
+      .lux-comp-item { flex-direction: column; align-items: stretch; }
+      .lux-comp-actions { justify-content: flex-end; }
+    }
+  </style>
+</head>
+<body>
+  <div class="coip-layout">
+    <aside id="coip-sidebar"></aside>
+
+    <div class="coip-main">
+      <header class="coip-mobile-bar no-print">
+        <div class="brand">
+          <span class="sb-logo" style="width:30px;height:30px;font-size:0.7rem;">COIP</span>
+          <span>LUXEM · Accueil</span>
+        </div>
+        <button id="coip-open-sidebar" type="button" class="coip-burger" aria-label="Ouvrir le menu">☰ Menu</button>
+      </header>
+
+      <main class="coip-container">
+        <nav class="breadcrumb no-print" aria-label="Fil d'Ariane">
+          <a href="../index.html">Accueil COIP</a>
+          <span class="sep">›</span>
+          <span class="current">LUXEM / LUXIP — Luxembourgeois</span>
+        </nav>
+
+        <!-- Présentation du cours LUXEM / LUXIP -->
+        <section class="card page-header">
+          <div>
+            <span class="badge badge-ba">LUXEM / LUXIP · LU1 - FN</span>
+            <h1>Luxembourgeois (LUXEM)</h1>
+            <p>Comprendre et utiliser des expressions familières et quotidiennes, formules de politesse, présentations, questions simples, descriptions, lectures courtes et rédaction de messages simples.</p>
+          </div>
+          <div class="header-actions no-print">
+            <button type="button" class="btn btn-secondary" onclick="window.print()">🖨️ Imprimer</button>
+            <a href="ba1.html" class="btn btn-primary">Commencer LU1 - FN →</a>
+          </div>
+        </section>
+
+        <!-- Synthèse par niveau -->
+        <section class="card">
+          <h2>Repères par niveau (LU1 - FN)</h2>
+          <div class="lux-levels-grid">
+            <div class="lux-lvl-card">
+              <span class="badge badge-ba">BA — Base</span>
+              <h3>6 compétences</h3>
+              <p>Expressions familières, besoins concrets, formules de politesse, présentations, questions simples et communication lente et claire.</p>
+            </div>
+            <div class="lux-lvl-card">
+              <span class="badge badge-el">EL — Élémentaire</span>
+              <h3>2 compétences</h3>
+              <p>Décrire personnes, conditions de vie et situation professionnelle ; lire et comprendre notes, textes courts et petites annonces.</p>
+            </div>
+            <div class="lux-lvl-card">
+              <span class="badge badge-av">AV — Avancé</span>
+              <h3>1 compétence</h3>
+              <p>Rédiger de façon compréhensible une courte note ou un message.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Liste interactive des compétences -->
+        <section class="card">
+          <div class="page-header" style="margin-bottom:0.85rem;">
+            <div>
+              <h2 style="margin:0;">Compétences LUXEM</h2>
+              <p style="margin:0.2rem 0 0;font-size:0.88rem;color:var(--text-muted);">
+                Progression LUXEM : <strong id="lux-prog-label">0 / 9 validées</strong>
+              </p>
+            </div>
+          </div>
+
+          <div class="lux-toolbar no-print">
+            <div class="lux-filter-group" role="group" aria-label="Filtrer par niveau">
+              <button type="button" class="lux-filter-btn is-active" data-lux-filter="ALL">Tous (9)</button>
+              <button type="button" class="lux-filter-btn" data-lux-filter="BA">BA (6)</button>
+              <button type="button" class="lux-filter-btn" data-lux-filter="EL">EL (2)</button>
+              <button type="button" class="lux-filter-btn" data-lux-filter="AV">AV (1)</button>
+            </div>
+            <input id="lux-search-input" type="search" class="lux-search" placeholder="Rechercher une compétence..." aria-label="Rechercher une compétence LUXEM">
+          </div>
+
+          <div id="lux-comp-list" class="lux-comp-list"></div>
+        </section>
+
+        <nav class="pager-bar no-print">
+          <a href="../index.html" class="btn btn-secondary">← Retour à l'accueil COIP</a>
+          <a href="ba1.html" class="btn btn-primary">Ouvrir la première fiche : BA1 →</a>
+        </nav>
+      </main>
+    </div>
+  </div>
+
+  <script src="../nav.js" data-root="../" data-discipline="luxem" data-page="index"></script>
+  <script>
+    (function () {
+      const ITEMS = [
+        { id: 'LUXEM_BA1', code: 'BA1', level: 'BA', slug: 'ba1', title: 'Comprendre et utiliser des expressions (mots isolés et phrases simples) familières, quotidiennes et relatives à tout ce qui concerne l’apprenant de près' },
+        { id: 'LUXEM_BA2', code: 'BA2', level: 'BA', slug: 'ba2', title: 'Arriver à formuler une série d’énoncés très simples visant à satisfaire des besoins concrets' },
+        { id: 'LUXEM_BA3', code: 'BA3', level: 'BA', slug: 'ba3', title: 'Maîtriser les formules de politesse' },
+        { id: 'LUXEM_BA4', code: 'BA4', level: 'BA', slug: 'ba4', title: 'Se présenter ou présenter quelqu’un de façon simple' },
+        { id: 'LUXEM_BA5', code: 'BA5', level: 'BA', slug: 'ba5', title: 'Poser et répondre à des questions simples' },
+        { id: 'LUXEM_BA6', code: 'BA6', level: 'BA', slug: 'ba6', title: 'Communiquer de façon simple (débit lent et clair)' },
+        { id: 'LUXEM_EL1', code: 'EL1', level: 'EL', slug: 'el1', title: 'Décrire des personnes, ses conditions de vie et sa situation professionnelle' },
+        { id: 'LUXEM_EL2', code: 'EL2', level: 'EL', slug: 'el2', title: 'Lire et comprendre une courte note, un texte court et simple, une petite annonce' },
+        { id: 'LUXEM_AV1', code: 'AV1', level: 'AV', slug: 'av1', title: 'Rédiger d’une façon compréhensible une courte note, un message' }
+      ];
+
+      let currentFilter = 'ALL';
+      let currentQuery = '';
+
+      function badgeClass(level) {
+        if (level === 'EL') return 'badge-el';
+        if (level === 'AV') return 'badge-av';
+        return 'badge-ba';
+      }
+
+      function renderList() {
+        const container = document.getElementById('lux-comp-list');
+        if (!container) return;
+
+        const validated = new Set(window.COIPNav ? window.COIPNav.getValidated() : []);
+        const doneCount = ITEMS.filter(function (item) { return validated.has(item.id); }).length;
+        const progLabel = document.getElementById('lux-prog-label');
+        if (progLabel) progLabel.textContent = doneCount + ' / ' + ITEMS.length + ' validées';
+
+        const q = currentQuery.trim().toLowerCase();
+        const filtered = ITEMS.filter(function (item) {
+          const matchLvl = currentFilter === 'ALL' || item.level === currentFilter;
+          const matchTxt = !q || item.title.toLowerCase().includes(q) || item.code.toLowerCase().includes(q);
+          return matchLvl && matchTxt;
+        });
+
+        if (!filtered.length) {
+          container.innerHTML = '<p style="margin:0;color:var(--text-muted);font-size:0.9rem;">Aucune compétence ne correspond à ce filtre.</p>';
+          return;
+        }
+
+        container.innerHTML = filtered.map(function (item) {
+          const isDone = validated.has(item.id);
+          return `
+            <div class="lux-comp-item ${isDone ? 'is-done' : ''}">
+              <div class="lux-comp-main">
+                <div class="lux-comp-top">
+                  <span class="badge ${badgeClass(item.level)}">${item.code}</span>
+                  ${isDone ? '<span class="badge" style="background:var(--ok-bg);color:#065f46;border-color:var(--ok-border);">✓ Validée</span>' : ''}
+                </div>
+                <div class="lux-comp-title">${item.title}</div>
+              </div>
+              <div class="lux-comp-actions no-print">
+                <button type="button" class="btn btn-secondary" data-toggle-id="${item.id}">${isDone ? 'Annuler' : '✓ Valider'}</button>
+                <a href="${item.slug}.html" class="btn btn-primary">Ouvrir →</a>
+              </div>
+            </div>`;
+        }).join('');
+
+        container.querySelectorAll('[data-toggle-id]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            if (window.COIPNav) window.COIPNav.toggleValidated(btn.dataset.toggleId);
+          });
+        });
+      }
+
+      document.addEventListener('DOMContentLoaded', function () {
+        document.querySelectorAll('[data-lux-filter]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            currentFilter = btn.dataset.luxFilter;
+            document.querySelectorAll('[data-lux-filter]').forEach(function (b) {
+              b.classList.toggle('is-active', b === btn);
+            });
+            renderList();
+          });
+        });
+
+        const searchInput = document.getElementById('lux-search-input');
+        if (searchInput) {
+          searchInput.addEventListener('input', function () {
+            currentQuery = searchInput.value;
+            renderList();
+          });
+        }
+
+        renderList();
+      });
+
+      window.addEventListener('coip:progress-updated', renderList);
+    })();
+  </script>
+</body>
+</html>

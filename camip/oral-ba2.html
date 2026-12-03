@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CAMIP — Oral BA2 : Comprendre des consignes ou des énoncés simples | COIP</title>
+  <link rel="stylesheet" href="../style.css">
+  <style>
+    .steps-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.85rem; margin-top: 0.5rem; }
+    .step-card { padding: 1rem; border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg-subtle); display: flex; flex-direction: column; gap: 0.35rem; }
+    .step-num { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 8px; background: var(--ba-bg); color: var(--ba); font-weight: 900; font-size: 0.85rem; }
+    .step-card h3 { margin: 0; font-size: 0.98rem; color: var(--text-main); }
+    .step-card p { margin: 0; font-size: 0.85rem; color: var(--text-muted); }
+    .consigne-card { padding: 0.9rem 1rem; border: 1px solid var(--border); border-radius: var(--radius); background: #fff; display: flex; flex-direction: column; gap: 0.45rem; }
+    .consigne-ctx { font-size: 0.78rem; font-weight: 800; color: var(--ba); text-transform: uppercase; letter-spacing: 0.03em; }
+    .consigne-txt { font-size: 0.95rem; font-weight: 700; color: var(--text-main); }
+    .choices-row { display: flex; flex-wrap: wrap; gap: 0.45rem; }
+    .choice-btn { padding: 0.4rem 0.75rem; border-radius: 8px; border: 1.5px solid var(--border-strong); background: #fff; color: var(--text-main); font-size: 0.84rem; font-weight: 700; transition: all 0.14s; }
+    .choice-btn:hover { background: var(--ba-bg); border-color: var(--ba-border); }
+    .choice-btn.is-ok { background: var(--ok-bg); border-color: var(--ok); color: #065f46; }
+    .choice-btn.is-err { background: var(--err-bg); border-color: var(--err); color: #991b1b; }
+    @media (max-width: 820px) { .steps-grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <div class="coip-layout">
+    <aside id="coip-sidebar"></aside>
+    <div class="coip-main">
+      <header class="coip-mobile-bar no-print">
+        <div class="brand">
+          <span class="sb-logo" style="width:30px;height:30px;font-size:0.7rem;">COIP</span>
+          <span>CAMIP · Oral BA2</span>
+        </div>
+        <button id="coip-open-sidebar" type="button" class="coip-burger" aria-label="Ouvrir le menu">☰ Menu</button>
+      </header>
+
+      <main class="coip-container">
+        <nav class="breadcrumb no-print" aria-label="Fil d'Ariane">
+          <a href="../index.html">Accueil COIP</a>
+          <span class="sep">›</span>
+          <a href="index.html">CAMIP</a>
+          <span class="sep">›</span>
+          <span class="current">Oral · BA2 — Comprendre des consignes ou des énoncés simples</span>
+        </nav>
+
+        <section class="card page-header">
+          <div>
+            <span class="badge badge-ba">Oral · BA — Base (Obligatoire) · BA2</span>
+            <h1>Comprendre des consignes ou des énoncés simples</h1>
+            <p>Repérer le verbe d'action, les éléments clés (lieu, outil, quantité, moment) et l'ordre d'exécution dans un message oral court et direct.</p>
+          </div>
+          <div class="header-actions no-print">
+            <button type="button" class="btn btn-secondary" onclick="window.print()">🖨️ Imprimer cette fiche</button>
+            <button id="validate-comp-btn" type="button" class="btn btn-primary">✓ Valider Oral BA2</button>
+          </div>
+        </section>
+
+        <div class="tabs-bar no-print" role="tablist">
+          <button type="button" class="tab-btn is-active" data-tab-target="panel-cours" role="tab">📖 Fiche explicative</button>
+          <button type="button" class="tab-btn" data-tab-target="panel-exos" role="tab">✏️ Exercices interactifs</button>
+        </div>
+
+        <div id="panel-cours" class="tab-panel is-active">
+          <section class="card">
+            <h2>1. L'essentiel à retenir : décoder une consigne simple à l'oral</h2>
+            <p style="margin-top:0;color:var(--text-muted);">
+              Une consigne ou un énoncé simple dit <strong>ce qu'il faut faire</strong> et donne les repères indispensables pour agir correctement du premier coup.
+            </p>
+            <div class="steps-grid">
+              <div class="step-card">
+                <span class="step-num">1</span>
+                <h3>Repérer l'action (le verbe)</h3>
+                <p>Identifier ce qu'il faut faire : <em>ranger, vérifier, ouvrir, noter, appeler, attendre</em>.</p>
+              </div>
+              <div class="step-card">
+                <span class="step-num">2</span>
+                <h3>Relever les précisions utiles</h3>
+                <p>Noter l'objet concerné, l'endroit, le nombre ou l'heure : <em>« les dossiers bleus », « sur l'étagère du bas », « à 10h »</em>.</p>
+              </div>
+              <div class="step-card">
+                <span class="step-num">3</span>
+                <h3>Respecter l'ordre donné</h3>
+                <p>Suivre les actions dans l'ordre où elles sont énoncées, surtout avec <em>« d'abord », « puis », « avant de »</em>.</p>
+              </div>
+            </div>
+            <div class="callout callout-tip" style="margin-top:1rem;">
+              <strong>Astuce pratique :</strong> si une consigne comporte deux actions courtes, répétez-vous mentalement les deux mots clés avant de commencer.
+            </div>
+          </section>
+
+          <section class="card">
+            <h2>2. Exemples d'énoncés simples et de ce qu'il faut retenir</h2>
+            <div style="overflow-x:auto;">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Énoncé entendu</th>
+                    <th>Action principale</th>
+                    <th>Information clé à retenir</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><em>« Range les outils propres dans l'armoire à gauche. »</em></td>
+                    <td>Ranger</td>
+                    <td>Uniquement les outils <strong>propres</strong>, dans l'armoire <strong>à gauche</strong>.</td>
+                  </tr>
+                  <tr>
+                    <td><em>« Ferme la fenêtre avant de quitter la salle. »</em></td>
+                    <td>Fermer</td>
+                    <td>La <strong>fenêtre</strong>, <strong>avant de partir</strong>.</td>
+                  </tr>
+                  <tr>
+                    <td><em>« Préviens-moi dès que le colis arrive. »</em></td>
+                    <td>Prévenir</td>
+                    <td>Dès l'<strong>arrivée du colis</strong>.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+
+        <div id="panel-exos" class="tab-panel">
+          <section class="card">
+            <div class="page-header" style="margin-bottom:1rem;">
+              <div>
+                <h2 style="margin:0;">Exercice 1 : Identifier l'action attendue</h2>
+                <p style="margin:0.2rem 0 0;font-size:0.88rem;color:var(--text-muted);">Choisissez ce que demande exactement chaque énoncé simple.</p>
+              </div>
+              <span id="oba2-ex1-score" class="badge badge-ba">Score : 0 / 4</span>
+            </div>
+            <div class="exo-list" id="oba2-ex1-container"></div>
+          </section>
+
+          <section class="card">
+            <div class="page-header" style="margin-bottom:1rem;">
+              <div>
+                <h2 style="margin:0;">Exercice 2 : Repérer le détail précis de la consigne</h2>
+                <p style="margin:0.2rem 0 0;font-size:0.88rem;color:var(--text-muted);">Sélectionnez la bonne précision pour éviter toute erreur d'exécution.</p>
+              </div>
+              <span id="oba2-ex2-score" class="badge badge-ba">Score : 0 / 3</span>
+            </div>
+            <div class="exo-list" id="oba2-ex2-container"></div>
+          </section>
+        </div>
+
+        <nav class="pager-bar no-print">
+          <a href="oral-ba1.html" class="btn btn-secondary">← Compétence précédente : Oral BA1</a>
+          <a href="oral-ba3.html" class="btn btn-primary">Compétence suivante : Oral BA3 →</a>
+        </nav>
+      </main>
+    </div>
+  </div>
+
+  <script src="../nav.js" data-root="../" data-discipline="camip" data-page="oral-ba2"></script>
+  <script>
+    (function () {
+      const COMP_ID = 'CAMIP_O_BA2';
+
+      function updateValidateBtn() {
+        const btn = document.getElementById('validate-comp-btn');
+        if (!btn || !window.COIPNav) return;
+        const done = window.COIPNav.isValidated(COMP_ID);
+        btn.className = 'btn ' + (done ? 'btn-success' : 'btn-primary');
+        btn.textContent = done ? '✓ Compétence Oral BA2 validée' : '✓ Valider Oral BA2';
+      }
+
+      const EX1_ITEMS = [
+        {
+          ctx: 'Réserve',
+          txt: '« Dépose les cartons vides près de la porte. »',
+          options: ['Déposer les cartons vides près de la porte', 'Jeter tous les cartons immédiatement', 'Ranger les cartons pleins en hauteur'],
+          ans: 0,
+          why: 'La consigne demande de déposer les cartons vides près de la porte.'
+        },
+        {
+          ctx: 'Accueil',
+          txt: '« Demande à la personne d’attendre deux minutes sur le banc. »',
+          options: ['Lui proposer un café puis la raccompagner', 'Lui demander d’attendre deux minutes sur le banc', 'Lui dire de revenir demain'],
+          ans: 1,
+          why: 'L’action attendue est d’inviter la personne à patienter deux minutes sur le banc.'
+        },
+        {
+          ctx: 'Atelier',
+          txt: '« Éteins la lampe de ton poste avant de partir en pause. »',
+          options: ['Allumer la lampe en revenant de pause', 'Éteindre la lampe avant de partir en pause', 'Déplacer la lampe sur un autre poste'],
+          ans: 1,
+          why: 'Il faut éteindre la lampe de son poste juste avant la pause.'
+        },
+        {
+          ctx: 'Bureau',
+          txt: '« Pose la feuille signée sur le bureau de la responsable. »',
+          options: ['Garder la feuille dans son sac', 'Agrafer la feuille à un autre dossier', 'Poser la feuille signée sur le bureau de la responsable'],
+          ans: 2,
+          why: 'L’énoncé indique clairement où poser la feuille signée.'
+        }
+      ];
+
+      const EX2_ITEMS = [
+        {
+          ctx: 'Énoncé 1',
+          txt: '« Prends uniquement les gants de taille M dans le tiroir du haut. »',
+          options: ['Taille M, tiroir du haut', 'Taille L, tiroir du bas', 'Toutes les tailles, sur la table'],
+          ans: 0,
+          why: 'Les repères exacts sont la taille M et le tiroir du haut.'
+        },
+        {
+          ctx: 'Énoncé 2',
+          txt: '« Relis ton texte une fois puis imprime-le. »',
+          options: ['Imprimer d’abord puis relire', 'Relire une fois puis imprimer', 'Relire trois fois sans imprimer'],
+          ans: 1,
+          why: 'L’ordre chronologique est : relire une fois, ensuite imprimer.'
+        },
+        {
+          ctx: 'Énoncé 3',
+          txt: '« Appelle le secrétariat avant 11h30. »',
+          options: ['Après midi', 'Avant 11h30', 'À 14h00'],
+          ans: 1,
+          why: 'La limite horaire indiquée est avant 11h30.'
+        }
+      ];
+
+      function renderQcmBlock(containerId, scoreId, prefix, items, totalLabel) {
+        const container = document.getElementById(containerId);
+        if (!container) return;
+        const state = new Array(items.length).fill(null);
+
+        container.innerHTML = items.map(function (it, idx) {
+          return `<div class="consigne-card">
+            <span class="consigne-ctx">${idx + 1}. ${it.ctx}</span>
+            <div class="consigne-txt">${it.txt}</div>
+            <div class="choices-row">
+              ${it.options.map(function (opt, oIdx) {
+                return `<button type="button" class="choice-btn" data-q="${idx}" data-o="${oIdx}">${opt}</button>`;
+              }).join('')}
+            </div>
+            <div class="exo-feedback" id="${prefix}-fb-${idx}"></div>
+          </div>`;
+        }).join('');
+
+        container.querySelectorAll('[data-q]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            const qIdx = parseInt(btn.dataset.q, 10);
+            const oIdx = parseInt(btn.dataset.o, 10);
+            const ok = oIdx === items[qIdx].ans;
+            state[qIdx] = ok;
+
+            container.querySelectorAll('[data-q="' + qIdx + '"]').forEach(function (b) {
+              b.classList.remove('is-ok', 'is-err');
+            });
+            btn.classList.add(ok ? 'is-ok' : 'is-err');
+
+            const fb = document.getElementById(prefix + '-fb-' + qIdx);
+            fb.className = 'exo-feedback ' + (ok ? 'is-ok' : 'is-err');
+            fb.textContent = (ok ? '✓ ' : '✗ ') + items[qIdx].why;
+
+            const score = state.filter(Boolean).length;
+            document.getElementById(scoreId).textContent = 'Score : ' + score + ' / ' + totalLabel;
+          });
+        });
+      }
+
+      document.addEventListener('DOMContentLoaded', function () {
+        updateValidateBtn();
+        const vBtn = document.getElementById('validate-comp-btn');
+        if (vBtn) vBtn.addEventListener('click', function () { if (window.COIPNav) window.COIPNav.toggleValidated(COMP_ID); });
+        renderQcmBlock('oba2-ex1-container', 'oba2-ex1-score', 'oba2-e1', EX1_ITEMS, EX1_ITEMS.length);
+        renderQcmBlock('oba2-ex2-container', 'oba2-ex2-score', 'oba2-e2', EX2_ITEMS, EX2_ITEMS.length);
+      });
+
+      window.addEventListener('coip:progress-updated', updateValidateBtn);
+    })();
+  </script>
+</body>
+</html>

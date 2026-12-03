@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CAMIP — Écrit BA3 : Employer un vocabulaire adéquat | COIP</title>
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+  <div class="coip-layout">
+    <aside id="coip-sidebar"></aside>
+    <div class="coip-main">
+      <header class="coip-mobile-bar no-print">
+        <div class="brand">
+          <span class="sb-logo" style="width:30px;height:30px;font-size:0.7rem;">COIP</span>
+          <span>CAMIP · Écrit BA3</span>
+        </div>
+        <button id="coip-open-sidebar" type="button" class="coip-burger" aria-label="Ouvrir le menu">☰ Menu</button>
+      </header>
+
+      <main class="coip-container">
+        <nav class="breadcrumb no-print" aria-label="Fil d'Ariane">
+          <a href="../index.html">Accueil COIP</a>
+          <span class="sep">›</span>
+          <a href="index.html">CAMIP</a>
+          <span class="sep">›</span>
+          <span class="current">Écrit · BA3 — Employer un vocabulaire adéquat</span>
+        </nav>
+
+        <section class="card page-header">
+          <div>
+            <span class="badge badge-ba">Écrit · BA — Base (Obligatoire) · BA3</span>
+            <h1>Employer un vocabulaire adéquat</h1>
+            <p>Choisir à l'écrit des mots précis, compréhensibles et adaptés au contexte (situation professionnelle, scolaire ou quotidienne) ainsi qu'au destinataire.</p>
+          </div>
+          <div class="header-actions no-print">
+            <button type="button" class="btn btn-secondary" onclick="window.print()">🖨️ Imprimer</button>
+            <button id="validate-comp-btn" type="button" class="btn btn-primary">✓ Valider Écrit BA3</button>
+          </div>
+        </section>
+
+        <div class="tabs-bar no-print" role="tablist">
+          <button type="button" class="tab-btn is-active" data-tab-target="panel-cours" role="tab">📖 Fiche explicative</button>
+          <button type="button" class="tab-btn" data-tab-target="panel-exos" role="tab">✏️ Exercices interactifs</button>
+        </div>
+
+        <div id="panel-cours" class="tab-panel is-active">
+          <section class="card">
+            <h2>1. L'essentiel à retenir : choisir le mot juste à l'écrit</h2>
+            <p style="margin-top:0;color:var(--text-muted);">
+              Un vocabulaire adéquat évite les malentendus : il remplace les termes vagues (<em>« truc », « machin », « faire »</em>) ou le langage trop familier par des mots clairs et convenables.
+            </p>
+            <div class="grid-3">
+              <div class="callout">
+                <strong>1. Éviter les mots vagues</strong><br>
+                Préciser l'action ou l'objet : <em>« transmettre un document », « vérifier le stock », « reporter un rendez-vous »</em> plutôt que <em>« faire un truc »</em>.
+              </div>
+              <div class="callout callout-warn">
+                <strong>2. Adapter le registre</strong><br>
+                Dans un message professionnel ou administratif, éviter l'argot, les abréviations SMS (<em>« stp », « bjr », « tkt »</em>) et les expressions familières.
+              </div>
+              <div class="callout callout-tip">
+                <strong>3. Vérifier le sens exact</strong><br>
+                S'assurer que le mot choisi correspond bien à l'idée voulue (ex. <em>« informer »</em> vs <em>« demander »</em>, <em>« confirmer »</em> vs <em>« annuler »</em>).
+              </div>
+            </div>
+          </section>
+
+          <section class="card">
+            <h2>2. Exemples de choix lexical selon le contexte écrit</h2>
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Formulation peu adaptée ou vague</th>
+                  <th>Vocabulaire adéquat à l'écrit</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><em>« J'ai mis le truc sur le bureau. »</em></td>
+                  <td><em>« J'ai déposé le dossier signé sur le bureau. »</em></td>
+                </tr>
+                <tr>
+                  <td><em>« Bjr, je pourrai pas venir demain stp. »</em></td>
+                  <td><em>« Bonjour, je ne pourrai pas être présent(e) demain matin. »</em></td>
+                </tr>
+                <tr>
+                  <td><em>« J'ai changé l'heure du truc. »</em></td>
+                  <td><em>« J'ai reporté la réunion à 15h00. »</em></td>
+                </tr>
+              </tbody>
+            </table>
+          </section>
+        </div>
+
+        <div id="panel-exos" class="tab-panel">
+          <section class="card">
+            <div class="page-header" style="margin-bottom:1rem;">
+              <div>
+                <h2 style="margin:0;">Exercice : Sélectionner le vocabulaire adéquat</h2>
+                <p style="margin:0.2rem 0 0;font-size:0.88rem;color:var(--text-muted);">Choisissez la formulation la plus précise et la mieux adaptée au contexte écrit.</p>
+              </div>
+              <span id="eba3-score" class="badge badge-ba">Score : 0 / 4</span>
+            </div>
+            <div id="eba3-exos" class="exo-list"></div>
+          </section>
+        </div>
+
+        <nav class="pager-bar no-print">
+          <a href="ecrit-ba2.html" class="btn btn-secondary">← Compétence précédente : Écrit BA2</a>
+          <a href="ecrit-ba4.html" class="btn btn-primary">Compétence suivante : Écrit BA4 →</a>
+        </nav>
+      </main>
+    </div>
+  </div>
+
+  <script src="../nav.js" data-root="../" data-discipline="camip" data-page="ecrit-ba3"></script>
+  <script>
+    (function () {
+      const COMP_ID = 'CAMIP_E_BA3';
+      const QS = [
+        {
+          q: 'Dans un courriel à un responsable, vous indiquez que vous avez envoyé le rapport demandé.',
+          opts: [
+            '« Je vous ai transmis le rapport demandé ce matin. »',
+            '« J’ai balancé le truc ce matin. »'
+          ],
+          ok: 0,
+          why: '« Transmis » et « rapport » sont précis et adaptés à un contexte professionnel.'
+        },
+        {
+          q: 'Vous précisez qu’un rendez-vous est déplacé à une date ultérieure.',
+          opts: [
+            '« Le rendez-vous a été reporté à vendredi prochain. »',
+            '« Le rendez-vous a été bougé à vendredi. »'
+          ],
+          ok: 0,
+          why: '« Reporté » est le terme exact pour indiquer qu’un rendez-vous est remis à plus tard.'
+        },
+        {
+          q: 'Vous rédigez une demande de renseignement claire et soignée.',
+          opts: [
+            '« Pourriez-vous me préciser les horaires d’ouverture ? »',
+            '« C’est quoi les heures svp ? »'
+          ],
+          ok: 0,
+          why: 'La phrase évite les abréviations familières et utilise un vocabulaire poli et précis.'
+        },
+        {
+          q: 'Vous indiquez que vous avez vérifié les quantités avant l’expédition.',
+          opts: [
+            '« J’ai contrôlé les quantités avant l’expédition. »',
+            '« J’ai regardé vite fait les machins. »'
+          ],
+          ok: 0,
+          why: '« Contrôlé », « quantités » et « expédition » expriment l’action avec exactitude.'
+        }
+      ];
+
+      function syncBtn() {
+        const b = document.getElementById('validate-comp-btn');
+        if (!b || !window.COIPNav) return;
+        const done = window.COIPNav.isValidated(COMP_ID);
+        b.className = 'btn ' + (done ? 'btn-success' : 'btn-primary');
+        b.textContent = done ? '✓ Compétence Écrit BA3 validée' : '✓ Valider Écrit BA3';
+      }
+
+      function initExos() {
+        const box = document.getElementById('eba3-exos');
+        if (!box) return;
+        const res = new Array(QS.length).fill(null);
+        box.innerHTML = QS.map(function (item, i) {
+          return '<div class="exo-item"><strong>' + (i + 1) + '. ' + item.q + '</strong><div class="exo-row">' +
+            item.opts.map(function (o, j) {
+              return '<button type="button" class="btn btn-secondary btn-sm" data-i="' + i + '" data-j="' + j + '">' + o + '</button>';
+            }).join('') +
+            '</div><div class="exo-feedback" id="eba3-fb-' + i + '"></div></div>';
+        }).join('');
+
+        box.querySelectorAll('[data-i]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            const i = parseInt(btn.dataset.i, 10);
+            const j = parseInt(btn.dataset.j, 10);
+            const ok = j === QS[i].ok;
+            res[i] = ok;
+            const fb = document.getElementById('eba3-fb-' + i);
+            fb.className = 'exo-feedback ' + (ok ? 'is-ok' : 'is-err');
+            fb.textContent = (ok ? '✓ ' : '✗ ') + QS[i].why;
+            document.getElementById('eba3-score').textContent = 'Score : ' + res.filter(Boolean).length + ' / ' + QS.length;
+          });
+        });
+      }
+
+      document.addEventListener('DOMContentLoaded', function () {
+        syncBtn();
+        const vb = document.getElementById('validate-comp-btn');
+        if (vb) vb.addEventListener('click', function () { if (window.COIPNav) window.COIPNav.toggleValidated(COMP_ID); });
+        initExos();
+      });
+
+      window.addEventListener('coip:progress-updated', syncBtn);
+    })();
+  </script>
+</body>
+</html>

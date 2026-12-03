@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CAMIP — Oral BA7 : Reformuler une situation | COIP</title>
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+  <div class="coip-layout">
+    <aside id="coip-sidebar"></aside>
+    <div class="coip-main">
+      <header class="coip-mobile-bar no-print">
+        <div class="brand">
+          <span class="sb-logo" style="width:30px;height:30px;font-size:0.7rem;">COIP</span>
+          <span>CAMIP · Oral BA7</span>
+        </div>
+        <button id="coip-open-sidebar" type="button" class="coip-burger" aria-label="Ouvrir le menu">☰ Menu</button>
+      </header>
+
+      <main class="coip-container">
+        <nav class="breadcrumb no-print" aria-label="Fil d'Ariane">
+          <a href="../index.html">Accueil COIP</a>
+          <span class="sep">›</span>
+          <a href="index.html">CAMIP</a>
+          <span class="sep">›</span>
+          <span class="current">Oral · BA7 — Reformuler une situation</span>
+        </nav>
+
+        <section class="card page-header">
+          <div>
+            <span class="badge badge-ba">Oral · BA — Base (Obligatoire) · BA7</span>
+            <h1>Reformuler une situation</h1>
+            <p>Dire avec ses propres mots ce qui se passe ou ce qu'il vient de se produire de manière concise, fidèle aux faits et compréhensible par l'interlocuteur.</p>
+          </div>
+          <div class="header-actions no-print">
+            <button type="button" class="btn btn-secondary" onclick="window.print()">🖨️ Imprimer</button>
+            <button id="validate-comp-btn" type="button" class="btn btn-primary">✓ Valider Oral BA7</button>
+          </div>
+        </section>
+
+        <div class="tabs-bar no-print" role="tablist">
+          <button type="button" class="tab-btn is-active" data-tab-target="panel-cours" role="tab">📖 Fiche explicative</button>
+          <button type="button" class="tab-btn" data-tab-target="panel-exos" role="tab">✏️ Exercices interactifs</button>
+        </div>
+
+        <div id="panel-cours" class="tab-panel is-active">
+          <section class="card">
+            <h2>1. L'essentiel à retenir</h2>
+            <p style="margin-top:0;color:var(--text-muted);">Reformuler une situation, c'est résumer ou exprimer autrement ce qui a été vu, entendu ou constaté en gardant le sens exact et les repères utiles (qui, quoi, où, quand).</p>
+            <div class="grid-3">
+              <div class="callout"><strong>1. Rester fidèle aux faits</strong><br>Dire ce qui s'est réellement passé sans inventer ni exagérer.</div>
+              <div class="callout callout-warn"><strong>2. Aller à l'essentiel</strong><br>Utiliser des phrases courtes avec ses propres mots.</div>
+              <div class="callout callout-tip"><strong>3. Confirmer le sens</strong><br><em>« Donc si je résume, la salle 3 est fermée et le groupe va en salle 2. »</em></div>
+            </div>
+          </section>
+
+          <section class="card">
+            <h2>2. Exemples de reformulation</h2>
+            <table class="data-table">
+              <thead><tr><th>Situation</th><th>Reformulation claire</th></tr></thead>
+              <tbody>
+                <tr><td>La livraison prévue à 9h aura 30 minutes de retard à cause de la circulation.</td><td><em>« Donc la livraison arrivera vers 9h30 à cause de la circulation. »</em></td></tr>
+                <tr><td>Un camarade a fini la saisie mais n'a pas encore imprimé le document.</td><td><em>« Tu as fini la saisie, il reste seulement l'impression. »</em></td></tr>
+              </tbody>
+            </table>
+          </section>
+        </div>
+
+        <div id="panel-exos" class="tab-panel">
+          <section class="card">
+            <div class="page-header" style="margin-bottom:1rem;">
+              <div><h2 style="margin:0;">Exercice : Choisir la reformulation fidèle</h2></div>
+              <span id="oba7-score" class="badge badge-ba">Score : 0 / 3</span>
+            </div>
+            <div id="oba7-exos" class="exo-list"></div>
+          </section>
+        </div>
+
+        <nav class="pager-bar no-print">
+          <a href="oral-ba6.html" class="btn btn-secondary">← Compétence précédente : Oral BA6</a>
+          <a href="oral-ba8.html" class="btn btn-primary">Compétence suivante : Oral BA8 →</a>
+        </nav>
+      </main>
+    </div>
+  </div>
+
+  <script src="../nav.js" data-root="../" data-discipline="camip" data-page="oral-ba7"></script>
+  <script>
+    (function () {
+      const COMP_ID = 'CAMIP_O_BA7';
+      const QS = [
+        { q: 'L’évaluation de mardi est reportée à jeudi matin dans la même salle.', opts: ['« L’évaluation est déplacée à jeudi matin dans la même salle. »', '« L’évaluation est annulée. »'], ok: 0, why: 'Reprend fidèlement le nouveau moment et le lieu.' },
+        { q: 'L’atelier ferme à 16h30 aujourd’hui au lieu de 17h.', opts: ['« Aujourd’hui, l’atelier ferme à 16h30 au lieu de 17h. »', '« L’atelier est fermé toute la journée. »'], ok: 0, why: 'Garde l’horaire exact sans modifier la situation.' },
+        { q: 'Deux postes sur six sont pris ; quatre sont libres.', opts: ['« Deux postes sont occupés et quatre sont libres. »', '« Tous les postes sont pris. »'], ok: 0, why: 'Résume fidèlement les quantités.' }
+      ];
+
+      function syncBtn() {
+        const b = document.getElementById('validate-comp-btn');
+        if (!b || !window.COIPNav) return;
+        const done = window.COIPNav.isValidated(COMP_ID);
+        b.className = 'btn ' + (done ? 'btn-success' : 'btn-primary');
+        b.textContent = done ? '✓ Compétence Oral BA7 validée' : '✓ Valider Oral BA7';
+      }
+
+      function initExos() {
+        const box = document.getElementById('oba7-exos');
+        if (!box) return;
+        const res = [null, null, null];
+        box.innerHTML = QS.map(function (item, i) {
+          return '<div class="exo-item"><strong>' + (i + 1) + '. ' + item.q + '</strong><div class="exo-row">' +
+            item.opts.map(function (o, j) { return '<button type="button" class="btn btn-secondary btn-sm" data-i="' + i + '" data-j="' + j + '">' + o + '</button>'; }).join('') +
+            '</div><div class="exo-feedback" id="oba7-fb-' + i + '"></div></div>';
+        }).join('');
+
+        box.querySelectorAll('[data-i]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            const i = parseInt(btn.dataset.i, 10);
+            const j = parseInt(btn.dataset.j, 10);
+            const ok = j === QS[i].ok;
+            res[i] = ok;
+            const fb = document.getElementById('oba7-fb-' + i);
+            fb.className = 'exo-feedback ' + (ok ? 'is-ok' : 'is-err');
+            fb.textContent = (ok ? '✓ ' : '✗ ') + QS[i].why;
+            document.getElementById('oba7-score').textContent = 'Score : ' + res.filter(Boolean).length + ' / ' + QS.length;
+          });
+        });
+      }
+
+      document.addEventListener('DOMContentLoaded', function () {
+        syncBtn();
+        const vb = document.getElementById('validate-comp-btn');
+        if (vb) vb.addEventListener('click', function () { if (window.COIPNav) window.COIPNav.toggleValidated(COMP_ID); });
+        initExos();
+      });
+      window.addEventListener('coip:progress-updated', syncBtn);
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CAMIP — Oral BA1 : Écouter un interlocuteur | COIP</title>
+  <link rel="stylesheet" href="../style.css">
+  <style>
+    .pillars-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.85rem; margin-top: 0.5rem; }
+    .pillar-card { padding: 1rem; border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg-subtle); display: flex; flex-direction: column; gap: 0.35rem; }
+    .pillar-badge { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 8px; background: var(--ba-bg); color: var(--ba); font-weight: 900; font-size: 0.85rem; }
+    .pillar-card h3 { margin: 0; font-size: 0.98rem; color: var(--text-main); }
+    .pillar-card p { margin: 0; font-size: 0.85rem; color: var(--text-muted); }
+    .cue-item { padding: 0.9rem 1rem; border: 1px solid var(--border); border-radius: var(--radius); background: #fff; display: flex; flex-direction: column; gap: 0.45rem; }
+    .cue-speaker { font-size: 0.78rem; font-weight: 800; color: var(--ba); text-transform: uppercase; letter-spacing: 0.03em; }
+    .cue-quote { font-size: 0.95rem; font-weight: 700; color: var(--text-main); font-style: italic; }
+    .qcm-options { display: flex; flex-wrap: wrap; gap: 0.45rem; }
+    .qcm-btn { padding: 0.4rem 0.8rem; border-radius: 8px; border: 1.5px solid var(--border-strong); background: #fff; color: var(--text-main); font-size: 0.84rem; font-weight: 700; transition: all 0.14s; }
+    .qcm-btn:hover { background: var(--ba-bg); border-color: var(--ba-border); }
+    .qcm-btn.is-ok { background: var(--ok-bg); border-color: var(--ok); color: #065f46; }
+    .qcm-btn.is-err { background: var(--err-bg); border-color: var(--err); color: #991b1b; }
+    .obs-task { padding: 1rem 1.1rem; border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg-subtle); display: flex; flex-direction: column; gap: 0.55rem; }
+    .obs-task.is-done { border-color: var(--ok-border); background: var(--ok-bg); }
+    .check-step { display: flex; align-items: flex-start; gap: 0.55rem; font-size: 0.9rem; cursor: pointer; }
+    .check-step input { margin-top: 0.22rem; width: 16px; height: 16px; accent-color: var(--ok); cursor: pointer; }
+    @media (max-width: 820px) { .pillars-grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <div class="coip-layout">
+    <aside id="coip-sidebar"></aside>
+    <div class="coip-main">
+      <header class="coip-mobile-bar no-print">
+        <div class="brand">
+          <span class="sb-logo" style="width:30px;height:30px;font-size:0.7rem;">COIP</span>
+          <span>CAMIP · Oral BA1</span>
+        </div>
+        <button id="coip-open-sidebar" type="button" class="coip-burger" aria-label="Ouvrir le menu">☰ Menu</button>
+      </header>
+
+      <main class="coip-container">
+        <nav class="breadcrumb no-print" aria-label="Fil d'Ariane">
+          <a href="../index.html">Accueil COIP</a>
+          <span class="sep">›</span>
+          <a href="index.html">CAMIP</a>
+          <span class="sep">›</span>
+          <span class="current">Oral · BA1 — Écouter un interlocuteur</span>
+        </nav>
+
+        <section class="card page-header">
+          <div>
+            <span class="badge badge-ba">Oral · BA — Base (Obligatoire) · BA1</span>
+            <h1>Écouter un interlocuteur</h1>
+            <p>Adopter une posture d'écoute active, limiter les distractions, observer l'intention de la personne qui parle et montrer que l'on suit l'échange.</p>
+          </div>
+          <div class="header-actions no-print">
+            <button type="button" class="btn btn-secondary" onclick="window.print()">🖨️ Imprimer cette fiche</button>
+            <button id="validate-comp-btn" type="button" class="btn btn-primary">✓ Valider Oral BA1</button>
+          </div>
+        </section>
+
+        <div class="tabs-bar no-print" role="tablist">
+          <button type="button" class="tab-btn is-active" data-tab-target="panel-cours" role="tab">📖 Fiche explicative</button>
+          <button type="button" class="tab-btn" data-tab-target="panel-exos" role="tab">✏️ Exercices interactifs</button>
+        </div>
+
+        <div id="panel-cours" class="tab-panel is-active">
+          <section class="card">
+            <h2>1. L'essentiel à retenir : les repères de l'écoute active</h2>
+            <p style="margin-top:0;color:var(--text-muted);">
+              Écouter un interlocuteur à l'oral (en formation, en entretien ou en stage) ne consiste pas seulement à entendre des mots : c'est <strong>accueillir le message jusqu'au bout</strong> avant de réagir.
+            </p>
+            <div class="pillars-grid">
+              <div class="pillar-card">
+                <span class="pillar-badge">1</span>
+                <h3>Disponibilité et attention</h3>
+                <p>Orienter son regard vers l'interlocuteur, mettre de côté son téléphone ou autre occupation et éviter de couper la parole.</p>
+              </div>
+              <div class="pillar-card">
+                <span class="pillar-badge">2</span>
+                <h3>Signaux d'écoute</h3>
+                <p>Hochements de tête, regard attentif, posture ouverte et courts accusés de réception (<em>« D'accord », « Je vois »</em>) au bon moment.</p>
+              </div>
+              <div class="pillar-card">
+                <span class="pillar-badge">3</span>
+                <h3>Écoute jusqu'au bout</h3>
+                <p>Laisser la personne finir sa phrase ou son explication avant de répondre, de juger ou de poser sa question.</p>
+              </div>
+            </div>
+            <div class="callout callout-warn" style="margin-top:1rem;">
+              <strong>Obstacles fréquents à l'oral :</strong> consulter son écran pendant que l'on parle, anticiper la fin de la phrase de l'autre, ou penser déjà à sa réponse au lieu d'écouter le message.
+            </div>
+          </section>
+
+          <section class="card">
+            <h2>2. Attitudes à adopter selon le contexte</h2>
+            <div style="overflow-x:auto;">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th style="width:170px;">Situation</th>
+                    <th>Comportement d'écoute attendu</th>
+                    <th>À éviter</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>Consigne d'un formateur ou tuteur</strong></td>
+                    <td>Regarder la personne, noter les points clés si besoin et attendre la fin avant de demander des précisions.</td>
+                    <td>Couper la parole ou commencer la tâche avant la fin des consignes.</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Échange en binôme ou en groupe</strong></td>
+                    <td>Accueillir l'idée de l'autre, maintenir le contact visuel et réagir calmement.</td>
+                    <td>Lever les yeux au ciel, soupirer ou monopoliser la parole.</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Appel ou accueil</strong></td>
+                    <td>Se concentrer sur la voix, l'intonation et les mots importants sans faire autre chose en même temps.</td>
+                    <td>Garder des écouteurs distrayants ou parler en même temps que l'interlocuteur.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+
+        <div id="panel-exos" class="tab-panel">
+          <section class="card">
+            <div class="page-header" style="margin-bottom:1rem;">
+              <div>
+                <h2 style="margin:0;">Exercice 1 : Reconnaître une écoute attentive</h2>
+                <p style="margin:0.2rem 0 0;font-size:0.88rem;color:var(--text-muted);">Pour chaque situation, indiquez si l'attitude favorise l'écoute ou y nuit.</p>
+              </div>
+              <span id="ex1-score" class="badge badge-ba">Score : 0 / 5</span>
+            </div>
+            <div class="exo-list" id="oral-ba1-exos-container"></div>
+          </section>
+
+          <section class="card">
+            <div class="page-header" style="margin-bottom:1rem;">
+              <div>
+                <h2 style="margin:0;">Exercice 2 : Grille d'auto-observation en atelier ou en classe</h2>
+                <p style="margin:0.2rem 0 0;font-size:0.88rem;color:var(--text-muted);">Cochez les comportements que vous mettez en œuvre lors d'un échange oral.</p>
+              </div>
+              <span id="obs-score" class="badge badge-ba">0 / 4 critères</span>
+            </div>
+            <div class="obs-task">
+              <div style="font-weight:800;">Lors d'un échange avec un formateur, un collègue ou un camarade :</div>
+              <label class="check-step"><input type="checkbox" class="obs-cb"><span>J'ai mis de côté toute source de distraction (téléphone rangé, main libre).</span></label>
+              <label class="check-step"><input type="checkbox" class="obs-cb"><span>J'ai orienté mon regard et mon attention vers la personne qui parle.</span></label>
+              <label class="check-step"><input type="checkbox" class="obs-cb"><span>J'ai laissé l'interlocuteur terminer son propos sans l'interrompre.</span></label>
+              <label class="check-step"><input type="checkbox" class="obs-cb"><span>J'ai montré par mon attitude que j'ai suivi l'échange.</span></label>
+            </div>
+          </section>
+        </div>
+
+        <nav class="pager-bar no-print">
+          <a href="index.html" class="btn btn-secondary">← Retour à l'accueil CAMIP</a>
+          <a href="oral-ba2.html" class="btn btn-primary">Compétence suivante : Oral BA2 →</a>
+        </nav>
+      </main>
+    </div>
+  </div>
+
+  <script src="../nav.js" data-root="../" data-discipline="camip" data-page="oral-ba1"></script>
+  <script>
+    (function () {
+      const COMP_ID = 'CAMIP_O_BA1';
+
+      function updateValidateBtn() {
+        const btn = document.getElementById('validate-comp-btn');
+        if (!btn || !window.COIPNav) return;
+        const done = window.COIPNav.isValidated(COMP_ID);
+        btn.className = 'btn ' + (done ? 'btn-success' : 'btn-primary');
+        btn.textContent = done ? '✓ Compétence Oral BA1 validée' : '✓ Valider Oral BA1';
+      }
+
+      const SITUATIONS = [
+        { speaker: 'Atelier · Consigne de sécurité', quote: 'Un formateur explique comment régler une machine. L’apprenti regarde la machine, hoche la tête et attend la fin avant de parler.', ans: 'attentive', why: 'L’apprenti reste attentif et laisse la personne aller au bout de son explication.' },
+        { speaker: 'Salle de cours · Discussion', quote: 'Un camarade explique son idée et l’autre lui coupe la parole au milieu de sa phrase pour imposer la sienne.', ans: 'obstacle', why: 'Interrompre l’interlocuteur empêche d’entendre l’ensemble du message.' },
+        { speaker: 'Entretien · Présentation', quote: 'Pendant qu’un conseiller pose une question, la personne vérifie ses messages sur son téléphone.', ans: 'obstacle', why: 'Le téléphone détourne l’attention et donne l’impression de ne pas écouter.' },
+        { speaker: 'Équipe · Organisation', quote: 'Lors d’une réunion d’équipe, l’apprenti garde une posture ouverte, regarde celui qui parle et acquiesce calmement.', ans: 'attentive', why: 'Le regard et l’attitude montrent une écoute active et respectueuse.' },
+        { speaker: 'Accueil · Information', quote: 'Un responsable donne deux informations importantes ; l’apprenti écoute jusqu’au bout avant de demander si tout est clair.', ans: 'attentive', why: 'Écouter jusqu’au bout permet de saisir le message complet avant de réagir.' }
+      ];
+
+      function initEx1() {
+        const container = document.getElementById('oral-ba1-exos-container');
+        if (!container) return;
+        const results = new Array(SITUATIONS.length).fill(null);
+
+        container.innerHTML = SITUATIONS.map(function (item, idx) {
+          return `<div class="cue-item">
+            <span class="cue-speaker">${idx + 1}. ${item.speaker}</span>
+            <div class="cue-quote">« ${item.quote} »</div>
+            <div class="qcm-options">
+              <button type="button" class="qcm-btn" data-q="${idx}" data-val="attentive">✓ Écoute attentive</button>
+              <button type="button" class="qcm-btn" data-q="${idx}" data-val="obstacle">✗ Obstacle à l’écoute</button>
+            </div>
+            <div class="exo-feedback" id="oba1-fb-${idx}"></div>
+          </div>`;
+        }).join('');
+
+        container.querySelectorAll('[data-q]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            const qIdx = parseInt(btn.dataset.q, 10);
+            const ok = btn.dataset.val === SITUATIONS[qIdx].ans;
+            results[qIdx] = ok;
+            container.querySelectorAll('[data-q="' + qIdx + '"]').forEach(function (b) { b.classList.remove('is-ok', 'is-err'); });
+            btn.classList.add(ok ? 'is-ok' : 'is-err');
+            const fb = document.getElementById('oba1-fb-' + qIdx);
+            fb.className = 'exo-feedback ' + (ok ? 'is-ok' : 'is-err');
+            fb.textContent = (ok ? '✓ ' : '✗ ') + SITUATIONS[qIdx].why;
+            document.getElementById('ex1-score').textContent = 'Score : ' + results.filter(Boolean).length + ' / ' + SITUATIONS.length;
+          });
+        });
+      }
+
+      function initChecklist() {
+        const boxes = document.querySelectorAll('.obs-cb');
+        function refresh() {
+          let done = 0;
+          boxes.forEach(function (cb) { if (cb.checked) done++; });
+          document.getElementById('obs-score').textContent = done + ' / ' + boxes.length + ' critères';
+          document.querySelectorAll('.obs-task').forEach(function (box) {
+            const items = box.querySelectorAll('.obs-cb');
+            box.classList.toggle('is-done', Array.from(items).every(function (c) { return c.checked; }));
+          });
+        }
+        boxes.forEach(function (cb) { cb.addEventListener('change', refresh); });
+        refresh();
+      }
+
+      document.addEventListener('DOMContentLoaded', function () {
+        updateValidateBtn();
+        const vBtn = document.getElementById('validate-comp-btn');
+        if (vBtn) vBtn.addEventListener('click', function () { if (window.COIPNav) window.COIPNav.toggleValidated(COMP_ID); });
+        initEx1();
+        initChecklist();
+      });
+
+      window.addEventListener('coip:progress-updated', updateValidateBtn);
+    })();
+  </script>
+</body>
+</html>

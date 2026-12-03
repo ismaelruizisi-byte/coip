@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TICIP — BA1 : Adopter une attitude responsable dans l'utilisation des outils interactifs | COIP</title>
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+  <div class="coip-layout">
+    <aside id="coip-sidebar"></aside>
+    <div class="coip-main">
+      <header class="coip-mobile-bar no-print">
+        <div class="brand">
+          <span class="sb-logo" style="width:30px;height:30px;font-size:0.7rem;">COIP</span>
+          <span>TICIP · BA1</span>
+        </div>
+        <button id="coip-open-sidebar" type="button" class="coip-burger" aria-label="Ouvrir le menu">☰ Menu</button>
+      </header>
+
+      <main class="coip-container">
+        <nav class="breadcrumb no-print" aria-label="Fil d'Ariane">
+          <a href="../index.html">Accueil COIP</a>
+          <span class="sep">›</span>
+          <a href="index.html">TICIP</a>
+          <span class="sep">›</span>
+          <span class="current">BA1 — Adopter une attitude responsable dans l'utilisation des outils interactifs</span>
+        </nav>
+
+        <section class="card page-header">
+          <div>
+            <span class="badge badge-ba">TICIP · BA — Base (Obligatoire) · BA1</span>
+            <h1>Adopter une attitude responsable dans l'utilisation des outils interactifs</h1>
+            <p>Utiliser les ordinateurs, tablettes, écrans tactiles, messageries et plateformes numériques en respectant les règles de sécurité, la protection des données personnelles, le droit d'auteur et le respect d'autrui.</p>
+          </div>
+          <div class="header-actions no-print">
+            <button type="button" class="btn btn-secondary" onclick="window.print()">🖨️ Imprimer</button>
+            <button id="validate-comp-btn" type="button" class="btn btn-primary">✓ Valider TICIP BA1</button>
+          </div>
+        </section>
+
+        <div class="tabs-bar no-print" role="tablist">
+          <button type="button" class="tab-btn is-active" data-tab-target="panel-cours" role="tab">📖 Fiche explicative</button>
+          <button type="button" class="tab-btn" data-tab-target="panel-exos" role="tab">✏️ Exercices interactifs</button>
+        </div>
+
+        <div id="panel-cours" class="tab-panel is-active">
+          <section class="card">
+            <h2>1. L'essentiel à retenir : les bons réflexes numériques</h2>
+            <p style="margin-top:0;color:var(--text-muted);">
+              Les outils interactifs (postes informatiques, écrans partagés, chats, forums, messageries) facilitent le travail et les échanges, mais exigent une attitude rigoureuse et respectueuse.
+            </p>
+            <div class="grid-3">
+              <div class="callout">
+                <strong>1. Sécurité et comptes</strong><br>
+                Verrouiller sa session avant de s'éloigner, ne jamais partager son mot de passe et respecter les consignes d'usage du matériel.
+              </div>
+              <div class="callout callout-warn">
+                <strong>2. Données personnelles et vie privée</strong><br>
+                Ne pas publier ni diffuser des informations sensibles (adresse, téléphone, photos, identifiants) concernant soi-même ou d'autres personnes sans accord.
+              </div>
+              <div class="callout callout-tip">
+                <strong>3. Respect d'autrui et sources</strong><br>
+                Adopter un ton courtois dans les espaces interactifs, éviter le spam ou les propos blessants, et citer ses sources plutôt que de copier sans attribution.
+              </div>
+            </div>
+          </section>
+
+          <section class="card">
+            <h2>2. Comportements à éviter vs attitudes responsables</h2>
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Situation numérique</th>
+                  <th>À éviter</th>
+                  <th>Attitude responsable</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Fin de séance ou pause</strong></td>
+                  <td>Laisser sa session ouverte ou débrancher les câbles sans précaution.</td>
+                  <td>Enregistrer son travail, fermer les applications et verrouiller ou éteindre correctement la session.</td>
+                </tr>
+                <tr>
+                  <td><strong>Échange sur un espace partagé</strong></td>
+                  <td>Envoyer des messages répétitifs, hors sujet ou agressifs.</td>
+                  <td>Rédiger un message clair, respectueux et pertinent pour le groupe.</td>
+                </tr>
+                <tr>
+                  <td><strong>Réutilisation d'un contenu trouvé en ligne</strong></td>
+                  <td>Faire un copier-coller intégral en le faisant passer pour son propre travail.</td>
+                  <td>Vérifier la fiabilité de la source, reformuler et indiquer l'origine de l'information.</td>
+                </tr>
+              </tbody>
+            </table>
+          </section>
+        </div>
+
+        <div id="panel-exos" class="tab-panel">
+          <section class="card">
+            <div class="page-header" style="margin-bottom:1rem;">
+              <div>
+                <h2 style="margin:0;">Exercice : Choisir l'attitude numérique responsable</h2>
+                <p style="margin:0.2rem 0 0;font-size:0.88rem;color:var(--text-muted);">Sélectionnez la réaction la plus appropriée dans chaque situation interactive.</p>
+              </div>
+              <span id="tba1-score" class="badge badge-ba">Score : 0 / 3</span>
+            </div>
+            <div id="tba1-exos" class="exo-list"></div>
+          </section>
+        </div>
+
+        <nav class="pager-bar no-print">
+          <a href="index.html" class="btn btn-secondary">← Accueil TICIP</a>
+          <a href="ba2.html" class="btn btn-primary">Compétence suivante : TICIP BA2 →</a>
+        </nav>
+      </main>
+    </div>
+  </div>
+
+  <script src="../nav.js" data-root="../" data-discipline="ticip" data-page="ba1"></script>
+  <script>
+    (function () {
+      var COMP_ID = 'TICIP_BA1';
+      var QS = [
+        {
+          q: 'Vous devez quitter votre poste quelques minutes dans une salle informatique partagée.',
+          opts: [
+            'Verrouiller votre session (ou enregistrer et quitter) avant de vous éloigner.',
+            'Laisser votre session ouverte avec vos comptes connectés.'
+          ],
+          ok: 0,
+          why: 'Verrouiller sa session protège votre travail et vos accès contre toute utilisation non autorisée.'
+        },
+        {
+          q: 'Vous participez à un fil de discussion ou un chat pédagogique avec d’autres apprenants.',
+          opts: [
+            'Publier des messages courtois, lisibles et en lien avec l’activité.',
+            'Envoyer plusieurs messages identiques à la suite pour attirer l’attention.'
+          ],
+          ok: 0,
+          why: 'Un usage responsable des outils interactifs passe par le respect du cadre et des autres participants.'
+        },
+        {
+          q: 'Vous utilisez une

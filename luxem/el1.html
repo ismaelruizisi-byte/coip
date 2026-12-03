@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LUXEM — EL1 : Décrire des personnes, ses conditions de vie et sa situation professionnelle | COIP</title>
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+  <div class="coip-layout">
+    <aside id="coip-sidebar"></aside>
+    <div class="coip-main">
+      <header class="coip-mobile-bar no-print">
+        <div class="brand">
+          <span class="sb-logo" style="width:30px;height:30px;font-size:0.7rem;">COIP</span>
+          <span>LUXEM · EL1</span>
+        </div>
+        <button id="coip-open-sidebar" type="button" class="coip-burger" aria-label="Ouvrir le menu">☰ Menu</button>
+      </header>
+
+      <main class="coip-container">
+        <nav class="breadcrumb no-print" aria-label="Fil d'Ariane">
+          <a href="../index.html">Accueil COIP</a>
+          <span class="sep">›</span>
+          <a href="index.html">LUXEM</a>
+          <span class="sep">›</span>
+          <span class="current">EL1 — Décrire des personnes, ses conditions de vie et sa situation professionnelle</span>
+        </nav>
+
+        <section class="card page-header">
+          <div>
+            <span class="badge badge-el">LUXEM · EL — Élémentaire · EL1</span>
+            <h1>Décrire des personnes, ses conditions de vie et sa situation professionnelle</h1>
+            <p>Relier plusieurs phrases simples en luxembourgeois pour décrire l'apparence ou le caractère de personnes, son logement ou son quotidien, ainsi que sa formation, son métier ou son activité.</p>
+          </div>
+          <div class="header-actions no-print">
+            <button type="button" class="btn btn-secondary" onclick="window.print()">🖨️ Imprimer</button>
+            <button id="validate-comp-btn" type="button" class="btn btn-primary">✓ Valider LUXEM EL1</button>
+          </div>
+        </section>
+
+        <div class="tabs-bar no-print" role="tablist">
+          <button type="button" class="tab-btn is-active" data-tab-target="panel-cours" role="tab">📖 Fiche explicative</button>
+          <button type="button" class="tab-btn" data-tab-target="panel-exos" role="tab">✏️ Exercices interactifs</button>
+        </div>
+
+        <div id="panel-cours" class="tab-panel is-active">
+          <section class="card">
+            <h2>1. L'essentiel à retenir : élargir la description simple</h2>
+            <p style="margin-top:0;color:var(--text-muted);">
+              Au niveau EL1, on dépasse les mots isolés pour construire de courtes suites de phrases précisant qui est la personne, où et comment elle vit, et quelle est son occupation ou son métier.
+            </p>
+            <div class="grid-3">
+              <div class="callout">
+                <strong>1. Décrire des personnes</strong><br>
+                <em>Hien/Si ass…</em> (Il/Elle est…), <em>frëndlech</em> (sympathique), <em>grouss / kleng</em> (grand(e) / petit(e)), <em>si huet…</em> (elle a…).
+              </div>
+              <div class="callout callout-warn">
+                <strong>2. Conditions de vie et logement</strong><br>
+                <em>Ech wunnen an engem Appartement / Haus.</em> (J'habite dans un appartement / une maison.), <em>Ech fueren mam Zuch / Bus.</em> (Je vais en train / bus.).
+              </div>
+              <div class="callout callout-tip">
+                <strong>3. Situation professionnelle ou formation</strong><br>
+                <em>Ech schaffen als…</em> (Je travaille comme…), <em>Ech maachen eng Formatioun…</em> (Je fais une formation…), <em>Ech sichen eng Aarbecht.</em> (Je cherche un travail.).
+              </div>
+            </div>
+          </section>
+
+          <section class="card">
+            <h2>2. Exemples de descriptions en contexte</h2>
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Thème</th>
+                  <th>Luxembourgeois</th>
+                  <th>Sens en français</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Personne</strong></td>
+                  <td><em>D'Claire ass ganz frëndlech a si hëlleft gär.</em></td>
+                  <td>Claire est très sympathique et elle aide volontiers.</td>
+                </tr>
+                <tr>
+                  <td><strong>Conditions de vie</strong></td>
+                  <td><em>Ech wunnen zu Esch an ech fueren all Dag mam Zuch.</em></td>
+                  <td>J'habite à Esch et je prends le train tous les jours.</td>
+                </tr>
+                <tr>
+                  <td><strong>Situation professionnelle</strong></td>
+                  <td><em>Ech maachen eng Formatioun am Beräich Logistik.</em></td>
+                  <td>Je fais une formation dans le domaine de la logistique.</td>
+                </tr>
+              </tbody>
+            </table>
+          </section>
+        </div>
+
+        <div id="panel-exos" class="tab-panel">
+          <section class="card">
+            <div class="page-header" style="margin-bottom:1rem;">
+              <div>
+                <h2 style="margin:0;">Exercice : Choisir la description adaptée au contexte</h2>
+                <p style="margin:0.2rem 0 0;font-size:0.88rem;color:var(--text-muted);">Sélectionnez la phrase ou suite de phrases la plus pertinente pour chaque situation.</p>
+              </div>
+              <span id="lel1-score" class="badge badge-el">Score : 0 / 3</span>
+            </div>
+            <div id="lel1-exos" class="exo-list"></div>
+          </section>
+        </div>
+
+        <nav class="pager-bar no-print">
+          <a href="ba6.html" class="btn btn-secondary">← Compétence précédente : LUXEM BA6</a>
+          <a href="el2.html" class="btn btn-primary">Compétence suivante : LUXEM EL2 →</a>
+        </nav>
+      </main>
+    </div>
+  </div>
+
+  <script src="../nav.js" data-root="../" data-discipline="luxem" data-page="el1"></script>
+  <script>
+    (function () {
+      var COMP_ID = 'LUXEM_EL1';
+      var QS = [
+        {
+          q: 'Vous indiquez que vous faites une formation dans le domaine de la logistique.',
+          opts: [
+            '« Ech maachen eng Formatioun am Beräich Logistik. »',
+            '« Ech wunnen an engem Appartement. »'
+          ],
+          ok: 0,
+          why: '« Ech maachen eng Formatioun… » exprime votre parcours ou situation professionnelle / de formation.'
+        },
+        {
+          q: 'Vous décrivez vos conditions de déplacement quotidien en précisant que vous prenez le train.',
+          opts: [
+            '« Ech fueren all Dag mam Zuch. »',
+            '« Si ass ganz frëndlech. »'
+          ],
+          ok: 0,
+          why: '« Ech fueren all Dag mam Zuch. » décrit un aspect concret de votre quotidien et de vos conditions de vie.'
+        },
+        {
+          q: 'Vous décrivez une collègue en disant qu’elle est sympathique et qu’elle aide volontiers.',
+          opts: [
+            '« Si ass frëndlech a si hëlleft gär. »',
+            '« Ech sichen eng Aarbecht. »'
+          ],
+          ok: 0,
+          why: 'Ces deux propositions simples caractérisent directement la personne.'
+        }
+      ];
+
+      function syncBtn() {
+        var b = document.getElementById('validate-comp-btn');
+        if (!b || !window.COIPNav) return;
+        var done = window.COIPNav.isValidated(COMP_ID);
+        b.className = 'btn ' + (done ? 'btn-success' : 'btn-primary');
+        b.textContent = done ? '✓ Compétence LUXEM EL1 validée' : '✓ Valider LUXEM EL1';
+      }
+
+      function initExos() {
+        var box = document.getElementById('lel1-exos');
+        if (!box) return;
+        var res = [null, null, null];
+        var html = '';
+        for (var i = 0; i < QS.length; i++) {
+          var item = QS[i];
+          var optsHtml = '';
+          for (var j = 0; j < item.opts.length; j++) {
+            optsHtml += '<button type="button" class="btn btn-secondary btn-sm" data-i="' + i + '" data-j="' + j + '">' + item.opts[j] + '</button>';
+          }
+          html += '<div class="exo-item"><strong>' + (i + 1) + '. ' + item.q + '</strong><div class="exo-row">' +
+            optsHtml +
+            '</div><div class="exo-feedback" id="lel1-fb-' + i + '"></div></div>';
+        }
+        box.innerHTML = html;
+
+        var btns = box.querySelectorAll('[data-i]');
+        for (var k = 0; k < btns.length; k++) {
+          btns[k].addEventListener('click', function () {
+            var i = parseInt(this.getAttribute('data-i'), 10);
+            var j = parseInt(this.getAttribute('data-j'), 10);
+            var ok = j === QS[i].ok;
+            res[i] = ok;
+            var fb = document.getElementById('lel1-fb-' + i);
+            fb.className = 'exo-feedback ' + (ok ? 'is-ok' : 'is-err');
+            fb.textContent = (ok ? '✓ ' : '✗ ') + QS[i].why;
+            var score = 0;
+            for (var s = 0; s < res.length; s++) {
+              if (res[s]) score++;
+            }
+            document.getElementById('lel1-score').textContent = 'Score : ' + score + ' / ' + QS.length;
+          });
+        }
+      }
+
+      document.addEventListener('DOMContentLoaded', function () {
+        syncBtn();
+        var vb = document.getElementById('validate-comp-btn');
+        if (vb) {
+          vb.addEventListener('click', function () {
+            if (window.COIPNav) window.COIPNav.toggleValidated(COMP_ID);
+          });
+        }
+        initExos();
+      });
+
+      window.addEventListener('coip:progress-updated', syncBtn);
+    })();
+  </script>
+</body>
+</html>

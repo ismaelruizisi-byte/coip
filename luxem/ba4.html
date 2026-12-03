@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LUXEM — BA4 : Se présenter ou présenter quelqu'un de façon simple | COIP</title>
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+  <div class="coip-layout">
+    <aside id="coip-sidebar"></aside>
+    <div class="coip-main">
+      <header class="coip-mobile-bar no-print">
+        <div class="brand">
+          <span class="sb-logo" style="width:30px;height:30px;font-size:0.7rem;">COIP</span>
+          <span>LUXEM · BA4</span>
+        </div>
+        <button id="coip-open-sidebar" type="button" class="coip-burger" aria-label="Ouvrir le menu">☰ Menu</button>
+      </header>
+
+      <main class="coip-container">
+        <nav class="breadcrumb no-print" aria-label="Fil d'Ariane">
+          <a href="../index.html">Accueil COIP</a>
+          <span class="sep">›</span>
+          <a href="index.html">LUXEM</a>
+          <span class="sep">›</span>
+          <span class="current">BA4 — Se présenter ou présenter quelqu'un de façon simple</span>
+        </nav>
+
+        <section class="card page-header">
+          <div>
+            <span class="badge badge-ba">LUXEM · BA — Base (Obligatoire) · BA4</span>
+            <h1>Se présenter ou présenter quelqu'un de façon simple</h1>
+            <p>Dire son nom, sa provenance ou son lieu de vie, son âge ou sa situation de façon élémentaire en luxembourgeois, et présenter une autre personne avec des phrases courtes et claires.</p>
+          </div>
+          <div class="header-actions no-print">
+            <button type="button" class="btn btn-secondary" onclick="window.print()">🖨️ Imprimer</button>
+            <button id="validate-comp-btn" type="button" class="btn btn-primary">✓ Valider LUXEM BA4</button>
+          </div>
+        </section>
+
+        <div class="tabs-bar no-print" role="tablist">
+          <button type="button" class="tab-btn is-active" data-tab-target="panel-cours" role="tab">📖 Fiche explicative</button>
+          <button type="button" class="tab-btn" data-tab-target="panel-exos" role="tab">✏️ Exercices interactifs</button>
+        </div>
+
+        <div id="panel-cours" class="tab-panel is-active">
+          <section class="card">
+            <h2>1. L'essentiel à retenir : structures simples pour se présenter</h2>
+            <p style="margin-top:0;color:var(--text-muted);">
+              Pour se présenter ou présenter quelqu'un simplement en luxembourgeois, on utilise des tournures régulières à la première personne (<em>Ech…</em>) ou à la troisième personne (<em>Dat ass…</em> / <em>Hien/Si heescht…</em>).
+            </p>
+            <div class="grid-3">
+              <div class="callout">
+                <strong>1. Parler de soi</strong><br>
+                <em>Ech heeschen…</em> (Je m'appelle…), <em>Ech si(n) … Joer al.</em> (J'ai … ans.), <em>Ech wunnen zu…</em> (J'habite à…).
+              </div>
+              <div class="callout callout-warn">
+                <strong>2. Présenter quelqu'un</strong><br>
+                <em>Dat ass…</em> (C'est…), <em>Hien heescht…</em> (Il s'appelle…), <em>Si heescht…</em> (Elle s'appelle…).
+              </div>
+              <div class="callout callout-tip">
+                <strong>3. Préciser l'origine ou la langue</strong><br>
+                <em>Ech kommen aus…</em> (Je viens de…), <em>Hie kënnt aus…</em> (Il vient de…), <em>Ech schwätze e bëssen Lëtzebuergesch.</em> (Je parle un peu luxembourgeois.).
+              </div>
+            </div>
+          </section>
+
+          <section class="card">
+            <h2>2. Exemples de présentations simples</h2>
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Intention</th>
+                  <th>Luxembourgeois</th>
+                  <th>Sens en français</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Dire son nom et son lieu de vie</strong></td>
+                  <td><em>Moien, ech heesche Marc an ech wunnen zu Beetebuerg.</em></td>
+                  <td>Bonjour, je m'appelle Marc et j'habite à Bettembourg.</td>
+                </tr>
+                <tr>
+                  <td><strong>Présenter un camarade</strong></td>
+                  <td><em>Dat ass Sarah. Si kënnt aus Frankräich.</em></td>
+                  <td>C'est Sarah. Elle vient de France.</td>
+                </tr>
+                <tr>
+                  <td><strong>Présenter un collègue masculin</strong></td>
+                  <td><em>Dat ass Tom. Hie wunnt zu Esch.</em></td>
+                  <td>C'est Tom. Il habite à Esch.</td>
+                </tr>
+              </tbody>
+            </table>
+          </section>
+        </div>
+
+        <div id="panel-exos" class="tab-panel">
+          <section class="card">
+            <div class="page-header" style="margin-bottom:1rem;">
+              <div>
+                <h2 style="margin:0;">Exercice : Choisir la présentation simple adaptée</h2>
+                <p style="margin:0.2rem 0 0;font-size:0.88rem;color:var(--text-muted);">Sélectionnez la formulation correcte selon la situation.</p>
+              </div>
+              <span id="lba4-score" class="badge badge-ba">Score : 0 / 3</span>
+            </div>
+            <div id="lba4-exos" class="exo-list"></div>
+          </section>
+        </div>
+
+        <nav class="pager-bar no-print">
+          <a href="ba3.html" class="btn btn-secondary">← Compétence précédente : LUXEM BA3</a>
+          <a href="ba5.html" class="btn btn-primary">Compétence suivante : LUXEM BA5 →</a>
+        </nav>
+      </main>
+    </div>
+  </div>
+
+  <script src="../nav.js" data-root="../" data-discipline="luxem" data-page="ba4"></script>
+  <script>
+    (function () {
+      var COMP_ID = 'LUXEM_BA4';
+      var QS = [
+        {
+          q: 'Vous dites votre prénom et indiquez que vous habitez à Bettembourg.',
+          opts: [
+            '« Ech heesche Luc an ech wunnen zu Beetebuerg. »',
+            '« Si heescht Sara an hatt kënnt vu Bréissel. »'
+          ],
+          ok: 0,
+          why: '« Ech heesche… » présente votre nom et « ech wunnen zu… » indique votre lieu de résidence.'
+        },
+        {
+          q: 'Vous présentez une amie et dites d’où elle vient.',
+          opts: [
+            '« Dat ass Léa

@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CAMIP — Oral EL3 : Produire des phrases simples et grammaticalement valables | COIP</title>
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+  <div class="coip-layout">
+    <aside id="coip-sidebar"></aside>
+    <div class="coip-main">
+      <header class="coip-mobile-bar no-print">
+        <div class="brand">
+          <span class="sb-logo" style="width:30px;height:30px;font-size:0.7rem;">COIP</span>
+          <span>CAMIP · Oral EL3</span>
+        </div>
+        <button id="coip-open-sidebar" type="button" class="coip-burger" aria-label="Ouvrir le menu">☰ Menu</button>
+      </header>
+
+      <main class="coip-container">
+        <nav class="breadcrumb no-print" aria-label="Fil d'Ariane">
+          <a href="../index.html">Accueil COIP</a>
+          <span class="sep">›</span>
+          <a href="index.html">CAMIP</a>
+          <span class="sep">›</span>
+          <span class="current">Oral · EL3 — Produire des phrases simples et grammaticalement valables</span>
+        </nav>
+
+        <section class="card page-header">
+          <div>
+            <span class="badge badge-el">Oral · EL — Élémentaire · EL3</span>
+            <h1>Produire des phrases simples et grammaticalement valables</h1>
+            <p>Construire à l'oral des phrases complètes et structurées (sujet + verbe + complément) en respectant l'accord, les temps de base et la logique de la phrase.</p>
+          </div>
+          <div class="header-actions no-print">
+            <button type="button" class="btn btn-secondary" onclick="window.print()">🖨️ Imprimer</button>
+            <button id="validate-comp-btn" type="button" class="btn btn-primary">✓ Valider Oral EL3</button>
+          </div>
+        </section>
+
+        <div class="tabs-bar no-print" role="tablist">
+          <button type="button" class="tab-btn is-active" data-tab-target="panel-cours" role="tab">📖 Fiche explicative</button>
+          <button type="button" class="tab-btn" data-tab-target="panel-exos" role="tab">✏️ Exercices interactifs</button>
+        </div>
+
+        <div id="panel-cours" class="tab-panel is-active">
+          <section class="card">
+            <h2>1. L'essentiel à retenir : construire une phrase simple correcte</h2>
+            <p style="margin-top:0;color:var(--text-muted);">
+              Une phrase simple compréhensible à l'oral suit un ordre clair : <strong>qui fait l'action</strong> (sujet), <strong>quelle action ou quel état</strong> (verbe conjugué) et <strong>sur quoi / où / quand</strong> (complément).
+            </p>
+            <div class="grid-3">
+              <div class="callout">
+                <strong>Sujet + verbe conjugué</strong><br>
+                <em>« Je prépare mon poste. »</em>, <em>« Nous commençons à 9h. »</em>, <em>« Les outils sont rangés. »</em>
+              </div>
+              <div class="callout callout-warn">
+                <strong>Accord et forme négative</strong><br>
+                Accorder le verbe avec le sujet (<em>« Il / Elle a fini », « Ils ont compris »</em>) et utiliser <em>« ne … pas »</em> à l'oral soigné.
+              </div>
+              <div class="callout callout-tip">
+                <strong>Une idée par phrase</strong><br>
+                Éviter les phrases coupées ou empilées sans lien : mieux vaut deux phrases simples bien construites.
+              </div>
+            </div>
+          </section>
+
+          <section class="card">
+            <h2>2. Exemples de correction à l'oral</h2>
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Formulation orale incomplète ou incorrecte</th>
+                  <th>Phrase simple grammaticalement valable</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><em>« Moi fini le dossier hier. »</em></td>
+                  <td><em>« J'ai fini le dossier hier. »</em></td>
+                </tr>
+                <tr>
+                  <td><em>« Les élèves il attend dans le couloir. »</em></td>
+                  <td><em>« Les élèves attendent dans le couloir. »</em></td>
+                </tr>
+                <tr>
+                  <td><em>« Moi pas compris la deuxième consigne. »</em></td>
+                  <td><em>« Je n'ai pas compris la deuxième consigne. »</em></td>
+                </tr>
+              </tbody>
+            </table>
+          </section>
+        </div>
+
+        <div id="panel-exos" class="tab-panel">
+          <section class="card">
+            <div class="page-header" style="margin-bottom:1rem;">
+              <div>
+                <h2 style="margin:0;">Exercice : Choisir la phrase simple correcte</h2>
+                <p style="margin:0.2rem 0 0;font-size:0.88rem;color:var(--text-muted);">Sélectionnez la formulation grammaticalement valable pour chaque situation.</p>
+              </div>
+              <span id="oel3-score" class="badge badge-el">Score : 0 / 4</span>
+            </div>
+            <div id="oel3-exos" class="exo-list"></div>
+          </section>
+        </div>
+
+        <nav class="pager-bar no-print">
+          <a href="oral-el2.html" class="btn btn-secondary">← Compétence précédente : Oral EL2</a>
+          <a href="oral-av1.html" class="btn btn-primary">Compétence suivante : Oral AV1 →</a>
+        </nav>
+      </main>
+    </div>
+  </div>
+
+  <script src="../nav.js" data-root="../" data-discipline="camip" data-page="oral-el3"></script>
+  <script>
+    (function () {
+      const COMP_ID = 'CAMIP_O_EL3';
+      const QS = [
+        {

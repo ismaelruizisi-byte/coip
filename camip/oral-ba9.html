@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CAMIP — Oral BA9 : Exprimer ses opinions, désirs, appréhensions, sentiments | COIP</title>
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+  <div class="coip-layout">
+    <aside id="coip-sidebar"></aside>
+    <div class="coip-main">
+      <header class="coip-mobile-bar no-print">
+        <div class="brand">
+          <span class="sb-logo" style="width:30px;height:30px;font-size:0.7rem;">COIP</span>
+          <span>CAMIP · Oral BA9</span>
+        </div>
+        <button id="coip-open-sidebar" type="button" class="coip-burger" aria-label="Ouvrir le menu">☰ Menu</button>
+      </header>
+
+      <main class="coip-container">
+        <nav class="breadcrumb no-print" aria-label="Fil d'Ariane">
+          <a href="../index.html">Accueil COIP</a>
+          <span class="sep">›</span>
+          <a href="index.html">CAMIP</a>
+          <span class="sep">›</span>
+          <span class="current">Oral · BA9 — Exprimer ses opinions, désirs, appréhensions, sentiments</span>
+        </nav>
+
+        <section class="card page-header">
+          <div>
+            <span class="badge badge-ba">Oral · BA — Base (Obligatoire) · BA9</span>
+            <h1>Exprimer ses opinions, désirs, appréhensions, sentiments</h1>
+            <p>Dire avec des mots simples et respectueux ce que l'on pense, ce que l'on souhaite, ce qui inquiète ou ce que l'on ressent dans un échange oral.</p>
+          </div>
+          <div class="header-actions no-print">
+            <button type="button" class="btn btn-secondary" onclick="window.print()">🖨️ Imprimer</button>
+            <button id="validate-comp-btn" type="button" class="btn btn-primary">✓ Valider Oral BA9</button>
+          </div>
+        </section>
+
+        <div class="tabs-bar no-print" role="tablist">
+          <button type="button" class="tab-btn is-active" data-tab-target="panel-cours" role="tab">📖 Fiche explicative</button>
+          <button type="button" class="tab-btn" data-tab-target="panel-exos" role="tab">✏️ Exercices interactifs</button>
+        </div>
+
+        <div id="panel-cours" class="tab-panel is-active">
+          <section class="card">
+            <h2>1. L'essentiel à retenir : mettre des mots clairs sur ce que l'on vit</h2>
+            <p style="margin-top:0;color:var(--text-muted);">
+              S'exprimer à l'oral avec clarté et calme aide l'interlocuteur à comprendre votre point de vue ou votre besoin, sans malentendu ni agressivité.
+            </p>
+            <div class="grid-2">
+              <div class="callout">
+                <strong>Opinion &amp; désir</strong><br>
+                <em>« Je pense que… »</em>, <em>« À mon avis… »</em>, <em>« J'aimerais pouvoir… »</em>, <em>« Je souhaiterais… »</em>.
+              </div>
+              <div class="callout callout-warn">
+                <strong>Appréhension &amp; sentiment</strong><br>
+                <em>« J'ai un peu d'appréhension à… »</em>, <em>« Je me sens stressé(e) / rassuré(e) / content(e)… »</em>.
+              </div>
+            </div>
+          </section>
+
+          <section class="card">
+            <h2>2. Repères de formulation selon l'intention</h2>
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Intention</th>
+                  <th>Formulation claire et adaptée</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Opinion</strong></td>
+                  <td><em>« Je trouve que cette méthode est plus pratique pour commencer. »</em></td>
+                </tr>
+                <tr>
+                  <td><strong>Désir / souhait</strong></td>
+                  <td><em>« J'aimerais m'entraîner encore une fois avant de passer à la suite. »</em></td>
+                </tr>
+                <tr>
+                  <td><strong>Appréhension</strong></td>
+                  <td><em>« J'ai un peu d'appréhension à parler devant tout le groupe. »</em></td>
+                </tr>
+                <tr>
+                  <td><strong>Sentiment</strong></td>
+                  <td><em>« Je suis content(e) d'avoir réussi cet exercice. »</em></td>
+                </tr>
+              </tbody>
+            </table>
+          </section>
+        </div>
+
+        <div id="panel-exos" class="tab-panel">
+          <section class="card">
+            <div class="page-header" style="margin-bottom:1rem;">
+              <div>
+                <h2 style="margin:0;">Exercice : Identifier ce qui est exprimé</h2>
+                <p style="margin:0.2rem 0 0;font-size:0.88rem;color:var(--text-muted);">Pour chaque énoncé, choisissez la catégorie qui correspond à l'intention principale.</p>
+              </div>
+              <span id="oba9-score" class="badge badge-ba">Score : 0 / 4</span>
+            </div>
+            <div id="oba9-exos" class="exo-list"></div>
+          </section>
+        </div>
+
+        <nav class="pager-bar no-print">
+          <a href="oral-ba8.html" class="btn btn-secondary">← Compétence précédente : Oral BA8</a>
+          <a href="oral-el1.html" class="btn btn-primary">Compétence suivante : Oral EL1 →</a>
+        </nav>
+      </main>
+    </div>
+  </div>
+
+  <script src="../nav.js" data-root="../" data-discipline="camip" data-page="oral-ba9"></script>
+  <script>
+    (function () {
+      const COMP_ID = 'CAMIP_O_BA9';
+      const QS = [
+        {
+          q: '« J’ai un peu d’appréhension à utiliser cette machine pour la première fois. »',
+          opts: ['Appréhension', 'Opinion'],
+          ok: 0,
+          why: 'L’énoncé exprime une inquiétude ou une crainte face à une nouveauté.'
+        },
+        {
+          q: '« J’aimerais travailler sur un poste calme pour me concentrer. »',
+          opts: ['Désir / souhait', 'Sentiment'],
+          ok: 0,
+          why: 'L’énoncé formule un souhait concret (« J’aimerais… »).'
+        },
+        {
+          q: '« À mon avis, il vaut mieux vérifier les mesures avant de couper. »',
+          opts: ['Opinion', 'Appréhension'],
+          ok: 0,
+          why: '« À mon avis… » introduit un point de vue ou une opinion.'
+        },
+        {
+          q: '« Je suis soulagé(e) d’avoir compris la consigne. »',
+          opts: ['Sentiment', 'Désir / souhait'],
+          ok: 0,
+          why: '« Je suis soulagé(e)… » exprime un ressenti / sentiment.'
+        }
+      ];
+
+      function syncBtn() {
+        const b = document.getElementById('validate-comp-btn');
+        if (!b || !window.COIPNav) return;
+        const done = window.COIPNav.isValidated(COMP_ID);
+        b.className = 'btn ' + (done ? 'btn-success' : 'btn-primary');
+        b.textContent = done ? '✓ Compétence Oral BA9 validée' : '✓ Valider Oral BA9';
+      }
+
+      function initExos() {
+        const box = document.getElementById('oba9-exos');
+        if (!box) return;
+        const res = new Array(QS.length).fill(null);
+        box.innerHTML = QS.map(function (item, i) {
+          return '<div class="exo-item"><strong>' + (i + 1) + '. ' + item.q + '</strong><div class="exo-row">' +
+            item.opts.map(function (o, j) {
+              return '<button type="button" class="btn btn-secondary btn-sm" data-i="' + i + '" data-j="' + j + '">' + o + '</button>';
+            }).join('') +
+            '</div><div class="exo-feedback" id="oba9-fb-' + i + '"></div></div>';
+        }).join('');
+
+        box.querySelectorAll('[data-i]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            const i = parseInt(btn.dataset.i, 10);
+            const j = parseInt(btn.dataset.j, 10);
+            const ok = j === QS[i].ok;
+            res[i] = ok;
+            const fb = document.getElementById('oba9-fb-' + i);
+            fb.className = 'exo-feedback ' + (ok ? 'is-ok' : 'is-err');
+            fb.textContent = (ok ? '✓ ' : '✗ ') + QS[i].why;
+            document.getElementById('oba9-score').textContent = 'Score : ' + res.filter(Boolean).length + ' / ' + QS.length;
+          });
+        });
+      }
+
+      document.addEventListener('DOMContentLoaded', function () {
+        syncBtn();
+        const vb = document.getElementById('validate-comp-btn');
+        if (vb) vb.addEventListener('click', function () { if (window.COIPNav) window.COIPNav.toggleValidated(COMP_ID); });
+        initExos();
+      });
+
+      window.addEventListener('coip:progress-updated', syncBtn);
+    })();
+  </script>
+</body>
+</html>

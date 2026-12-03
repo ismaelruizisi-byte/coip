@@ -5,39 +5,117 @@
 (function () {
   const STORAGE_KEY = 'calip_coip_validated_v2';
 
+  const CAMIP_COMPETENCES = [
+    // ORAL — BA
+    { id: 'CAMIP_O_BA1', volet: 'ORAL', level: 'BA', slug: 'oral-ba1', title: 'Écouter un interlocuteur' },
+    { id: 'CAMIP_O_BA2', volet: 'ORAL', level: 'BA', slug: 'oral-ba2', title: 'Comprendre des consignes ou des énoncés simples' },
+    { id: 'CAMIP_O_BA3', volet: 'ORAL', level: 'BA', slug: 'oral-ba3', title: "Comprendre le sens de l'information délivrée" },
+    { id: 'CAMIP_O_BA4', volet: 'ORAL', level: 'BA', slug: 'oral-ba4', title: 'Formuler des questions de compréhension' },
+    { id: 'CAMIP_O_BA5', volet: 'ORAL', level: 'BA', slug: 'oral-ba5', title: 'Réagir de manière intelligible' },
+    { id: 'CAMIP_O_BA6', volet: 'ORAL', level: 'BA', slug: 'oral-ba6', title: 'Expliciter un problème rencontré' },
+    { id: 'CAMIP_O_BA7', volet: 'ORAL', level: 'BA', slug: 'oral-ba7', title: 'Reformuler une situation' },
+    { id: 'CAMIP_O_BA8', volet: 'ORAL', level: 'BA', slug: 'oral-ba8', title: 'Reformuler correctement une consigne' },
+    { id: 'CAMIP_O_BA9', volet: 'ORAL', level: 'BA', slug: 'oral-ba9', title: 'Exprimer ses opinions, désirs, appréhensions, sentiments' },
+
+    // ORAL — EL
+    { id: 'CAMIP_O_EL1', volet: 'ORAL', level: 'EL', slug: 'oral-el1', title: 'Interagir avec un débit lent et bien articulé' },
+    { id: 'CAMIP_O_EL2', volet: 'ORAL', level: 'EL', slug: 'oral-el2', title: "Se positionner d'une manière compréhensible par rapport à des propos ou par rapport à un texte lu" },
+    { id: 'CAMIP_O_EL3', volet: 'ORAL', level: 'EL', slug: 'oral-el3', title: 'Produire des phrases simples et grammaticalement valables' },
+
+    // ORAL — AV
+    { id: 'CAMIP_O_AV1', volet: 'ORAL', level: 'AV', slug: 'oral-av1', title: 'Reformuler correctement un ensemble de consignes' },
+    { id: 'CAMIP_O_AV2', volet: 'ORAL', level: 'AV', slug: 'oral-av2', title: 'Parler en interaction et en continu de sujets discutés et travaillés auparavant' },
+
+    // ÉCRIT — BA
+    { id: 'CAMIP_E_BA1', volet: 'ECRIT', level: 'BA', slug: 'ecrit-ba1', title: "Comprendre le sens et les informations d'un document" },
+    { id: 'CAMIP_E_BA2', volet: 'ECRIT', level: 'BA', slug: 'ecrit-ba2', title: 'Rédiger un document professionnel ou non avec guidance' },
+    { id: 'CAMIP_E_BA3', volet: 'ECRIT', level: 'BA', slug: 'ecrit-ba3', title: 'Employer un vocabulaire adéquat' },
+    { id: 'CAMIP_E_BA4', volet: 'ECRIT', level: 'BA', slug: 'ecrit-ba4', title: "Engager une démarche de recherche si nécessaire (s'appuyer sur des méthodes de travail)" },
+
+    // ÉCRIT — EL
+    { id: 'CAMIP_E_EL1', volet: 'ECRIT', level: 'EL', slug: 'ecrit-el1', title: 'Produire des phrases simples en respectant la syntaxe et la grammaire' },
+    { id: 'CAMIP_E_EL2', volet: 'ECRIT', level: 'EL', slug: 'ecrit-el2', title: 'Écrire des textes simples et variés' },
+
+    // ÉCRIT — AV
+    { id: 'CAMIP_E_AV1', volet: 'ECRIT', level: 'AV', slug: 'ecrit-av1', title: "Utiliser différentes stratégies de lecture (lecture globale, sélective et détaillée) afin de trouver et de comprendre des informations spécifiques et générales" },
+    { id: 'CAMIP_E_AV2', volet: 'ECRIT', level: 'AV', slug: 'ecrit-av2', title: "Comprendre l'implicite au niveau linguistique et lexical" }
+  ];
+
+  const TICIP_COMPETENCES = [
+    { id: 'TICIP_BA1', level: 'BA', slug: 'ba1', title: 'Adopter une attitude responsable dans l’utilisation des outils interactifs' },
+    { id: 'TICIP_BA2', level: 'BA', slug: 'ba2', title: 'S’approprier l’outil informatique' },
+    { id: 'TICIP_BA3', level: 'BA', slug: 'ba3', title: 'Maîtriser les bases du traitement de texte' },
+    { id: 'TICIP_EL1', level: 'EL', slug: 'el1', title: 'S’informer, se documenter' },
+    { id: 'TICIP_AV1', level: 'AV', slug: 'av1', title: 'Communiquer, échanger' }
+  ];
+
+  const LUXEM_COMPETENCES = [
+    { id: 'LUXEM_BA1', level: 'BA', slug: 'ba1', title: 'Comprendre et utiliser des expressions (mots isolés et phrases simples) familières, quotidiennes et relatives à tout ce qui concerne l’apprenant de près' },
+    { id: 'LUXEM_BA2', level: 'BA', slug: 'ba2', title: 'Arriver à formuler une série d’énoncés très simples visant à satisfaire des besoins concrets' },
+    { id: 'LUXEM_BA3', level: 'BA', slug: 'ba3', title: 'Maîtriser les formules de politesse' },
+    { id: 'LUXEM_BA4', level: 'BA', slug: 'ba4', title: 'Se présenter ou présenter quelqu’un de façon simple' },
+    { id: 'LUXEM_BA5', level: 'BA', slug: 'ba5', title: 'Poser et répondre à des questions simples' },
+    { id: 'LUXEM_BA6', level: 'BA', slug: 'ba6', title: 'Communiquer de façon simple (débit lent et clair)' },
+    { id: 'LUXEM_EL1', level: 'EL', slug: 'el1', title: 'Décrire des personnes, ses conditions de vie et sa situation professionnelle' },
+    { id: 'LUXEM_EL2', level: 'EL', slug: 'el2', title: 'Lire et comprendre une courte note, un texte court et simple, une petite annonce' },
+    { id: 'LUXEM_AV1', level: 'AV', slug: 'av1', title: 'Rédiger d’une façon compréhensible une courte note, un message' }
+  ];
+
   const COIP_DISCIPLINES = [
-    { id: 'camip', sigle: 'CAMIP', nom: 'Communication / Langues', ready: false, competences: [] },
+    {
+      id: 'camip',
+      sigle: 'CAMIP',
+      nom: 'Communication / Langues',
+      ready: true,
+      hasVolets: true,
+      competences: CAMIP_COMPETENCES
+    },
     {
       id: 'calip',
       sigle: 'CALIP',
       nom: 'Calcul / Mathématiques',
       ready: true,
+      hasVolets: false,
       competences: [
-        { id: 'BA1', level: 'BA', title: 'Utiliser les opérations fondamentales' },
-        { id: 'BA2', level: 'BA', title: 'Se situer dans le temps' },
-        { id: 'BA3', level: 'BA', title: 'Utiliser des unités appropriées pour représenter des grandeurs' },
-        { id: 'BA4', level: 'BA', title: 'Dessiner un plan, des manipulations géométriques simples' },
-        { id: 'BA5', level: 'BA', title: "Calculer le périmètre et l'aire (carré, rectangle)" },
-        { id: 'BA6', level: 'BA', title: 'Lire des représentations graphiques' },
-        { id: 'BA7', level: 'BA', title: 'Résoudre des problèmes simples' },
-        { id: 'BA8', level: 'BA', title: 'Concevoir et utiliser la notion de fraction simple' },
-        { id: 'EL1', level: 'EL', title: 'Comparer les nombres (entiers, décimaux)' },
-        { id: 'EL2', level: 'EL', title: 'Calculer mentalement (+, −, ×)' },
-        { id: 'EL3', level: 'EL', title: 'Utiliser des unités pour représenter ou comparer des grandeurs' },
-        { id: 'EL4', level: 'EL', title: 'Transformer une fraction simple en nombre décimal et réciproquement' },
-        { id: 'EL5', level: 'EL', title: 'Appliquer les règles de proportionnalité au quotidien' },
-        { id: 'EL6', level: 'EL', title: 'Résoudre une équation à une inconnue' },
-        { id: 'EL7', level: 'EL', title: 'Connaître les angles (nul, aigu, droit, obtus, plat, plein)' },
-        { id: 'EL8', level: 'EL', title: "Construire des figures planes à l'équerre et au compas" },
-        { id: 'EL9', level: 'EL', title: 'Calculer le volume des solides simples (prismes, cylindres)' },
-        { id: 'EL10', level: 'EL', title: 'Interpréter des représentations graphiques' },
-        { id: 'AV1', level: 'AV', title: 'Construire des représentations graphiques' },
-        { id: 'AV2', level: 'AV', title: 'Résoudre des problèmes complexes combinant différentes connaissances' }
+        { id: 'BA1', level: 'BA', slug: 'ba1', title: 'Utiliser les opérations fondamentales' },
+        { id: 'BA2', level: 'BA', slug: 'ba2', title: 'Se situer dans le temps' },
+        { id: 'BA3', level: 'BA', slug: 'ba3', title: 'Utiliser des unités appropriées pour représenter des grandeurs' },
+        { id: 'BA4', level: 'BA', slug: 'ba4', title: 'Dessiner un plan, des manipulations géométriques simples' },
+        { id: 'BA5', level: 'BA', slug: 'ba5', title: "Calculer le périmètre et l'aire (carré, rectangle)" },
+        { id: 'BA6', level: 'BA', slug: 'ba6', title: 'Lire des représentations graphiques' },
+        { id: 'BA7', level: 'BA', slug: 'ba7', title: 'Résoudre des problèmes simples' },
+        { id: 'BA8', level: 'BA', slug: 'ba8', title: 'Concevoir et utiliser la notion de fraction simple' },
+        { id: 'EL1', level: 'EL', slug: 'el1', title: 'Comparer les nombres (entiers, décimaux)' },
+        { id: 'EL2', level: 'EL', slug: 'el2', title: 'Calculer mentalement (+, −, ×)' },
+        { id: 'EL3', level: 'EL', slug: 'el3', title: 'Utiliser des unités pour représenter ou comparer des grandeurs' },
+        { id: 'EL4', level: 'EL', slug: 'el4', title: 'Transformer une fraction simple en nombre décimal et réciproquement' },
+        { id: 'EL5', level: 'EL', slug: 'el5', title: 'Appliquer les règles de proportionnalité au quotidien' },
+        { id: 'EL6', level: 'EL', slug: 'el6', title: 'Résoudre une équation à une inconnue' },
+        { id: 'EL7', level: 'EL', slug: 'el7', title: 'Connaître les angles (nul, aigu, droit, obtus, plat, plein)' },
+        { id: 'EL8', level: 'EL', slug: 'el8', title: "Construire des figures planes à l'équerre et au compas" },
+        { id: 'EL9', level: 'EL', slug: 'el9', title: 'Calculer le volume des solides simples (prismes, cylindres)' },
+        { id: 'EL10', level: 'EL', slug: 'el10', title: 'Interpréter des représentations graphiques' },
+        { id: 'AV1', level: 'AV', slug: 'av1', title: 'Construire des représentations graphiques' },
+        { id: 'AV2', level: 'AV', slug: 'av2', title: 'Résoudre des problèmes complexes combinant différentes connaissances' }
       ]
     },
-    { id: 'ticip', sigle: 'TICIP', nom: 'Technologies de l’information', ready: false, competences: [] },
+    {
+      id: 'ticip',
+      sigle: 'TICIP',
+      nom: 'Technologies de l’information (TI1 - BA)',
+      ready: true,
+      hasVolets: false,
+      competences: TICIP_COMPETENCES
+    },
     { id: 'ecsip', sigle: 'ECSIP', nom: 'Éducation civique et sociale', ready: false, competences: [] },
-    { id: 'luxem', sigle: 'LUXEM', nom: 'Luxembourgeois', ready: false, competences: [] },
+    {
+      id: 'luxem',
+      sigle: 'LUXEM',
+      nom: 'Luxembourgeois / LUXIP (LU1 - FN)',
+      ready: true,
+      hasVolets: false,
+      competences: LUXEM_COMPETENCES
+    },
     { id: 'opact', sigle: 'OPACT', nom: 'Orientation professionnelle', ready: false, competences: [] },
     { id: 'tupre', sigle: 'TUPRE', nom: 'Tutorat / Préparation', ready: false, competences: [] },
     { id: 'apmet', sigle: 'APMET', nom: 'Atelier pratique — Métal', ready: false, competences: [] },
@@ -49,6 +127,11 @@
     BA: 'BA — Base (Obligatoire)',
     EL: 'EL — Élémentaire',
     AV: 'AV — Avancé'
+  };
+
+  const VOLET_LABELS = {
+    ORAL: '🗣️ Oral',
+    ECRIT: '✍️ Écrit'
   };
 
   const currentScript = document.currentScript;
@@ -74,7 +157,7 @@
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
     } catch (e) {
-      // ignore storage errors in restricted environments
+      // ignore storage errors
     }
     window.dispatchEvent(new CustomEvent('coip:progress-updated', { detail: { validated: list } }));
   }
@@ -92,7 +175,7 @@
   }
 
   function resetProgress() {
-    if (!confirm('Réinitialiser toute votre progression CALIP ?')) return;
+    if (!confirm('Réinitialiser toute votre progression ?')) return;
     saveValidated([]);
     renderSidebar();
     showToast('Progression réinitialisée.');
@@ -113,18 +196,91 @@
     }, 2600);
   }
 
+  function getBadgeCode(c) {
+    if (c.volet) return (c.volet === 'ORAL' ? 'O·' : 'E·') + c.level;
+    const parts = String(c.id).split('_');
+    return parts.length > 1 ? parts[parts.length - 1] : c.id;
+  }
+
+  function renderCompList(disc, items, validated) {
+    return `
+      <ul class="sb-comp-list">
+        ${items
+          .map(function (c) {
+            const slug = String(c.slug || c.id || '').toLowerCase();
+            const isPageActive = ACTIVE_DISC === disc.id && ACTIVE_PAGE === slug;
+            const done = validated.has(c.id);
+            const codeLabel = getBadgeCode(c);
+            return `
+              <li>
+                <a href="${ROOT}${disc.id}/${slug}.html" class="sb-comp-link ${isPageActive ? 'is-active' : ''}">
+                  <span class="sb-comp-code lvl-${c.level}">${codeLabel}</span>
+                  <span class="sb-comp-title" title="${c.title}">${c.title}</span>
+                  ${done ? '<span class="sb-check" title="Validée">✓</span>' : ''}
+                </a>
+              </li>`;
+          })
+          .join('')}
+      </ul>`;
+  }
+
+  function renderDisciplineBody(disc, validated) {
+    const comps = Array.isArray(disc.competences) ? disc.competences : [];
+    if (disc.hasVolets) {
+      return ['ORAL', 'ECRIT']
+        .map(function (volet) {
+          const voletComps = comps.filter(function (c) { return c.volet === volet; });
+          const levelsHtml = ['BA', 'EL', 'AV']
+            .filter(function (lvl) { return activeFilter === 'ALL' || activeFilter === lvl; })
+            .map(function (lvl) {
+              const items = voletComps.filter(function (c) { return c.level === lvl; });
+              if (!items.length) return '';
+              return `
+                <li>
+                  <div class="sb-level-title">${LEVEL_LABELS[lvl]}</div>
+                  ${renderCompList(disc, items, validated)}
+                </li>`;
+            })
+            .join('');
+
+          if (!levelsHtml) return '';
+          return `
+            <li>
+              <div class="sb-level-title" style="padding-top:0.45rem;font-weight:800;">${VOLET_LABELS[volet]}</div>
+              <ul class="sb-comp-list">${levelsHtml}</ul>
+            </li>`;
+        })
+        .join('');
+    }
+
+    return ['BA', 'EL', 'AV']
+      .filter(function (lvl) { return activeFilter === 'ALL' || activeFilter === lvl; })
+      .map(function (lvl) {
+        const items = comps.filter(function (c) { return c.level === lvl; });
+        if (!items.length) return '';
+        return `
+          <li>
+            <div class="sb-level-title">${LEVEL_LABELS[lvl]}</div>
+            ${renderCompList(disc, items, validated)}
+          </li>`;
+      })
+      .join('');
+  }
+
   function renderSidebar() {
     const aside = document.getElementById('coip-sidebar');
     if (!aside) return;
 
     const validated = new Set(getValidated());
-    const calip = COIP_DISCIPLINES.find(function (d) { return d.id === 'calip'; });
-    const baTotal = calip.competences.filter(function (c) { return c.level === 'BA'; }).length;
-    const baDone = calip.competences.filter(function (c) { return c.level === 'BA' && validated.has(c.id); }).length;
-    const allTotal = calip.competences.length;
-    const allDone = calip.competences.filter(function (c) { return validated.has(c.id); }).length;
-    const baPct = Math.round((baDone / baTotal) * 100);
-    const coursePassed = baDone === baTotal;
+    const allComps = COIP_DISCIPLINES.reduce(function (acc, d) {
+      return acc.concat(Array.isArray(d.competences) ? d.competences : []);
+    }, []);
+    const baTotal = allComps.filter(function (c) { return c.level === 'BA'; }).length;
+    const baDone = allComps.filter(function (c) { return c.level === 'BA' && validated.has(c.id); }).length;
+    const allTotal = allComps.length;
+    const allDone = allComps.filter(function (c) { return validated.has(c.id); }).length;
+    const baPct = baTotal > 0 ? Math.round((baDone / baTotal) * 100) : 0;
+    const coursePassed = baTotal > 0 && baDone === baTotal;
 
     aside.innerHTML = `
       <div class="sb-header">
@@ -141,9 +297,9 @@
 
         <div class="sb-progress">
           <div class="sb-progress-top">
-            <span class="sb-progress-label">Réussite CALIP (BA)</span>
+            <span class="sb-progress-label">Socle obligatoire (BA)</span>
             <span class="sb-progress-pill ${coursePassed ? 'is-passed' : ''}">
-              ${coursePassed ? '✓ Cours réussi !' : `${baDone} / ${baTotal} BA`}
+              ${coursePassed ? '✓ Socle BA validé !' : `${baDone} / ${baTotal} BA`}
             </span>
           </div>
           <div class="sb-bar-track">
@@ -170,7 +326,7 @@
           ${COIP_DISCIPLINES.map(function (disc) {
             const isDiscActive = ACTIVE_DISC === disc.id;
             const isOpen = openAccordions.has(disc.id);
-            const hasComps = disc.competences.length > 0;
+            const hasComps = Array.isArray(disc.competences) && disc.competences.length > 0;
             const rowClass =
               isDiscActive && ACTIVE_PAGE === 'index'
                 ? 'is-active'
@@ -211,33 +367,8 @@
                         .join('')}
                     </div>
 
-                    <ul>
-                      ${['BA', 'EL', 'AV']
-                        .filter(function (lvl) { return activeFilter === 'ALL' || activeFilter === lvl; })
-                        .map(function (lvl) {
-                          const items = disc.competences.filter(function (c) { return c.level === lvl; });
-                          return `
-                            <li>
-                              <div class="sb-level-title">${LEVEL_LABELS[lvl]}</div>
-                              <ul class="sb-comp-list">
-                                ${items
-                                  .map(function (c) {
-                                    const isPageActive = isDiscActive && ACTIVE_PAGE === c.id.toLowerCase();
-                                    const done = validated.has(c.id);
-                                    return `
-                                      <li>
-                                        <a href="${ROOT}${disc.id}/${c.id.toLowerCase()}.html" class="sb-comp-link ${isPageActive ? 'is-active' : ''}">
-                                          <span class="sb-comp-code lvl-${lvl}">${c.id}</span>
-                                          <span class="sb-comp-title" title="${c.title}">${c.title}</span>
-                                          ${done ? '<span class="sb-check" title="Validée">✓</span>' : ''}
-                                        </a>
-                                      </li>`;
-                                  })
-                                  .join('')}
-                              </ul>
-                            </li>`;
-                        })
-                        .join('')}
+                    <ul class="sb-comp-list">
+                      ${renderDisciplineBody(disc, validated)}
                     </ul>
                   </div>`
                     : ''

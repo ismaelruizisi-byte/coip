@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CAMIP — Écrit EL2 : Écrire des textes simples et variés | COIP</title>
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+  <div class="coip-layout">
+    <aside id="coip-sidebar"></aside>
+    <div class="coip-main">
+      <header class="coip-mobile-bar no-print">
+        <div class="brand">
+          <span class="sb-logo" style="width:30px;height:30px;font-size:0.7rem;">COIP</span>
+          <span>CAMIP · Écrit EL2</span>
+        </div>
+        <button id="coip-open-sidebar" type="button" class="coip-burger" aria-label="Ouvrir le menu">☰ Menu</button>
+      </header>
+
+      <main class="coip-container">
+        <nav class="breadcrumb no-print" aria-label="Fil d'Ariane">
+          <a href="../index.html">Accueil COIP</a>
+          <span class="sep">›</span>
+          <a href="index.html">CAMIP</a>
+          <span class="sep">›</span>
+          <span class="current">Écrit · EL2 — Écrire des textes simples et variés</span>
+        </nav>
+
+        <section class="card page-header">
+          <div>
+            <span class="badge badge-el">Écrit · EL — Élémentaire · EL2</span>
+            <h1>Écrire des textes simples et variés</h1>
+            <p>Rédiger des textes courts et cohérents de plusieurs phrases selon l'intention et le format attendu (message, récit d'expérience, description, consigne ou compte rendu simple) à l'aide de connecteurs simples.</p>
+          </div>
+          <div class="header-actions no-print">
+            <button type="button" class="btn btn-secondary" onclick="window.print()">🖨️ Imprimer</button>
+            <button id="validate-comp-btn" type="button" class="btn btn-primary">✓ Valider Écrit EL2</button>
+          </div>
+        </section>
+
+        <div class="tabs-bar no-print" role="tablist">
+          <button type="button" class="tab-btn is-active" data-tab-target="panel-cours" role="tab">📖 Fiche explicative</button>
+          <button type="button" class="tab-btn" data-tab-target="panel-exos" role="tab">✏️ Exercices interactifs</button>
+        </div>
+
+        <div id="panel-cours" class="tab-panel is-active">
+          <section class="card">
+            <h2>1. L'essentiel à retenir : enchaîner ses idées selon le type de texte</h2>
+            <p style="margin-top:0;color:var(--text-muted);">
+              Écrire un texte simple et varié, c'est organiser plusieurs phrases autour d'une idée centrale, adapter la forme au genre de texte et relier les phrases avec des mots de liaison courants.
+            </p>
+            <div class="grid-3">
+              <div class="callout">
+                <strong>1. Adapter au genre de texte</strong><br>
+                Raconter un événement passé, décrire un lieu ou un outil, expliquer une démarche ou transmettre un message : chaque type a un but précis.
+              </div>
+              <div class="callout callout-warn">
+                <strong>2. Relier les phrases</strong><br>
+                Employer des connecteurs simples pour éviter les phrases décousues : <em>« d'abord, puis, ensuite, parce que, mais, enfin »</em>.
+              </div>
+              <div class="callout callout-tip">
+                <strong>3. Garder un fil conducteur</strong><br>
+                Vérifier que toutes les phrases concernent le même sujet et suivent un ordre logique du début à la fin.
+              </div>
+            </div>
+          </section>
+
+          <section class="card">
+            <h2>2. Exemples de textes simples et variés</h2>
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Type de texte</th>
+                  <th>Exemple rédigé</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Récit / bilan d'activité</strong></td>
+                  <td><em>« Ce matin, j'ai préparé mon poste de travail et vérifié les documents. Ensuite, j'ai participé à l'atelier de groupe. Enfin, j'ai noté les points importants dans mon cahier. »</em></td>
+                </tr>
+                <tr>
+                  <td><strong>Description / explication</strong></td>
+                  <td><em>« La salle de réunion se trouve au premier étage. Elle est lumineuse et équipée d'un vidéoprojecteur, mais il faut réserver la clé à l'accueil avant la séance. »</em></td>
+                </tr>
+                <tr>
+                  <td><strong>Message / demande</strong></td>
+                  <td><em>« Bonjour, je souhaite reporter notre point de suivi à jeudi matin parce que j'ai un rendez-vous mardi. Merci pour votre compréhension. »</em></td>
+                </tr>
+              </tbody>
+            </table>
+          </section>
+        </div>
+
+        <div id="panel-exos" class="tab-panel">
+          <section class="card">
+            <div class="page-header" style="margin-bottom:1rem;">
+              <div>
+                <h2 style="margin:0;">Exercice : Choisir un texte simple cohérent et adapté</h2>
+                <p style="margin:0.2rem 0 0;font-size:0.88rem;color:var(--text-muted);">Sélectionnez le court texte le mieux construit et le plus adapté à chaque situation.</p>
+              </div>
+              <span id="eel2-score" class="badge badge-el">Score : 0 / 3</span>
+            </div>
+            <div id="eel2-exos" class="exo-list"></div>
+          </section>
+        </div>
+
+        <nav class="pager-bar no-print">
+          <a href="ecrit-el1.html" class="btn btn-secondary">← Compétence précédente : Écrit EL1</a>
+          <a href="ecrit-av1.html" class="btn btn-primary">Compétence suivante : Écrit AV1 →</a>
+        </nav>
+      </main>
+    </div>
+  </div>
+
+  <script src="../nav.js" data-root="../" data-discipline="camip" data-page="ecrit-el2"></script>
+  <script>
+    (function () {
+      const COMP_ID = 'CAMIP_E_EL2';
+      const QS = [
+        {
+          q: 'Vous rédigez un court récit pour expliquer comment s’est déroulée votre journée de stage.',
+          opts: [
+            '« Le matin, j’ai observé l’organisation du service. Ensuite, j’ai classé des dossiers sous supervision. En fin de journée, j’ai fait le point avec mon tuteur. »',
+            '« Service stage dossiers matin fin journée rien. »'
+          ],
+          ok: 0,
+          why: 'Le texte enchaîne plusieurs phrases complètes dans l’ordre chronologique avec des repères clairs.'
+        },
+        {
+          q: 'Vous écrivez un court texte pour présenter une règle d’utilisation d’un espace commun.',
+          opts: [
+            '« L’espace détente est ouvert de 12h à 14h. Merci de nettoyer la table après votre repas et de jeter vos emballages dans les poubelles prévues. »',
+            '« Manger table propre poubelle midi. »'
+          ],
+          ok: 0,
+          why: 'Les phrases sont structurées, polies et expliquent clairement l’horaire et la consigne à suivre.'
+        },
+        {
+          q: 'Vous rédigez un message simple pour expliquer pourquoi vous avez besoin d’un délai supplémentaire.',
+          opts: [
+            '« Je vous informe que j’aurai besoin d’un jour supplémentaire pour terminer

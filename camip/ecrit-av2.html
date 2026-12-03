@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CAMIP — Écrit AV2 : Comprendre l'implicite au niveau linguistique et lexical | COIP</title>
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+  <div class="coip-layout">
+    <aside id="coip-sidebar"></aside>
+    <div class="coip-main">
+      <header class="coip-mobile-bar no-print">
+        <div class="brand">
+          <span class="sb-logo" style="width:30px;height:30px;font-size:0.7rem;">COIP</span>
+          <span>CAMIP · Écrit AV2</span>
+        </div>
+        <button id="coip-open-sidebar" type="button" class="coip-burger" aria-label="Ouvrir le menu">☰ Menu</button>
+      </header>
+
+      <main class="coip-container">
+        <nav class="breadcrumb no-print" aria-label="Fil d'Ariane">
+          <a href="../index.html">Accueil COIP</a>
+          <span class="sep">›</span>
+          <a href="index.html">CAMIP</a>
+          <span class="sep">›</span>
+          <span class="current">Écrit · AV2 — Comprendre l'implicite au niveau linguistique et lexical</span>
+        </nav>
+
+        <section class="card page-header">
+          <div>
+            <span class="badge badge-av">Écrit · AV — Avancé · AV2</span>
+            <h1>Comprendre l'implicite au niveau linguistique et lexical</h1>
+            <p>Déduire ce qu'un texte suggère sans l'énoncer directement à partir des indices linguistiques (connecteurs, négation, temps, modalisateurs, présupposés) et lexicaux (connotation, euphémisme, choix des mots, champ lexical).</p>
+          </div>
+          <div class="header-actions no-print">
+            <button type="button" class="btn btn-secondary" onclick="window.print()">🖨️ Imprimer</button>
+            <button id="validate-comp-btn" type="button" class="btn btn-primary">✓ Valider Écrit AV2</button>
+          </div>
+        </section>
+
+        <div class="tabs-bar no-print" role="tablist">
+          <button type="button" class="tab-btn is-active" data-tab-target="panel-cours" role="tab">📖 Fiche explicative</button>
+          <button type="button" class="tab-btn" data-tab-target="panel-exos" role="tab">✏️ Exercices interactifs</button>
+        </div>
+
+        <div id="panel-cours" class="tab-panel is-active">
+          <section class="card">
+            <h2>1. L'essentiel à retenir : repérer les indices de l'implicite</h2>
+            <p style="margin-top:0;color:var(--text-muted);">
+              L'<strong>implicite</strong> correspond à une information suggérée mais non formulée mot à mot. Pour le comprendre avec justesse, on s'appuie sur des indices observables dans le texte.
+            </p>
+            <div class="grid-3">
+              <div class="callout">
+                <strong>Indices lexicaux</strong><br>
+                Observer le sens nuancé ou imagé des mots : <em>« à revoir »</em> ou <em>« fragile »</em> atténue une réserve ; <em>« goulot d'étranglement »</em> suggère un ralentissement ou un blocage.
+              </div>
+              <div class="callout callout-warn">
+                <strong>Indices linguistiques</strong><br>
+                Repérer la structure et les mots-outils : <em>« encore »</em> ou <em>« désormais »</em> suggère une continuité ou un changement ; <em>« bien que »</em> ou <em>« malgré »</em> oppose un obstacle.
+              </div>
+              <div class="callout callout-tip">
+                <strong>Vérification par le contexte</strong><br>
+                Appuyer chaque déduction sur un élément précis du texte afin d'éviter les interprétations hors sujet.
+              </div>
+            </div>
+          </section>
+
+          <section class="card">
+            <h2>2. Exemples d'implicite lexical et linguistique</h2>
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Énoncé écrit</th>
+                  <th>Ce qui est suggéré implicitement</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><em>« La procédure a été simplifiée, mais certains participants rencontrent encore des hésitations. »</em></td>
+                  <td>Les difficultés n'ont pas totalement disparu malgré la simplification.</td>
+                </tr>
+                <tr>
+                  <td><em>« Cette première version reste un brouillon à consolider. »</em></td>
+                  <td>Le document n'est pas finalisé et demande encore des ajustements.</td>
+                </tr>
+                <tr>
+                  <td><em>« Malgré l'affluence, l'accueil s'est déroulé sans incident. »</em></td>
+                  <td>L'affluence aurait pu perturber l'accueil, mais la situation a été maîtrisée.</td>
+                </tr>
+              </tbody>
+            </table>
+          </section>
+        </div>
+
+        <div id="panel-exos" class="tab-panel">
+          <section class="card">
+            <div class="page-header" style="margin-bottom:1rem;">
+              <div>
+                <h2 style="margin:0;">Exercice : Déduire le sens implicite à partir des indices du texte</h2>
+                <p style="margin:0.2rem 0 0;font-size:0.88rem;color:var(--text-muted);">
+                  Choisissez l'interprétation la plus fidèle aux indices lexicaux et linguistiques de chaque énoncé.
+                </p>
+              </div>
+              <span id="eav2-score" class="badge badge-av">Score : 0 / 3</span>
+            </div>
+            <div id="eav2-exos" class="exo-list"></div>
+          </section>
+        </div>
+
+        <nav class="pager-bar no-print">
+          <a href="ecrit-av1.html" class="btn btn-secondary">← Compétence précédente : Écrit AV1</a>
+          <a href="index.html" class="btn btn-primary">Retour à l'accueil CAMIP →</a>
+        </nav>
+      </main>
+    </div>
+  </div>
+
+  <script src="../nav.js" data-root="../" data-discipline="camip" data-page="ecrit-av2"></script>
+  <script>
+    (function () {
+      var COMP_ID = 'CAMIP_E_AV2';
+      var QS = [
+        {
+          q: 'Énoncé : « Désormais, la validation des fiches s’effectue uniquement en ligne. » Que suggère le mot « désormais » ?',
+          opts: [
+            'Auparavant, une autre modalité de validation existait ou était utilisée.',
+            'La validation en ligne est interdite à partir d’aujourd’hui.'
+          ],
+          ok: 0,
+          why: 'L’adverbe « désormais » indique un changement de règle ou d’habitude par rapport à la période précédente.'
+        },
+        {
+          q: 'Énoncé : « Le dossier est complet, bien que la présentation mérite d’être harmonisée. » Quel est l’implicite ?',
+          opts: [
+            'La mise en forme présente actuellement des écarts ou un manque d’uniformité.',
+            'Le dossier manque de pièces obligatoires.'
+          ],
+          ok: 0,
+          why: 'Les termes « mérite d’être harmonisée » et « bien que » montrent que la présentation n’est pas encore uniforme.'
+        },
+        {
+          q: 'Énoncé : « L’équipe a dû absorber un surcroît d’activité en fin de semaine. » Que suggère le vocabulaire employé ?',
+          opts: [
+            'Le volume de travail a augmenté et l’équipe a dû le prendre en charge.',
+            'L’activité a été arrêtée toute la semaine.'
+          ],
+          ok: 0,
+          why: '« Surcroît d’activité » désigne un supplément de travail et « absorber » évoque la prise en charge d’une charge accrue.'
+        }
+      ];
+
+      function syncBtn() {
+        var b = document.getElementById('validate-comp-btn');
+        if (!b || !window.COIPNav) return;
+        var done = window.COIPNav.isValidated(COMP_ID);
+        b.className = 'btn ' + (done ? 'btn-success' : 'btn-primary');
+        b.textContent = done ? '✓ Compétence Écrit AV2 validée' : '✓ Valider Écrit AV2';
+      }
+
+      function initExos() {
+        var box = document.getElementById('eav2-exos');
+        if (!box) return;
+        var res = [null, null, null];
+        var html = '';
+        for (var i = 0; i < QS.length; i++) {
+          var item = QS[i];
+          var optsHtml = '';
+          for (var j = 0; j < item.opts.length; j++) {
+            optsHtml += '<button type="button" class="btn btn-secondary btn-sm" data-i="' + i + '" data-j="' + j + '">' + item.opts[j] + '</button>';
+          }
+          html += '<div class="exo-item"><strong>' + (i + 1) + '. ' + item.q + '</strong><div class="exo-row">' +
+            optsHtml +
+            '</div><div class="exo-feedback" id="eav2-fb-' + i + '"></div></div>';
+        }
+        box.innerHTML = html;
+
+        var btns = box.querySelectorAll('[data-i]');
+        for (var k = 0; k < btns.length; k++) {
+          btns[k].addEventListener('click', function () {
+            var i = parseInt(this.getAttribute('data-i'), 10);
+            var j = parseInt(this.getAttribute('data-j'), 10);
+            var ok = j === QS[i].ok;
+            res[i] = ok;
+            var fb = document.getElementById('eav2-fb-' + i);
+            fb.className = 'exo-feedback ' + (ok ? 'is-ok' : 'is-err');
+            fb.textContent = (ok ? '✓ ' : '✗ ') + QS[i].why;
+            var score = 0;
+            for (var s = 0; s < res.length; s++) {
+              if (res[s]) score++;
+            }
+            document.getElementById('eav2-score').textContent = 'Score : ' + score + ' / ' + QS.length;
+          });
+        }
+      }
+
+      document.addEventListener('DOMContentLoaded', function () {
+        syncBtn();
+        var vb = document.getElementById('validate-comp-btn');
+        if (vb) {
+          vb.addEventListener('click', function () {
+            if (window.COIPNav) window.COIPNav.toggleValidated(COMP_ID);
+          });
+        }
+        initExos();
+      });
+
+      window.addEventListener('coip:progress-updated', syncBtn);
+    })();
+  </script>
+</body>
+</html>

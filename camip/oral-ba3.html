@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CAMIP — Oral BA3 : Comprendre le sens de l'information délivrée | COIP</title>
+  <link rel="stylesheet" href="../style.css">
+  <style>
+    .info-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.85rem; margin-top: 0.5rem; }
+    .info-card { padding: 1rem; border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg-subtle); display: flex; flex-direction: column; gap: 0.35rem; }
+    .info-num { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 8px; background: var(--ba-bg); color: var(--ba); font-weight: 900; font-size: 0.85rem; }
+    .info-card h3 { margin: 0; font-size: 0.98rem; color: var(--text-main); }
+    .info-card p { margin: 0; font-size: 0.85rem; color: var(--text-muted); }
+    .msg-card { padding: 0.9rem 1rem; border: 1px solid var(--border); border-radius: var(--radius); background: #fff; display: flex; flex-direction: column; gap: 0.45rem; }
+    .msg-tag { font-size: 0.78rem; font-weight: 800; color: var(--ba); text-transform: uppercase; letter-spacing: 0.03em; }
+    .msg-quote { font-size: 0.95rem; font-weight: 700; color: var(--text-main); font-style: italic; }
+    .choices-row { display: flex; flex-wrap: wrap; gap: 0.45rem; }
+    .choice-btn { padding: 0.4rem 0.75rem; border-radius: 8px; border: 1.5px solid var(--border-strong); background: #fff; color: var(--text-main); font-size: 0.84rem; font-weight: 700; transition: all 0.14s; }
+    .choice-btn:hover { background: var(--ba-bg); border-color: var(--ba-border); }
+    .choice-btn.is-ok { background: var(--ok-bg); border-color: var(--ok); color: #065f46; }
+    .choice-btn.is-err { background: var(--err-bg); border-color: var(--err); color: #991b1b; }
+    @media (max-width: 820px) { .info-grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <div class="coip-layout">
+    <aside id="coip-sidebar"></aside>
+    <div class="coip-main">
+      <header class="coip-mobile-bar no-print">
+        <div class="brand">
+          <span class="sb-logo" style="width:30px;height:30px;font-size:0.7rem;">COIP</span>
+          <span>CAMIP · Oral BA3</span>
+        </div>
+        <button id="coip-open-sidebar" type="button" class="coip-burger" aria-label="Ouvrir le menu">☰ Menu</button>
+      </header>
+
+      <main class="coip-container">
+        <nav class="breadcrumb no-print" aria-label="Fil d'Ariane">
+          <a href="../index.html">Accueil COIP</a>
+          <span class="sep">›</span>
+          <a href="index.html">CAMIP</a>
+          <span class="sep">›</span>
+          <span class="current">Oral · BA3 — Comprendre le sens de l'information délivrée</span>
+        </nav>
+
+        <section class="card page-header">
+          <div>
+            <span class="badge badge-ba">Oral · BA — Base (Obligatoire) · BA3</span>
+            <h1>Comprendre le sens de l'information délivrée</h1>
+            <p>Dégager l'idée essentielle d'un message oral (annonce, explication, changement d'horaire ou de lieu) et distinguer l'essentiel des détails secondaires.</p>
+          </div>
+          <div class="header-actions no-print">
+            <button type="button" class="btn btn-secondary" onclick="window.print()">🖨️ Imprimer cette fiche</button>
+            <button id="validate-comp-btn" type="button" class="btn btn-primary">✓ Valider Oral BA3</button>
+          </div>
+        </section>
+
+        <div class="tabs-bar no-print" role="tablist">
+          <button type="button" class="tab-btn is-active" data-tab-target="panel-cours" role="tab">📖 Fiche explicative</button>
+          <button type="button" class="tab-btn" data-tab-target="panel-exos" role="tab">✏️ Exercices interactifs</button>
+        </div>
+
+        <div id="panel-cours" class="tab-panel is-active">
+          <section class="card">
+            <h2>1. L'essentiel à retenir : saisir le sens global d'un message</h2>
+            <p style="margin-top:0;color:var(--text-muted);">
+              Quand quelqu'un délivre une information à l'oral, l'enjeu est de comprendre <strong>de quoi il s'agit</strong> et <strong>ce qui change ou ce qu'il faut retenir</strong>.
+            </p>
+            <div class="info-grid">
+              <div class="info-card">
+                <span class="info-num">1</span>
+                <h3>Identifier le sujet</h3>
+                <p>De quoi parle-t-on ? (un horaire, une salle, une livraison, une réunion, une absence).</p>
+              </div>
+              <div class="info-card">
+                <span class="info-num">2</span>
+                <h3>Repérer le message central</h3>
+                <p>Quelle est l'information principale ? (ex. <em>« la réunion est reportée à 14h »</em>).</p>
+              </div>
+              <div class="info-card">
+                <span class="info-num">3</span>
+                <h3>Vérifier les repères utiles</h3>
+                <p>Qui est concerné, où cela se passe et à quel moment.</p>
+              </div>
+            </div>
+            <div class="callout callout-tip" style="margin-top:1rem;">
+              <strong>Repère pratique :</strong> résumez le message en une phrase courte avec vos propres mots pour vérifier que vous en avez saisi le sens.
+            </div>
+          </section>
+
+          <section class="card">
+            <h2>2. Exemples d'informations orales courantes</h2>
+            <div style="overflow-x:auto;">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Information entendue</th>
+                    <th>Sens essentiel à retenir</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><em>« Le cours de cet après-midi commence à 13h45 en salle B12 au lieu de 13h30. »</em></td>
+                    <td>Le cours a lieu à <strong>13h45</strong> en <strong>salle B12</strong>.</td>
+                  </tr>
+                  <tr>
+                    <td><em>« Le fournisseur a appelé : la livraison de matériel arrivera demain matin. »</em></td>
+                    <td>La livraison est prévue <strong>demain matin</strong>.</td>
+                  </tr>
+                  <tr>
+                    <td><em>« Le distributeur de boissons du rez-de-chaussée est en panne aujourd'hui. »</em></td>
+                    <td>Le distributeur du rez-de-chaussée <strong>ne fonctionne pas aujourd'hui</strong>.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+
+        <div id="panel-exos" class="tab-panel">
+          <section class="card">
+            <div class="page-header" style="margin-bottom:1rem;">
+              <div>
+                <h2 style="margin:0;">Exercice 1 : Trouver le sens principal du message</h2>
+                <p style="margin:0.2rem 0 0;font-size:0.88rem;color:var(--text-muted);">Choisissez la reformulation qui correspond au sens exact de chaque information.</p>
+              </div>
+              <span id="oba3-ex1-score" class="badge badge-ba">Score : 0 / 4</span>
+            </div>
+            <div class="exo-list" id="oba3-ex1-container"></div>
+          </section>
+
+          <section class="card">
+            <div class="page-header" style="margin-bottom:1rem;">
+              <div>
+                <h2 style="margin:0;">Exercice 2 : Vérifier sa compréhension d'une annonce</h2>
+                <p style="margin:0.2rem 0 0;font-size:0.88rem;color:var(--text-muted);">Sélectionnez la conclusion juste à partir de l'énoncé.</p>
+              </div>
+              <span id="oba3-ex2-score" class="badge badge-ba">Score : 0 / 3</span>
+            </div>
+            <div class="exo-list" id="oba3-ex2-container"></div>
+          </section>
+        </div>
+
+        <nav class="pager-bar no-print">
+          <a href="oral-ba2.html" class="btn btn-secondary">← Compétence précédente : Oral BA2</a>
+          <a href="oral-ba4.html" class="btn btn-primary">Compétence suivante : Oral BA4 →</a>
+        </nav>
+      </main>
+    </div>
+  </div>
+
+  <script src="../nav.js" data-root="../" data-discipline="camip" data-page="oral-ba3"></script>
+  <script>
+    (function () {
+      const COMP_ID = 'CAMIP_O_BA3';
+
+      function updateValidateBtn() {
+        const btn = document.getElementById('validate-comp-btn');
+        if (!btn || !window.COIPNav) return;
+        const done = window.COIPNav.isValidated(COMP_ID);
+        btn.className = 'btn ' + (done ? 'btn-success' : 'btn-primary');
+        btn.textContent = done ? '✓ Compétence Oral BA3 validée' : '✓ Valider Oral BA3';
+      }
+
+      const EX1_ITEMS = [
+        {
+          tag: 'Information 1',
+          quote: '« La pause de midi est avancée à 12h00 aujourd’hui pour permettre l’entretien du matériel. »',
+          options: ['La pause commence à 12h00 aujourd’hui', 'La pause est annulée aujourd’hui', 'La pause dure deux heures'],
+          ans: 0,
+          why: 'Le message indique que la pause de midi débute à 12h00 aujourd’hui.'
+        },
+        {
+          tag: 'Information 2',
+          quote: '« Monsieur Dupont est absent ce matin ; il sera de retour à partir de 14h. »',
+          options: ['Monsieur Dupont est présent toute la journée', 'Monsieur Dupont revient à 14h', 'Monsieur Dupont est absent toute la semaine'],
+          ans: 1,
+          why: 'L’information clé est le retour de Monsieur Dupont à 14h.'
+        },
+        {
+          tag: 'Information 3',
+          quote: '« L’entrée principale est fermée pour travaux ; il faut passer par la porte latérale. »',
+          options: ['L’accès est totalement interdit', 'Il faut utiliser la porte latérale', 'Les travaux sont terminés'],
+          ans: 1,
+          why: 'Il faut passer par la porte latérale pendant les travaux.'
+        },
+        {
+          tag: 'Information 4',
+          quote: '« La sortie pédagogique prévue vendredi est maintenue malgré la pluie. »',
+          options: ['La sortie est annulée à cause de la pluie', 'La sortie est déplacée à lundi', 'La sortie a bien lieu vendredi'],
+          ans: 2,
+          why: 'Malgré la pluie, la sortie de vendredi est maintenue.'
+        }
+      ];
+
+      const EX2_ITEMS = [
+        {
+          tag: 'Annonce 1',
+          quote: '« Tous les badges d’accès doivent être renouvelés avant la fin du mois. »',
+          options: ['Il faut renouveler son badge avant la fin du mois', 'Les badges sont supprimés définitivement', 'Seuls les visiteurs ont besoin d’un badge'],
+          ans: 0,
+          why: 'Le sens essentiel est de renouveler les badges avant la fin du mois.'
+        },

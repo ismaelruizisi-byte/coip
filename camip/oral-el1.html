@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CAMIP — Oral EL1 : Interagir avec un débit lent et bien articulé | COIP</title>
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+  <div class="coip-layout">
+    <aside id="coip-sidebar"></aside>
+    <div class="coip-main">
+      <header class="coip-mobile-bar no-print">
+        <div class="brand">
+          <span class="sb-logo" style="width:30px;height:30px;font-size:0.7rem;">COIP</span>
+          <span>CAMIP · Oral EL1</span>
+        </div>
+        <button id="coip-open-sidebar" type="button" class="coip-burger" aria-label="Ouvrir le menu">☰ Menu</button>
+      </header>
+
+      <main class="coip-container">
+        <nav class="breadcrumb no-print" aria-label="Fil d'Ariane">
+          <a href="../index.html">Accueil COIP</a>
+          <span class="sep">›</span>
+          <a href="index.html">CAMIP</a>
+          <span class="sep">›</span>
+          <span class="current">Oral · EL1 — Interagir avec un débit lent et bien articulé</span>
+        </nav>
+
+        <section class="card page-header">
+          <div>
+            <span class="badge badge-el">Oral · EL — Élémentaire · EL1</span>
+            <h1>Interagir avec un débit lent et bien articulé</h1>
+            <p>Participer à un échange oral en maîtrisant le rythme de parole, en articulant nettement chaque syllabe et en marquant des pauses utiles pour être compris sans effort.</p>
+          </div>
+          <div class="header-actions no-print">
+            <button type="button" class="btn btn-secondary" onclick="window.print()">🖨️ Imprimer</button>
+            <button id="validate-comp-btn" type="button" class="btn btn-primary">✓ Valider Oral EL1</button>
+          </div>
+        </section>
+
+        <div class="tabs-bar no-print" role="tablist">
+          <button type="button" class="tab-btn is-active" data-tab-target="panel-cours" role="tab">📖 Fiche explicative</button>
+          <button type="button" class="tab-btn" data-tab-target="panel-exos" role="tab">✏️ Exercices interactifs</button>
+        </div>
+
+        <div id="panel-cours" class="tab-panel is-active">
+          <section class="card">
+            <h2>1. L'essentiel à retenir : rythme posé et articulation nette</h2>
+            <p style="margin-top:0;color:var(--text-muted);">
+              Parler trop vite ou avaler la fin des mots oblige l'interlocuteur à faire répéter. Un débit maîtrisé et une articulation claire rendent l'échange fluide dès la première écoute.
+            </p>
+            <div class="grid-3">
+              <div class="callout">
+                <strong>1. Ralentir le débit</strong><br>
+                Prendre le temps de former chaque mot, surtout pour les chiffres, les noms et les consignes.
+              </div>
+              <div class="callout callout-warn">
+                <strong>2. Bien articuler</strong><br>
+                Ouvrir suffisamment la bouche et prononcer les consonnes finales (ex. <em>« quinze / trente », « salle / sel »</em>).
+              </div>
+              <div class="callout callout-tip">
+                <strong>3. Marquer des pauses</strong><br>
+                Faire une courte pause entre deux idées et laisser de la place à la réponse de l'autre.
+              </div>
+            </div>
+          </section>
+
+          <section class="card">
+            <h2>2. Repères d'interaction à l'oral</h2>
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Aspect de la prise de parole</th>
+                  <th>À éviter</th>
+                  <th>Pratique recommandée</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Vitesse d'élocution</strong></td>
+                  <td>Enchaîner les phrases à toute vitesse sous l'effet du stress.</td>
+                  <td>Adopter un rythme régulier et posé, même si l'on hésite un instant.</td>
+                </tr>
+                <tr>
+                  <td><strong>Prononciation</strong></td>
+                  <td>Marmoner ou laisser tomber les mots importants en fin de phrase.</td>
+                  <td>Articuler distinctement les mots clés (horaires, lieux, actions).</td>
+                </tr>
+                <tr>
+                  <td><strong>Échange (tour de parole)</strong></td>
+                  <td>Parler sans respirer ni laisser réagir l'interlocuteur.</td>
+                  <td>Faire une pause courte et vérifier si la personne suit bien.</td>
+                </tr>
+              </tbody>
+            </table>
+          </section>
+        </div>
+
+        <div id="panel-exos" class="tab-panel">
+          <section class="card">
+            <div class="page-header" style="margin-bottom:1rem;">
+              <div>
+                <h2 style="margin:0;">Exercice : Choisir la bonne pratique d'interaction orale</h2>
+                <p style="margin:0.2rem 0 0;font-size:0.88rem;color:var(--text-muted);">Sélectionnez l'attitude qui favorise une interaction claire et bien articulée.</p>
+              </div>
+              <span id="oel1-score" class="badge badge-el">Score : 0 / 4</span>
+            </div>
+            <div id="oel1-exos" class="exo-list"></div>
+          </section>
+        </div>
+
+        <nav class="pager-bar no-print">
+          <a href="oral-ba9.html" class="btn btn-secondary">← Compétence précédente : Oral BA9</a>
+          <a href="oral-el2.html" class="btn btn-primary">Compétence suivante : Oral EL2 →</a>
+        </nav>
+      </main>
+    </div>
+  </div>
+
+  <script src="../nav.js" data-root="../" data-discipline="camip" data-page="oral-el1"></script>
+  <script>
+    (function () {
+      const COMP_ID = 'CAMIP_O_EL1';
+      const QS = [
+        {
+          q: 'Vous devez donner un horaire et un numéro de salle par téléphone ou à un collègue.',
+          opts: [
+            'Annoncer calmement l’horaire et le numéro de salle en articulant bien les chiffres.',
+            'Dire les chiffres très vite en baissant la voix à la fin.'
+          ],
+          ok: 0,
+          why: 'Un débit posé et une articulation nette évitent de confondre des nombres proches.'
+        },
+        {
+          q: 'Vous sentez que vous parlez trop vite lors d’une explication en groupe.',
+          opts: [
+            'Marquer une courte pause, respirer et reprendre à un rythme plus lent.',
+            'Accélérer encore pour finir plus vite.'
+          ],
+          ok: 0,
+          why: 'Ralentir et faire une pause améliore immédiatement la clarté du propos.'
+        },
+        {
+          q: 'Un interlocuteur vous demande de répéter un mot qui n’était pas clair.',
+          opts: [
+            'Répéter le mot distinctement en articulant chaque syllabe, sans s’énerver.',
+            'Hausser le ton tout en gardant un débit brouillon.'
+          ],
+          ok: 0,
+          why: 'Articuler nettement est plus efficace que de crier ou de se précipiter.'
+        },
+        {
+          q: 'Vous échangez en binôme pour organiser une tâche simple.',
+          opts: [
+            'Faire des phrases courtes, articulées et laisser l’autre répondre.',
+            'Parler en continu sans marquer de pause.'
+          ],
+          ok: 0,
+          why: 'L’interaction exige d’articuler clairement et de ménager des tours de parole.'
+        }
+      ];
+
+      function syncBtn() {
+        const b = document.getElementById('validate-comp-btn');
+        if (!b || !window.COIPNav) return;
+        const done = window.COIPNav.isValidated(COMP_ID);
+        b.className = 'btn ' + (done ? 'btn-success' : 'btn-primary');
+        b.textContent = done ? '✓ Compétence Oral EL1 validée' : '✓ Valider Oral EL1';
+      }
+
+      function initExos() {
+        const box = document.getElementById('oel1-exos');
+        if (!box) return;
+        const res = new Array(QS.length).fill(null);
+        box.innerHTML = QS.map(function (item, i) {
+          return '<div class="exo-item"><strong>' + (i + 1) + '. ' + item.q + '</strong><div class="exo-row">' +
+            item.opts.map(function (o, j) {
+              return '<button type="button" class="btn btn-secondary btn-sm" data-i="' + i + '" data-j="' + j + '">' + o + '</button>';
+            }).join('') +
+            '</div><div class="exo-feedback" id="oel1-fb-' + i + '"></div></div>';
+        }).join('');
+
+        box.querySelectorAll('[data-i]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            const i = parseInt(btn.dataset.i, 10);
+            const j = parseInt(btn.dataset.j, 10);
+            const ok = j === QS[i].ok;
+            res[i] = ok;
+            const fb = document.getElementById('oel1-fb-' + i);
+            fb.className = 'exo-feedback ' + (ok ? 'is-ok' : 'is-err');
+            fb.textContent = (ok ? '✓ ' : '✗ ') + QS[i].why;
+            document.getElementById('oel1-score').textContent = 'Score : ' + res.filter(Boolean).length + ' / ' + QS.length;
+          });
+        });
+      }
+
+      document.addEventListener('DOMContentLoaded', function () {
+        syncBtn();
+        const vb = document.getElementById('validate-comp-btn');
+        if (vb) vb.addEventListener('click', function () { if (window.COIPNav) window.COIPNav.toggleValidated(COMP_ID); });
+        initExos();
+      });
+
+      window.addEventListener('coip:progress-updated', syncBtn);
+    })();
+  </script>
+</body>
+</html>

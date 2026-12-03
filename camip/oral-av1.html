@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CAMIP — Oral AV1 : Reformuler correctement un ensemble de consignes | COIP</title>
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+  <div class="coip-layout">
+    <aside id="coip-sidebar"></aside>
+    <div class="coip-main">
+      <header class="coip-mobile-bar no-print">
+        <div class="brand">
+          <span class="sb-logo" style="width:30px;height:30px;font-size:0.7rem;">COIP</span>
+          <span>CAMIP · Oral AV1</span>
+        </div>
+        <button id="coip-open-sidebar" type="button" class="coip-burger" aria-label="Ouvrir le menu">☰ Menu</button>
+      </header>
+
+      <main class="coip-container">
+        <nav class="breadcrumb no-print" aria-label="Fil d'Ariane">
+          <a href="../index.html">Accueil COIP</a>
+          <span class="sep">›</span>
+          <a href="index.html">CAMIP</a>
+          <span class="sep">›</span>
+          <span class="current">Oral · AV1 — Reformuler correctement un ensemble de consignes</span>
+        </nav>
+
+        <section class="card page-header">
+          <div>
+            <span class="badge badge-av">Oral · AV — Avancé · AV1</span>
+            <h1>Reformuler correctement un ensemble de consignes</h1>
+            <p>Restituer à l'oral une suite de plusieurs consignes en respectant l'ordre chronologique, les conditions, les lieux ou les outils et les délais associés à chaque étape.</p>
+          </div>
+          <div class="header-actions no-print">
+            <button type="button" class="btn btn-secondary" onclick="window.print()">🖨️ Imprimer</button>
+            <button id="validate-comp-btn" type="button" class="btn btn-primary">✓ Valider Oral AV1</button>
+          </div>
+        </section>
+
+        <div class="tabs-bar no-print" role="tablist">
+          <button type="button" class="tab-btn is-active" data-tab-target="panel-cours" role="tab">📖 Fiche explicative</button>
+          <button type="button" class="tab-btn" data-tab-target="panel-exos" role="tab">✏️ Exercices interactifs</button>
+        </div>
+
+        <div id="panel-cours" class="tab-panel is-active">
+          <section class="card">
+            <h2>1. L'essentiel à retenir : structurer plusieurs consignes à l'oral</h2>
+            <p style="margin-top:0;color:var(--text-muted);">
+              Quand un ensemble de consignes comporte plusieurs étapes, le risque est d'inverser l'ordre ou d'oublier une condition. Des connecteurs simples aident à organiser la restitution clairement.
+            </p>
+            <div class="grid-3">
+              <div class="callout">
+                <strong>1. Suivre l'ordre des étapes</strong><br>
+                Utiliser des repères chronologiques : <em>« D'abord…, ensuite…, puis…, enfin… »</em>.
+              </div>
+              <div class="callout callout-warn">
+                <strong>2. Relier chaque action à son détail</strong><br>
+                Vérifier que le bon outil, le bon lieu ou la bonne condition reste attaché à chaque étape.
+              </div>
+              <div class="callout callout-tip">
+                <strong>3. Vérifier l'ensemble</strong><br>
+                Terminer en contrôlant qu'aucune étape n'a sauté : <em>« Si je résume l'ensemble des étapes… »</em>.
+              </div>
+            </div>
+          </section>
+
+          <section class="card">
+            <h2>2. Exemple d'ensemble de consignes reformulé</h2>
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Ensemble de consignes reçu</th>
+                  <th>Reformulation structurée et complète</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>« D'abord allume le poste et ouvre le dossier du jour. Ensuite remplis la colonne A. Avant de fermer, enregistre le fichier sur le lecteur réseau. »</td>
+                  <td><em>« D'abord, il faut allumer le poste et ouvrir le dossier du jour. Ensuite, on remplit la colonne A. Enfin, avant de fermer, on enregistre le fichier sur le lecteur réseau. »</em></td>
+                </tr>
+                <tr>
+                  <td>« Prends un chariot propre, charge les cartons marqués "Nord" en bas et les dossiers légers en haut, puis amène le tout en salle 2. »</td>
+                  <td><em>« Il faut prendre un chariot propre, mettre les cartons "Nord" en bas et les dossiers légers en haut, puis transporter l'ensemble en salle 2. »</em></td>
+                </tr>
+              </tbody>
+            </table>
+          </section>
+        </div>
+
+        <div id="panel-exos" class="tab-panel">
+          <section class="card">
+            <div class="page-header" style="margin-bottom:1rem;">
+              <div>
+                <h2 style="margin:0;">Exercice : Repérer la reformulation complète et ordonnée</h2>
+                <p style="margin:0.2rem 0 0;font-size:0.88rem;color:var(--text-muted);">Pour chaque suite de consignes, choisissez la reformulation qui respecte l'ordre et les détails de toutes les étapes.</p>
+              </div>
+              <span id="oav1-score" class="badge badge-av">Score : 0 / 3</span>
+            </div>
+            <div id="oav1-exos" class="exo-list"></div>
+          </section>
+        </div>
+
+        <nav class="pager-bar no-print">
+          <a href="oral-el3.html" class="btn btn-secondary">← Compétence précédente : Oral EL3</a>
+          <a href="oral-av2.html" class="btn btn-primary">Compétence suivante : Oral AV2 →</a>
+        </nav>
+      </main>
+    </div>
+  </div>
+
+  <script src="../nav.js" data-root="../" data-discipline="camip" data-page="oral-av1"></script>
+  <script>
+    (function () {
+      const COMP_ID = 'CAMIP_O_AV1';
+      const QS = [
+        {
+          q: '« Prépare ta feuille, note la date en haut à droite, réponds aux questions 1 à 5, puis pose ta feuille sur le bureau avant de sortir. »',
+          opts: [
+            '« D’abord, on prépare la feuille et on écrit la date en haut à droite. Ensuite, on fait les questions 1 à 5. Enfin, on dépose la feuille sur le bureau avant de sortir. »',
+            '« Il faut sortir et poser la feuille avant de répondre aux questions. »'
+          ],
+          ok: 0,
+          why: 'Toutes les étapes et leur ordre chronologique (préparation/date, questions 1 à 5, dépôt avant la sortie) sont respectés.'
+        },
+        {
+          q: '« Débranche l’appareil, essuie le plateau avec un chiffon sec, puis range l’ensemble dans l’armoire du fond. »',
+          opts: [
+            '« Il faut d’abord débrancher l’appareil, puis essuyer le plateau à sec et enfin ranger le tout dans l’armoire du fond. »',
+            '« Il faut essuyer l’appareil branché et le laisser sur la table. »'
+          ],
+          ok: 0,
+          why: 'La sécurité (débrancher d’abord), l’action (chiffon sec) et le lieu de rangement sont fidèles.'
+        },
+        {
+          q: '« Compte les pièces bleues, inscris le total sur la fiche de suivi et préviens le responsable si le total est inférieur à 10. »',
+          opts: [
+            '« Il faut compter les pièces bleues, noter le total sur la fiche de suivi et avertir le responsable si on est sous 10. »',
+            '« Il faut jeter les pièces bleues et ne rien noter. »'
+          ],
+          ok: 0,
+          why: 'Les trois actions et la condition liée au seuil de 10 sont correctement restituées.'
+        }
+      ];
+
+      function syncBtn() {
+        const b = document.getElementById('validate-comp-btn');
+        if (!b || !window.COIPNav) return;
+        const done = window.COIPNav.isValidated(COMP_ID);
+        b.className = 'btn ' + (done ? 'btn-success' : 'btn-primary');
+        b.textContent = done ? '✓

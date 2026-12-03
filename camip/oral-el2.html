@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CAMIP — Oral EL2 : Se positionner par rapport à des propos ou un texte lu | COIP</title>
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+  <div class="coip-layout">
+    <aside id="coip-sidebar"></aside>
+    <div class="coip-main">
+      <header class="coip-mobile-bar no-print">
+        <div class="brand">
+          <span class="sb-logo" style="width:30px;height:30px;font-size:0.7rem;">COIP</span>
+          <span>CAMIP · Oral EL2</span>
+        </div>
+        <button id="coip-open-sidebar" type="button" class="coip-burger" aria-label="Ouvrir le menu">☰ Menu</button>
+      </header>
+
+      <main class="coip-container">
+        <nav class="breadcrumb no-print" aria-label="Fil d'Ariane">
+          <a href="../index.html">Accueil COIP</a>
+          <span class="sep">›</span>
+          <a href="index.html">CAMIP</a>
+          <span class="sep">›</span>
+          <span class="current">Oral · EL2 — Se positionner par rapport à des propos ou à un texte lu</span>
+        </nav>
+
+        <section class="card page-header">
+          <div>
+            <span class="badge badge-el">Oral · EL — Élémentaire · EL2</span>
+            <h1>Se positionner d'une manière compréhensible par rapport à des propos ou par rapport à un texte lu</h1>
+            <p>Indiquer à l'oral si l'on est d'accord, en désaccord ou partagé face à un propos entendu ou un texte lu, et justifier brièvement sa position avec des mots simples.</p>
+          </div>
+          <div class="header-actions no-print">
+            <button type="button" class="btn btn-secondary" onclick="window.print()">🖨️ Imprimer</button>
+            <button id="validate-comp-btn" type="button" class="btn btn-primary">✓ Valider Oral EL2</button>
+          </div>
+        </section>
+
+        <div class="tabs-bar no-print" role="tablist">
+          <button type="button" class="tab-btn is-active" data-tab-target="panel-cours" role="tab">📖 Fiche explicative</button>
+          <button type="button" class="tab-btn" data-tab-target="panel-exos" role="tab">✏️ Exercices interactifs</button>
+        </div>
+
+        <div id="panel-cours" class="tab-panel is-active">
+          <section class="card">
+            <h2>1. L'essentiel à retenir : prendre position et expliquer pourquoi</h2>
+            <p style="margin-top:0;color:var(--text-muted);">
+              Se positionner, c'est dire clairement ce que l'on pense d'une idée entendue ou lue, puis donner une raison simple pour que l'autre comprenne votre point de vue.
+            </p>
+            <div class="grid-3">
+              <div class="callout callout-tip">
+                <strong>Marquer son accord</strong><br>
+                <em>« Je suis d'accord avec cette idée parce que… »</em>, <em>« Je partage cet avis… »</em>.
+              </div>
+              <div class="callout callout-warn">
+                <strong>Marquer une nuance ou un désaccord</strong><br>
+                <em>« Je ne suis pas tout à fait d'accord, car… »</em>, <em>« D'un côté…, mais d'un autre côté… »</em>.
+              </div>
+              <div class="callout">
+                <strong>Donner un motif simple</strong><br>
+                Relier sa position à un fait concret du propos ou du texte (<em>« … parce que cela gagne du temps. »</em>).
+              </div>
+            </div>
+          </section>
+
+          <section class="card">
+            <h2>2. Exemples de prise de position à l'oral</h2>
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Propos entendu ou texte lu</th>
+                  <th>Positionnement compréhensible</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Un texte conseille de relire son document à voix haute avant de l'envoyer.</td>
+                  <td><em>« Je suis d'accord avec ce texte : lire à voix haute permet de repérer des mots oubliés. »</em></td>
+                </tr>
+                <tr>
+                  <td>Un camarade propose de faire tout l'exercice d'un trait sans pause.</td>
+                  <td><em>« Je préfère faire une courte pause au milieu pour rester concentré(e). »</em></td>
+                </tr>
+              </tbody>
+            </table>
+          </section>
+        </div>
+
+        <div id="panel-exos" class="tab-panel">
+          <section class="card">
+            <div class="page-header" style="margin-bottom:1rem;">
+              <div>
+                <h2 style="margin:0;">Exercice : Choisir un positionnement clair et justifié</h2>
+                <p style="margin:0.2rem 0 0;font-size:0.88rem;color:var(--text-muted);">Sélectionnez la réaction orale la plus compréhensible face à chaque propos ou texte.</p>
+              </div>
+              <span id="oel2-score" class="badge badge-el">Score : 0 / 3</span>
+            </div>
+            <div id="oel2-exos" class="exo-list"></div>
+          </section>
+        </div>
+
+        <nav class="pager-bar no-print">
+          <a href="oral-el1.html" class="btn btn-secondary">← Compétence précédente : Oral EL1</a>
+          <a href="oral-el3.html" class="btn btn-primary">Compétence suivante : Oral EL3 →</a>
+        </nav>
+      </main>
+    </div>
+  </div>
+
+  <script src="../nav.js" data-root="../" data-discipline="camip" data-page="oral-el2"></script>
+  <script>
+    (function () {
+      const COMP_ID = 'CAMIP_O_EL2';
+      const QS = [
+        {
+          q: 'Un court texte explique qu’il est utile de préparer son matériel avant de commencer un travail.',
+          opts: [
+            '« Je suis d’accord : préparer son matériel évite de perdre du temps en cours de route. »',
+            '« Bof, ça dépend. »'
+          ],
+          ok: 0,
+          why: 'La réponse affiche clairement l’accord et donne une raison concrète.'
+        },
+        {
+          q: 'Un interlocuteur dit qu’il

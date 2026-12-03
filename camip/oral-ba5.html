@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CAMIP — Oral BA5 : Réagir de manière intelligible | COIP</title>
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+  <div class="coip-layout">
+    <aside id="coip-sidebar"></aside>
+    <div class="coip-main">
+      <header class="coip-mobile-bar no-print">
+        <div class="brand">
+          <span class="sb-logo" style="width:30px;height:30px;font-size:0.7rem;">COIP</span>
+          <span>CAMIP · Oral BA5</span>
+        </div>
+        <button id="coip-open-sidebar" type="button" class="coip-burger" aria-label="Ouvrir le menu">☰ Menu</button>
+      </header>
+
+      <main class="coip-container">
+        <nav class="breadcrumb no-print" aria-label="Fil d'Ariane">
+          <a href="../index.html">Accueil COIP</a>
+          <span class="sep">›</span>
+          <a href="index.html">CAMIP</a>
+          <span class="sep">›</span>
+          <span class="current">Oral · BA5 — Réagir de manière intelligible</span>
+        </nav>
+
+        <section class="card page-header">
+          <div>
+            <span class="badge badge-ba">Oral · BA — Base (Obligatoire) · BA5</span>
+            <h1>Réagir de manière intelligible</h1>
+            <p>Répondre clairement, à un rythme posé et avec des mots simples à une sollicitation, une question ou une remarque à l'oral.</p>
+          </div>
+          <div class="header-actions no-print">
+            <button type="button" class="btn btn-secondary" onclick="window.print()">🖨️ Imprimer cette fiche</button>
+            <button id="validate-comp-btn" type="button" class="btn btn-primary">✓ Valider Oral BA5</button>
+          </div>
+        </section>
+
+        <div class="tabs-bar no-print" role="tablist">
+          <button type="button" class="tab-btn is-active" data-tab-target="panel-cours" role="tab">📖 Fiche explicative</button>
+          <button type="button" class="tab-btn" data-tab-target="panel-exos" role="tab">✏️ Exercices interactifs</button>
+        </div>
+
+        <div id="panel-cours" class="tab-panel is-active">
+          <section class="card">
+            <h2>1. L'essentiel à retenir</h2>
+            <p style="margin-top:0;color:var(--text-muted);">Réagir de manière intelligible, c'est donner une réponse directe, posée et facile à comprendre dès la première écoute : phrases courtes, mots précis et ton calme.</p>
+            <div class="callout callout-tip"><strong>Repère :</strong> si vous avez besoin d'un instant ou d'une précision, dites-le clairement : <em>« Je termine cette étape et j'arrive dans deux minutes. »</em></div>
+          </section>
+
+          <section class="card">
+            <h2>2. Comparaison des réactions</h2>
+            <table class="data-table">
+              <thead><tr><th>Sollicitation</th><th>À éviter</th><th>Réponse intelligible</th></tr></thead>
+              <tbody>
+                <tr><td><em>« As-tu fini le rangement ? »</em></td><td><em>« Euh… presque, je sais pas… »</em></td><td><em>« Pas encore, il me reste deux outils à ranger. »</em></td></tr>
+                <tr><td><em>« Es-tu prêt pour 14h ? »</em></td><td><em>« Peut-être, je vois… »</em></td><td><em>« Oui, je suis prêt pour 14h. »</em></td></tr>
+              </tbody>
+            </table>
+          </section>
+        </div>
+
+        <div id="panel-exos" class="tab-panel">
+          <section class="card">
+            <div class="page-header" style="margin-bottom:1rem;">
+              <div><h2 style="margin:0;">Exercice : Choisir la réaction la plus claire</h2></div>
+              <span id="oba5-score" class="badge badge-ba">Score : 0 / 3</span>
+            </div>
+            <div id="oba5-exos" class="exo-list"></div>
+          </section>
+        </div>
+
+        <nav class="pager-bar no-print">
+          <a href="oral-ba4.html" class="btn btn-secondary">← Compétence précédente : Oral BA4</a>
+          <a href="oral-ba6.html" class="btn btn-primary">Compétence suivante : Oral BA6 →</a>
+        </nav>
+      </main>
+    </div>
+  </div>
+
+  <script src="../nav.js" data-root="../" data-discipline="camip" data-page="oral-ba5"></script>
+  <script>
+    (function () {
+      const COMP_ID = 'CAMIP_O_BA5';
+      const QS = [
+        { q: '« Le poste est-il prêt ? »', opts: ['« Oui, le poste est prêt. »', '« Bof… »'], ok: 0, why: 'Réponse directe et claire.' },
+        { q: '« Peux-tu passer au bureau ? »', opts: ['« Je finis cette ligne et j’arrive dans deux minutes. »', '« Aucune idée. »'], ok: 0, why: 'Indique clairement le délai.' },
+        { q: '« Où est la salle B12 ? »', opts: ['« C’est au 1er étage, à droite. »', '« Là-bas. »'], ok: 0, why: 'Indication précise et facile à suivre.' }
+      ];
+
+      function syncBtn() {
+        const b = document.getElementById('validate-comp-btn');
+        if (!b || !window.COIPNav) return;
+        const done = window.COIPNav.isValidated(COMP_ID);
+        b.className = 'btn ' + (done ? 'btn-success' : 'btn-primary');
+        b.textContent = done ? '✓ Compétence Oral BA5 validée' : '✓ Valider Oral BA5';
+      }
+
+      function initExos() {
+        const box = document.getElementById('oba5-exos');
+        if (!box) return;
+        const res = [null, null, null];
+        box.innerHTML = QS.map(function (item, i) {
+          return '<div class="exo-item"><strong>' + (i + 1) + '. ' + item.q + '</strong><div class="exo-row">' +
+            item.opts.map(function (o, j) { return '<button type="button" class="btn btn-secondary btn-sm" data-i="' + i + '" data-j="' + j + '">' + o + '</button>'; }).join('') +
+            '</div><div class="exo-feedback" id="fb-' + i + '"></div></div>';
+        }).join('');
+
+        box.querySelectorAll('[data-i]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            const i = parseInt(btn.dataset.i, 10);
+            const j = parseInt(btn.dataset.j, 10);
+            const ok = j === QS[i].ok;
+            res[i] = ok;
+            const fb = document.getElementById('fb-' + i);
+            fb.className = 'exo-feedback ' + (ok ? 'is-ok' : 'is-err');
+            fb.textContent = (ok ? '✓ ' : '✗ ') + QS[i].why;
+            document.getElementById('oba5-score').textContent = 'Score : ' + res.filter(Boolean).length + ' / ' + QS.length;
+          });
+        });
+      }
+
+      document.addEventListener('DOMContentLoaded', function () {
+        syncBtn();
+        const vb = document.getElementById('validate-comp-btn');
+        if (vb) vb.addEventListener('click', function () { if (window.COIPNav) window.COIPNav.toggleValidated(COMP_ID); });
+        initExos();
+      });
+      window.addEventListener('coip:progress-updated', syncBtn);
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LUXEM — BA1 : Expressions familières et quotidiennes | COIP</title>
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+  <div class="coip-layout">
+    <aside id="coip-sidebar"></aside>
+    <div class="coip-main">
+      <header class="coip-mobile-bar no-print">
+        <div class="brand">
+          <span class="sb-logo" style="width:30px;height:30px;font-size:0.7rem;">COIP</span>
+          <span>LUXEM · BA1</span>
+        </div>
+        <button id="coip-open-sidebar" type="button" class="coip-burger" aria-label="Ouvrir le menu">☰ Menu</button>
+      </header>
+
+      <main class="coip-container">
+        <nav class="breadcrumb no-print" aria-label="Fil d'Ariane">
+          <a href="../index.html">Accueil COIP</a>
+          <span class="sep">›</span>
+          <a href="index.html">LUXEM</a>
+          <span class="sep">›</span>
+          <span class="current">BA1 — Comprendre et utiliser des expressions familières et quotidiennes</span>
+        </nav>
+
+        <section class="card page-header">
+          <div>
+            <span class="badge badge-ba">LUXEM · BA — Base (Obligatoire) · BA1</span>
+            <h1>Comprendre et utiliser des expressions (mots isolés et phrases simples) familières, quotidiennes et relatives à tout ce qui concerne l'apprenant de près</h1>
+            <p>Reconnaître et employer des mots courants et des phrases simples en luxembourgeois pour les situations du quotidien, les repères de temps, les objets usuels et les informations personnelles proches.</p>
+          </div>
+          <div class="header-actions no-print">
+            <button type="button" class="btn btn-secondary" onclick="window.print()">🖨️ Imprimer</button>
+            <button id="validate-comp-btn" type="button" class="btn btn-primary">✓ Valider LUXEM BA1</button>
+          </div>
+        </section>
+
+        <div class="tabs-bar no-print" role="tablist">
+          <button type="button" class="tab-btn is-active" data-tab-target="panel-cours" role="tab">📖 Fiche explicative</button>
+          <button type="button" class="tab-btn" data-tab-target="panel-exos" role="tab">✏️ Exercices interactifs</button>
+        </div>
+
+        <div id="panel-cours" class="tab-panel is-active">
+          <section class="card">
+            <h2>1. L'essentiel à retenir : mots et phrases du quotidien</h2>
+            <p style="margin-top:0;color:var(--text-muted);">
+              Au niveau BA1, l'objectif est de comprendre et d'utiliser des expressions simples et concrètes liées à soi, à la journée, au lieu où l'on se trouve et aux besoins courants.
+            </p>
+            <div class="grid-3">
+              <div class="callout">
+                <strong>1. Salutations et repères de la journée</strong><br>
+                <em>Moien</em> (Bonjour), <em>Gudde Moien</em> (Bonjour le matin), <em>Äddi</em> / <em>Äddi bis muer</em> (Au revoir / À demain).
+              </div>
+              <div class="callout callout-warn">
+                <strong>2. Informations personnelles proches</strong><br>
+                <em>Ech heeschen…</em> (Je m'appelle…), <em>Ech wunnen zu…</em> (J'habite à…), <em>D'Nummer ass…</em> (Le numéro est…).
+              </div>
+              <div class="callout callout-tip">
+                <strong>3. Phrases courtes et concrètes</strong><br>
+                <em>Ech verstinn dat.</em> (Je comprends cela.), <em>Ech verstinn net.</em> (Je ne comprends pas.), <em>Wou ass… ?</em> (Où est… ?).
+              </div>
+            </div>
+          </section>
+
+          <section class="card">
+            <h2>2. Expressions courantes en contexte</h2>
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Luxembourgeois</th>
+                  <th>Sens en français</th>
+                  <th>Situation d'usage</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><em>Gudde Moien! Wéi geet et?</em></td>
+                  <td>Bonjour ! Comment ça va ?</td>
+                  <td>Saluer quelqu'un le matin et prendre des nouvelles simplement.</td>
+                </tr>
+                <tr>
+                  <td><em>Ech si frou / midd.</em></td>
+                  <td>Je suis content(e) / fatigué(e).</td>
+                  <td>Exprimer un état simple qui vous concerne directement.</td>
+                </tr>
+                <tr>
+                  <td><em>Ech komme gläich.</em></td>
+                  <td>J'arrive tout de suite.</td>
+                  <td>Indiquer sa disponibilité immédiate dans la vie quotidienne.</td>
+                </tr>
+              </tbody>
+            </table>
+          </section>
+        </div>
+
+        <div id="panel-exos" class="tab-panel">
+          <section class="card">
+            <div class="page-header" style="margin-bottom:1rem;">
+              <div>
+                <h2 style="margin:0;">Exercice : Reconnaître et employer des expressions quotidiennes simples</h2>
+                <p style="margin:0.2rem 0 0;font-size:0.88rem;color:var(--text-muted);">Sélectionnez l'expression adaptée à chaque situation familière.</p>
+              </div>
+              <span id="lba1-score" class="badge badge-ba">Score : 0 / 3</span>
+            </div>
+            <div id="lba1-exos" class="exo-list"></div>
+          </section>
+        </div>
+
+        <nav class="pager-bar no-print">
+          <a href="index.html" class="btn btn-secondary">← Accueil LUXEM</a>
+          <a href="ba2.html" class="btn btn-primary">Compétence suivante : LUXEM BA2 →</a>
+        </nav>
+      </main>
+    </div>
+  </div>
+
+  <script src="../nav.js" data-root="../" data-discipline="luxem" data-page="ba1"></script>
+  <script>
+    (function () {
+      var COMP_ID = 'LUXEM_BA1';
+      var QS = [
+        {
+          q: 'Vous saluez quelqu’un en arrivant le matin et demandez comment cela va.',
+          opts: [
+            '« Gudde Moien! Wéi geet et? »',
+            '« Äddi bis muer! »'
+          ],
+          ok: 0,
+          why: '« Gudde Moien! Wéi geet et? » correspond à une salutation du matin suiv

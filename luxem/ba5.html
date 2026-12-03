@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LUXEM — BA5 : Poser et répondre à des questions simples | COIP</title>
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+  <div class="coip-layout">
+    <aside id="coip-sidebar"></aside>
+    <div class="coip-main">
+      <header class="coip-mobile-bar no-print">
+        <div class="brand">
+          <span class="sb-logo" style="width:30px;height:30px;font-size:0.7rem;">COIP</span>
+          <span>LUXEM · BA5</span>
+        </div>
+        <button id="coip-open-sidebar" type="button" class="coip-burger" aria-label="Ouvrir le menu">☰ Menu</button>
+      </header>
+
+      <main class="coip-container">
+        <nav class="breadcrumb no-print" aria-label="Fil d'Ariane">
+          <a href="../index.html">Accueil COIP</a>
+          <span class="sep">›</span>
+          <a href="index.html">LUXEM</a>
+          <span class="sep">›</span>
+          <span class="current">BA5 — Poser et répondre à des questions simples</span>
+        </nav>
+
+        <section class="card page-header">
+          <div>
+            <span class="badge badge-ba">LUXEM · BA — Base (Obligatoire) · BA5</span>
+            <h1>Poser et répondre à des questions simples</h1>
+            <p>Formuler des questions courtes et directes en luxembourgeois (identité, lieu, heure, prix, compréhension) et y répondre de manière simple avec <em>Jo</em> / <em>Nee</em> ou une information brève.</p>
+          </div>
+          <div class="header-actions no-print">
+            <button type="button" class="btn btn-secondary" onclick="window.print()">🖨️ Imprimer</button>
+            <button id="validate-comp-btn" type="button" class="btn btn-primary">✓ Valider LUXEM BA5</button>
+          </div>
+        </section>
+
+        <div class="tabs-bar no-print" role="tablist">
+          <button type="button" class="tab-btn is-active" data-tab-target="panel-cours" role="tab">📖 Fiche explicative</button>
+          <button type="button" class="tab-btn" data-tab-target="panel-exos" role="tab">✏️ Exercices interactifs</button>
+        </div>
+
+        <div id="panel-cours" class="tab-panel is-active">
+          <section class="card">
+            <h2>1. L'essentiel à retenir : mots interrogatifs et réponses courtes</h2>
+            <p style="margin-top:0;color:var(--text-muted);">
+              Pour poser et comprendre des questions élémentaires en luxembourgeois, on s'appuie sur quelques mots interrogatifs fréquents et sur des réponses courtes et claires.
+            </p>
+            <div class="grid-3">
+              <div class="callout">
+                <strong>1. Mots interrogatifs courants</strong><br>
+                <em>Wéi</em> (Comment), <em>Wou</em> (Où), <em>Wéini</em> (Quand), <em>Wat</em> (Quoi), <em>Wéi vill</em> (Combien).
+              </div>
+              <div class="callout callout-warn">
+                <strong>2. Répondre par oui, non ou un fait bref</strong><br>
+                <em>Jo</em> (Oui), <em>Nee</em> (Non), <em>Ech wunnen zu…</em> (J'habite à…), <em>Et kascht…</em> (Cela coûte…).
+              </div>
+              <div class="callout callout-tip">
+                <strong>3. Garder une structure directe</strong><br>
+                Poser une question courte à la fois et donner une réponse brève sans se perdre dans de longues phrases.
+              </div>
+            </div>
+          </section>
+
+          <section class="card">
+            <h2>2. Exemples de questions et réponses simples</h2>
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Question en luxembourgeois</th>
+                  <th>Réponse simple possible</th>
+                  <th>Sens en français</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><em>Wéi heeschs du?</em></td>
+                  <td><em>Ech heesche Sam.</em></td>
+                  <td>Comment t'appelles-tu ? — Je m'appelle Sam.</td>
+                </tr>
+                <tr>
+                  <td><em>Wou wunns du?</em></td>
+                  <td><em>Ech wunnen zu Beetebuerg.</em></td>
+                  <td>Où habites-tu ? — J'habite à Bettembourg.</td>
+                </tr>
+                <tr>
+                  <td><em>Wéi vill kascht dat?</em></td>
+                  <td><em>Dat kascht dräi Euro.</em></td>
+                  <td>Combien ça coûte ? — Cela coûte trois euros.</td>
+                </tr>
+              </tbody>
+            </table>
+          </section>
+        </div>
+
+        <div id="panel-exos" class="tab-panel">
+          <section class="card">
+            <div class="page-header" style="margin-bottom:1rem;">
+              <div>
+                <h2 style="margin:0;">Exercice : Associer la question et la réponse simples</h2>
+                <p style="margin:0.2rem 0 0;font-size:0.88rem;color:var(--text-muted);">Sélectionnez la question ou la réponse la plus adaptée à chaque situation.</p>
+              </div>
+              <span id="lba5-score" class="badge badge-ba">Score : 0 / 3</span>
+            </div>
+            <div id="lba5-exos" class="exo-list"></div>
+          </section>
+        </div>
+
+        <nav class="pager-bar no-print">
+          <a href="ba4.html" class="btn btn-secondary">← Compétence précédente : LUXEM BA4</a>
+          <a href="ba6.html" class="btn btn-primary">Compétence suivante : LUXEM BA6 →</a>
+        </nav>
+      </main>
+    </div>
+  </div>
+
+  <script src="../nav.js" data-root="../" data-discipline="luxem" data-page="ba5"></script>
+  <script>
+    (function () {
+      var COMP_ID = 'LUXEM_BA5';
+      var QS = [
+        {
+          q: 'On vous demande : « Wou wunns du? » (Où habites-tu ?). Quelle réponse simple convient ?',
+          opts: [
+            '« Ech wunnen zu Beetebuerg. »',
+            '« Dat kascht fënnef Euro. »'
+          ],
+          ok: 0,
+          why: '« Ech wunnen zu… » répond directement à la question de lieu introduite par « Wou ».'
+        },
+        {
+          q: 'Vous voulez demander le prix d’un article de façon simple en luxembourgeois.',
+          opts: [
+            '« Wéi vill kascht dat? »',
+            '« Wéi heeschs du? »'
+          ],
+          ok: 0,
+          why: '« Wéi vill kascht dat? » signifie « Combien ça coûte ? ».'
+        },
+        {
+          q: 'On vous demande : « Wéi heeschs du? » (Comment t’appelles-tu ?). Quelle réponse est adaptée ?',
+          opts: [
+            '« Ech heesche Nora. »',
+            '« Jo, muer. »'
+          ],
+          ok: 0,
+          why: '« Ech heesche Nora. » donne directement votre prénom en réponse à « Wéi heeschs du? ».'
+        }
+      ];
+
+      function syncBtn() {
+        var b = document.getElementById('validate-comp-btn');
+        if (!b || !window.COIPNav) return;
+        var done = window.COIPNav.isValidated(COMP_ID);
+        b.className = 'btn ' + (done ? 'btn-success' : 'btn-primary');
+        b.textContent = done ? '✓ Compétence LUXEM BA5 validée' : '✓ Valider LUXEM BA5';
+      }
+
+      function initExos() {
+        var box = document.getElementById('lba5-exos');
+        if (!box) return;
+        var res = [null, null, null];
+        var html = '';
+        for (var i = 0; i < QS.length; i++) {
+          var item = QS[i];
+          var optsHtml = '';
+          for (var j = 0; j < item.opts.length; j++) {
+            optsHtml += '<button type="button" class="btn btn-secondary btn-sm" data-i="' + i + '" data-j="' + j + '">' + item.opts[j] + '</button>';
+          }
+          html += '<div class="exo-item"><strong>' + (i + 1) + '. ' + item.q + '</strong><div class="exo-row">' +
+            optsHtml +
+            '</div><div class="exo-feedback" id="lba5-fb-' + i + '"></div></div>';
+        }
+        box.innerHTML = html;
+
+        var btns = box.querySelectorAll('[data-i]');
+        for (var k = 0; k < btns.length; k++) {
+          btns[k].addEventListener('click', function () {
+            var i = parseInt(this.getAttribute('data-i'), 10);
+            var j = parseInt(this.getAttribute('data-j'), 10);
+            var ok = j === QS[i].ok;
+            res[i] = ok;
+            var fb = document.getElementById('lba5-fb-' + i);
+            fb.className = 'exo-feedback ' + (ok ? 'is-ok' : 'is-err');
+            fb.textContent = (ok ? '✓ ' : '✗ ') + QS[i].why;
+            var score = 0;
+            for (var s = 0; s < res.length; s++) {
+              if (res[s]) score++;
+            }
+            document.getElementById('lba5-score').textContent = 'Score : ' + score + ' / ' + QS.length;
+          });
+        }
+      }
+
+      document.addEventListener('DOMContentLoaded', function () {
+        syncBtn();
+        var vb = document.getElementById('validate-comp-btn');
+        if (vb) {
+          vb.addEventListener('click', function () {
+            if (window.COIPNav) window.COIPNav.toggleValidated(COMP_ID);
+          });
+        }
+        initExos();
+      });
+
+      window.addEventListener('coip:progress-updated', syncBtn);
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LUXEM — EL2 : Lire et comprendre une courte note, un texte court et simple, une petite annonce | COIP</title>
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+  <div class="coip-layout">
+    <aside id="coip-sidebar"></aside>
+    <div class="coip-main">
+      <header class="coip-mobile-bar no-print">
+        <div class="brand">
+          <span class="sb-logo" style="width:30px;height:30px;font-size:0.7rem;">COIP</span>
+          <span>LUXEM · EL2</span>
+        </div>
+        <button id="coip-open-sidebar" type="button" class="coip-burger" aria-label="Ouvrir le menu">☰ Menu</button>
+      </header>
+
+      <main class="coip-container">
+        <nav class="breadcrumb no-print" aria-label="Fil d'Ariane">
+          <a href="../index.html">Accueil COIP</a>
+          <span class="sep">›</span>
+          <a href="index.html">LUXEM</a>
+          <span class="sep">›</span>
+          <span class="current">EL2 — Lire et comprendre une courte note, un texte court et simple, une petite annonce</span>
+        </nav>
+
+        <section class="card page-header">
+          <div>
+            <span class="badge badge-el">LUXEM · EL — Élémentaire · EL2</span>
+            <h1>Lire et comprendre une courte note, un texte court et simple, une petite annonce</h1>
+            <p>Identifier l'objet principal et les informations pratiques (date, heure, lieu, prix, contact, condition simple) dans un message bref, un affichage ou une petite annonce en luxembourgeois.</p>
+          </div>
+          <div class="header-actions no-print">
+            <button type="button" class="btn btn-secondary" onclick="window.print()">🖨️ Imprimer</button>
+            <button id="validate-comp-btn" type="button" class="btn btn-primary">✓ Valider LUXEM EL2</button>
+          </div>
+        </section>
+
+        <div class="tabs-bar no-print" role="tablist">
+          <button type="button" class="tab-btn is-active" data-tab-target="panel-cours" role="tab">📖 Fiche explicative</button>
+          <button type="button" class="tab-btn" data-tab-target="panel-exos" role="tab">✏️ Exercices interactifs</button>
+        </div>
+
+        <div id="panel-cours" class="tab-panel is-active">
+          <section class="card">
+            <h2>1. L'essentiel à retenir : repérer les informations clés d'un écrit court</h2>
+            <p style="margin-top:0;color:var(--text-muted);">
+              Une courte note, un avis affiché ou une petite annonce contient souvent des mots transparents et des repères précis. En ciblant les questions essentielles (<em>Wat? Wéini? Wou? Wéi vill?</em>), on comprend rapidement l'information utile.
+            </p>
+            <div class="grid-3">
+              <div class="callout">
+                <strong>1. Identifier le sujet (<em>Wat?</em>)</strong><br>
+                Repérer le mot clé principal : <em>Vëlo ze verkafen</em> (vélo à vendre), <em>Cours ausgefall</em> (cours annulé), <em>Zëmmer fräi</em> (chambre libre).
+              </div>
+              <div class="callout callout-warn">
+                <strong>2. Repérer le lieu et le moment (<em>Wou? Wéini?</em>)</strong><br>
+                Relever le jour, l'heure ou le lieu : <em>Dënschdeg um 14:00 Auer</em> (mardi à 14h00), <em>Sall 12</em> (salle 12), <em>zu Beetebuerg</em> (à Bettembourg).
+              </div>
+              <div class="callout callout-tip">
+                <strong>3. Noter le prix ou le contact</strong><br>
+                Repérer le tarif ou la personne à joindre : <em>Präis: 80 €</em>, <em>Mellt Iech bei…</em> (Contactez…), <em>Tel.: …</em>.
+              </div>
+            </div>
+          </section>
+
+          <section class="card">
+            <h2>2. Exemples d'écrits courts courants</h2>
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Type d'écrit</th>
+                  <th>Texte en luxembourgeois</th>
+                  <th>Information comprise</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Note d'information</strong></td>
+                  <td><em>Haut ass kee Cours. Den nächste Cours ass Donneschdeg um 9:00 Auer am Sall 4.</em></td>
+                  <td>Pas de cours aujourd'hui ; prochain cours jeudi à 9h00 en salle 4.</td>
+                </tr>
+                <tr>
+                  <td><strong>Petite annonce</strong></td>
+                  <td><em>Kannervëlo ze verkafen, gudden Zoustand, 45 €. Tel.: 621 00 11 22.</em></td>
+                  <td>Vélo d'enfant en bon état à vendre pour 45 €, contact téléphonique indiqué.</td>
+                </tr>
+                <tr>
+                  <td><strong>Court message</strong></td>
+                  <td><em>Moien Sara, ech komme 10 Minutte méi spéit. Bis gläich, Marc.</em></td>
+                  <td>Marc prévient Sara qu'il aura 10 minutes de retard.</td>
+                </tr>
+              </tbody>
+            </table>
+          </section>
+        </div>
+
+        <div id="panel-exos" class="tab-panel">
+          <section class="card">
+            <div class="page-header" style="margin-bottom:1rem;">
+              <div>
+                <h2 style="margin:0;">Exercice : Comprendre une note et une petite annonce</h2>
+                <p style="margin:0.2rem 0 0;font-size:0.88rem;color:var(--text-muted);">
+                  Texte : <em>« Info: Muer fänkt de Cours eréischt um 10:00 Auer un (net um 8:30 Auer). Mir treffen eis am Sall 2. »</em>
+                </p>
+              </div>
+              <span id="lel2-score" class="badge badge-el">Score : 0 / 3</span>
+            </div>
+            <div id="lel2-exos" class="exo-list"></div>
+          </section>
+        </div>
+
+        <nav class="pager-bar no-print">
+          <a href="el1.html" class="btn btn-secondary">← Compétence précédente : LUXEM EL1</a>
+          <a href="av1.html" class="btn btn-primary">Compétence suivante : LUXEM AV1 →</a>
+        </nav>
+      </main>
+    </div>
+  </div>
+
+  <script src="../nav.js" data-root="../" data-discipline="luxem" data-page="el2"></script>
+  <script>
+    (function () {
+      var COMP_ID = 'LUXEM_EL2';
+      var STORAGE_KEY = 'calip_coip_validated_v2';
+      var QS = [
+        {
+          q: 'D’après la note (« Muer fänkt de Cours eréischt um 10:00 Auer un »), à quelle heure commence le cours demain ?',
+          opts: [
+            'À 10h00 (et non à 8h30).',
+            'À 8h30 comme d’habitude.'
+          ],
+          ok: 0,
+          why: '« Muer fänkt de Cours eréischt um 10:00 Auer un (net um 8:30 Auer) » indique que le cours commence à 10h00.'
+        },
+        {
+          q: 'Où a lieu le rendez-vous (« Mir treffen eis am Sall 2 ») ?',
+          opts: [
+            'Dans la salle 2.',
+            'À la gare de Bettembourg.'
+          ],
+          ok: 0,
+          why: '« am Sall 2 » signifie « dans la salle 2 ».'
+        },
+        {
+          q: 'Vous lisez une petite annonce : « Dësch ze verkafen, 30 €, ofzehuelen zu Esch ». Que propose cette annonce ?',
+          opts: [
+            'Une table à vendre à 30 €, à venir chercher à Esch.',
+            'Un appartement à louer à Luxembourg-Ville.'
+          ],
+          ok: 0,
+          why: '« Dësch ze verkafen » signifie « table à vendre » et « ofzehuelen zu Esch » signifie « à retirer à Esch ».'
+        }
+      ];
+
+      function readValidatedFallback() {
+        try {
+          var raw = localStorage.getItem(STORAGE_KEY);
+          var parsed = raw ? JSON

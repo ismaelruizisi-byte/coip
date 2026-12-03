@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TICIP — EL1 : S'informer, se documenter | COIP</title>
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+  <div class="coip-layout">
+    <aside id="coip-sidebar"></aside>
+    <div class="coip-main">
+      <header class="coip-mobile-bar no-print">
+        <div class="brand">
+          <span class="sb-logo" style="width:30px;height:30px;font-size:0.7rem;">COIP</span>
+          <span>TICIP · EL1</span>
+        </div>
+        <button id="coip-open-sidebar" type="button" class="coip-burger" aria-label="Ouvrir le menu">☰ Menu</button>
+      </header>
+
+      <main class="coip-container">
+        <nav class="breadcrumb no-print" aria-label="Fil d'Ariane">
+          <a href="../index.html">Accueil COIP</a>
+          <span class="sep">›</span>
+          <a href="index.html">TICIP</a>
+          <span class="sep">›</span>
+          <span class="current">EL1 — S'informer, se documenter</span>
+        </nav>
+
+        <section class="card page-header">
+          <div>
+            <span class="badge badge-el">TICIP · EL — Élémentaire · EL1</span>
+            <h1>S'informer, se documenter</h1>
+            <p>Rechercher efficacement une information numérique à l'aide de mots clés pertinents, consulter des ressources en ligne, évaluer leur fiabilité et organiser les informations recueillies.</p>
+          </div>
+          <div class="header-actions no-print">
+            <button type="button" class="btn btn-secondary" onclick="window.print()">🖨️ Imprimer</button>
+            <button id="validate-comp-btn" type="button" class="btn btn-primary">✓ Valider TICIP EL1</button>
+          </div>
+        </section>
+
+        <div class="tabs-bar no-print" role="tablist">
+          <button type="button" class="tab-btn is-active" data-tab-target="panel-cours" role="tab">📖 Fiche explicative</button>
+          <button type="button" class="tab-btn" data-tab-target="panel-exos" role="tab">✏️ Exercices interactifs</button>
+        </div>
+
+        <div id="panel-cours" class="tab-panel is-active">
+          <section class="card">
+            <h2>1. L'essentiel à retenir : chercher et vérifier l'information</h2>
+            <p style="margin-top:0;color:var(--text-muted);">
+              S'informer et se documenter sur un outil numérique ne consiste pas à prendre le premier résultat venu, mais à cibler sa recherche, vérifier la fiabilité de la source et trier les données utiles.
+            </p>
+            <div class="grid-3">
+              <div class="callout">
+                <strong>1. Formuler une requête ciblée</strong><br>
+                Choisir des mots clés précis plutôt qu'une longue phrase floue, et affiner les termes si les résultats sont trop larges ou hors sujet.
+              </div>
+              <div class="callout callout-warn">
+                <strong>2. Vérifier la fiabilité</strong><br>
+                Identifier l'auteur ou l'organisme éditeur, la date de mise à jour et l'objectif de la page (information officielle, pédagogique, commerciale ou rumeur).
+              </div>
+              <div class="callout callout-tip">
+                <strong>3. Trier et conserver l'essentiel</strong><br>
+                Croiser plusieurs sources concordantes, noter les références utiles et ne garder que ce qui répond au besoin.
+              </div>
+            </div>
+          </section>
+
+          <section class="card">
+            <h2>2. Repères de recherche et de veille documentaire</h2>
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Étape de recherche</th>
+                  <th>Bon réflexe</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Choix des mots clés</strong></td>
+                  <td>Associer le sujet principal et un critère précis (ex. <em>« horaires guichet Luxembourg »</em> plutôt que <em>« où aller pour papier »</em>).</td>
+                </tr>
+                <tr>
+                  <td><strong>Lecture critique</strong></td>
+                  <td>Vérifier si la page est actualisée et si l'information provient d'une source fiable avant de l'utiliser.</td>
+                </tr>
+                <tr>
+                  <td><strong>Prise de notes</strong></td>
+                  <td>Relever l'information clé, la date et l'adresse ou le titre de la ressource consultée.</td>
+                </tr>
+              </tbody>
+            </table>
+          </section>
+        </div>
+
+        <div id="panel-exos" class="tab-panel">
+          <section class="card">
+            <div class="page-header" style="margin-bottom:1rem;">
+              <div>
+                <h2 style="margin:0;">Exercice : Adopter les bons réflexes de recherche documentaire</h2>
+                <p style="margin:0.2rem 0 0;font-size:0.88rem;color:var(--text-muted);">Sélectionnez la démarche la plus rigoureuse dans chaque situation.</p>
+              </div>
+              <span id="tel1-score" class="badge badge-el">Score : 0 / 3</span>
+            </div>
+            <div id="tel1-exos" class="exo-list"></div>
+          </section>
+        </div>
+
+        <nav class="pager-bar no-print">
+          <a href="ba3.html" class="btn btn-secondary">← Compétence précédente : TICIP BA3</a>
+          <a href="av1.html" class="btn btn-primary">Compétence suivante : TICIP AV1 →</a>
+        </nav>
+      </main>
+    </div>
+  </div>
+
+  <script src="../nav.js" data-root="../" data-discipline="ticip" data-page="el1"></script>
+  <script>
+    (function () {
+      var COMP_ID = 'TICIP_EL1';
+      var QS = [
+        {
+          q: 'Vous cherchez des informations fiables sur une démarche administrative officielle.',
+          opts: [
+            'Privilégier un site institutionnel ou officiel à jour et vérifier la date de publication.',
+            'Croire le premier commentaire anonyme trouvé sur un forum sans vérifier.'
+          ],
+          ok: 0,
+          why: 'Une source officielle et récente offre des informations vérifiées et fiables sur une démarche.'
+        },
+        {
+          q: 'Votre première recherche affiche trop de résultats peu pertinents.',
+          opts: [
+            'Préciser ou modifier vos mots clés pour cibler le sujet exact.',
+            'Ouvrir cinquante pages au hasard sans regarder le titre ni le résumé.'
+          ],
+          ok: 0,
+          why: 'Ajuster les mots clés permet de recentrer rapidement les résultats sur l’information recherchée.'
+        },
+        {
+          q: 'Vous rassemblez des informations pour préparer un exposé ou une fiche.',
+          opts: [
+            'Comparer deux ou trois sources fiables et noter les éléments essentiels avec leur origine.',
+            'Copier un texte ancien sans vérifier s’il est toujours valable.'
+          ],
+          ok: 0,
+          why: 'Croiser les sources et noter leur origine garantit la justesse et la traçabilité de la documentation.'
+        }
+      ];
+
+      function syncBtn() {
+        var b = document.getElementById('validate-comp-btn');
+        if (!b || !window.COIPNav) return;
+        var done = window.COIPNav.isValidated(COMP_ID);
+        b.className = 'btn ' + (done ? 'btn-success' : 'btn-primary');
+        b.textContent = done ? '✓ Compétence TICIP EL1 validée' : '✓ Valider TICIP EL1';
+      }
+
+      function initExos() {
+        var box = document.getElementById('tel1-exos');
+        if (!box) return;
+        var res = [null, null, null];
+        var html = '';
+        for (var i = 0; i < QS.length; i++) {
+          var item = QS[i];
+          var optsHtml = '';
+          for (var j = 0; j < item.opts.length; j++) {
+            optsHtml += '<button type="button" class="btn btn-secondary btn-sm" data-i="' + i + '" data-j="' + j + '">' + item.opts[j] + '</button>';
+          }
+          html += '<div class="exo-item"><strong>' + (i + 1) + '. ' + item.q + '</strong><div class="exo-row">' +
+            optsHtml +
+            '</div><div class="exo-feedback" id="tel1-fb-' + i + '"></div></div>';
+        }
+        box.innerHTML = html;
+
+        var btns = box.querySelectorAll('[data-i]');
+        for (var k = 0; k < btns.length; k++) {
+          btns[k].addEventListener('click', function () {
+            var i = parseInt(this.getAttribute('data-i'), 10);
+            var j = parseInt(this.getAttribute('data-j'), 10);
+            var ok = j === QS[i].ok;
+            res[i] = ok;
+            var fb = document.getElementById('tel1-fb-' + i);
+            fb.className = 'exo-feedback ' + (ok ? 'is-ok' : 'is-err');
+            fb.textContent = (ok ? '✓ ' : '✗ ') + QS[i].why;
+            var score = 0;
+            for (var s = 0; s < res.length; s++) {
+              if (res[s]) score++;
+            }
+            document.getElementById('tel1-score').textContent = 'Score : ' + score + ' / ' + QS.length;
+          });
+        }
+      }
+
+      document.addEventListener('DOMContentLoaded', function () {
+        syncBtn();
+        var vb = document.getElementById('validate-comp-btn');
+        if (vb) {
+          vb.addEventListener('click', function () {
+            if (window.COIPNav) window.COIPNav.toggleValidated(COMP_ID);
+          });
+        }
+        initExos();
+      });
+
+      window.addEventListener('coip:progress-updated', syncBtn);
+    })();
+  </script>
+</body>
+</html>
