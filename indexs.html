@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>COIP — CNFPC | Portail des disciplines</title>
+  <!-- Police Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    /* Barres de défilement discrètes */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+
+    /* Rotation fluide des chevrons d'accordéon */
+    .chevron-icon {
+      transition: transform 0.2s ease;
+    }
+    .chevron-icon.is-open {
+      transform: rotate(90deg);
+    }
+
+    /* Styles d'impression propres */
+    @media print {
+      body {
+        background: #ffffff !important;
+        height: auto !important;
+        overflow: visible !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      #main-scroll {
+        overflow: visible !important;
+        height: auto !important;
+        padding: 0 !important;
+      }
+      .print-card {
+        box-shadow: none !important;
+        border: 1px solid #cbd5e1 !important;
+        break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+<body class="h-screen overflow-hidden flex bg-slate-100 text-slate-800 font-sans antialiased">
+
+  <!-- Overlay mobile pour fermer la barre latérale -->
+  <div id="mobile-overlay" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-30 hidden lg:hidden no-print" aria-hidden="true"></div>
+
+  <!-- =====================================================================
+       BARRE LATÉRALE FIXE (NAVIGATION DES DISCIPLINES & PROGRESSION)
+  ====================================================================== -->
+  <aside id="sidebar" class="no-print fixed lg:static inset-y-0 left-0 z-40 w-80 max-w-[85vw] bg-white border-r border-slate-200 flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-out shadow-xl lg:shadow-none">
+
+    <!-- En-tête sombre de la sidebar (Charte CALIP) -->
+    <div class="p-4 bg-slate-900 text-white shrink-0">
+      <div class="flex items-center justify-between gap-2">
+        <a href="index.html" class="flex items-center gap-3 group">
+          <div class="w-10 h-10 rounded-xl bg-blue-600 flex items-center justify-center font-extrabold text-sm tracking-tight shadow-sm group-hover:bg-blue-500 transition">
+            COIP
+          </div>
+          <div>
+            <div class="font-extrabold text-base leading-tight tracking-tight">COIP — CNFPC</div>
+            <div class="text-xs text-slate-400 font-medium">Portail des disciplines</div>
+          </div>
+        </a>
+        <!-- Bouton fermer (mobile uniquement) -->
+        <button id="close-sidebar-btn" type="button" class="lg:hidden p-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition" aria-label="Fermer le menu">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Encart résumé de progression CALIP (lu depuis localStorage) -->
+      <div class="mt-3 p-3 rounded-xl bg-slate-800/90 border border-slate-700 space-y-2">
+        <div class="flex items-center justify-between text-xs">
+          <span class="font-semibold text-slate-300">Progression CALIP (BA)</span>
+          <span id="sidebar-ba-badge" class="px-2 py-0.5 rounded-full font-bold bg-blue-600/30 text-blue-200">0 / 8 BA</span>
+        </div>
+        <div class="w-full h-2 bg-slate-700 rounded-full overflow-hidden">
+          <div id="sidebar-ba-bar" class="h-full bg-blue-500 transition-all duration-300" style="width: 0%"></div>
+        </div>
+        <div class="flex items-center justify-between text-[11px] text-slate-400 pt-0.5">
+          <span>Compétences validées</span>
+          <span id="sidebar-global-text" class="font-bold text-slate-200">0 / 20</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Navigation sémantique <ul><li> générée depuis COIP_DATA -->
+    <nav id="coip-nav" aria-label="Navigation des disciplines COIP" class="flex-1 overflow-y-auto p-3">
+      <!-- Rempli dynamiquement par renderSidebarNav() -->
+    </nav>
+
+    <!-- Pied de sidebar -->
+    <div class="p-3 border-t border-slate-200 bg-slate-50 text-[11px] text-slate-500 flex items-center justify-between shrink-0">
+      <span class="flex items-center gap-1.5 font-medium">
+        <span class="w-2 h-2 rounded-full bg-emerald-500 inline-block"></span>
+        Sauvegarde locale active
+      </span>
+      <a href="#disciplines-grid" class="text-slate-600 hover:text-blue-600 font-semibold underline">
+        Disciplines
+      </a>
+    </div>
+  </aside>
+
+  <!-- =====================================================================
+       ZONE PRINCIPALE (BARRE MOBILE + CONTENU DÉFILANT)
+  ====================================================================== -->
+  <div class="flex-1 flex flex-col min-w-0 h-screen overflow-hidden">
+
+    <!-- Barre supérieure mobile (avec bouton hamburger) -->
+    <header class="no-print lg:hidden bg-slate-900 text-white px-4 py-3 flex items-center justify-between shadow-sm shrink-0">
+      <button id="open-sidebar-btn" type="button" class="p-2 -ml-2 rounded-lg text-slate-200 hover:bg-slate-800 transition flex items-center gap-2" aria-label="Ouvrir le menu des disciplines">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+        </svg>
+        <span class="text-sm font-semibold">Menu</span>
+      </button>
+      <span class="font-extrabold text-sm tracking-tight">COIP — CNFPC</span>
+      <a href="calip/index.html" class="text-xs font-bold px-2.5 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 transition">
+        CALIP
+      </a>
+    </header>
+
+    <!-- Contenu défilant -->
+    <main id="main-scroll" class="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8">
+      <div class="max-w-5xl mx-auto space-y-8 pb-12">
+
+        <!-- 1. BANNIÈRE / EN-TÊTE D'ACCUEIL -->
+        <section class="print-card bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+          <div class="bg-slate-900 text-white p-6 sm:p-8">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-600/20 border border-blue-400/30 text-blue-200 text-xs font-bold mb-4">
+              <span>CNFPC Luxembourg</span>
+              <span>•</span>
+              <span>Portail pédagogique</span>
+            </div>
+            <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">
+              Classe COIP — Portail des disciplines
+            </h1>
+            <p class="mt-2 text-slate-300 text-sm sm:text-base font-medium">
+              Cours d'Orientation et d'Initiation Professionnelles (CNFPC)
+            </p>
+            <p class="mt-4 text-slate-300/90 text-sm leading-relaxed max-w-3xl">
+              La classe <strong class="text-white">COIP</strong> accompagne les élèves dans la construction de leur projet professionnel en combinant une remise à niveau en enseignement général, une découverte pratique en ateliers professionnels et une orientation concrète vers un métier ou une formation qualifiante.
+            </p>
+          </div>
+
+          <!-- Rappel visuel des 3 niveaux d'évaluation par compétences -->
+          <div class="p-5 sm:p-6 bg-slate-50/70 border-t border-slate-200">
+            <h2 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-3">
+              Système d'évaluation par compétences
+            </h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+              <!-- BA -->
+              <div class="p-3.5 rounded-xl bg-white border border-blue-200 flex items-start gap-3">
+                <span class="px-2.5 py-1 rounded-lg bg-blue-600 text-white text-xs font-extrabold shrink-0">BA</span>
+                <div>
+                  <div class="text-sm font-bold text-slate-900">BA — Base (Obligatoire)</div>
+                  <p class="text-xs text-slate-600 mt-0.5">Compétences indispensables à maîtriser pour réussir le cours.</p>
+                </div>
+              </div>
+              <!-- EL -->
+              <div class="p-3.5 rounded-xl bg-white border border-amber-200 flex items-start gap-3">
+                <span class="px-2.5 py-1 rounded-lg bg-amber-500 text-white text-xs font-extrabold shrink-0">EL</span>
+                <div>
+                  <div class="text-sm font-bold text-slate-900">EL — Élémentaire</div>
+                  <p class="text-xs text-slate-600 mt-0.5">Compétences d'approfondissement pour consolider ses acquis.</p>
+                </div>
+              </div>
+              <!-- AV -->
+              <div class="p-3.5 rounded-xl bg-white border border-red-200 flex items-start gap-3">
+                <span class="px-2.5 py-1 rounded-lg bg-red-600 text-white text-xs font-extrabold shrink-0">AV</span>
+                <div>
+                  <div class="text-sm font-bold text-slate-900">AV — Avancé</div>
+                  <p class="text-xs text-slate-600 mt-0.5">Compétences complexes et autonomes mobilisant plusieurs savoirs.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. GRILLE DES 10 DISCIPLINES -->
+        <section id="disciplines-grid" class="space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+            <div>
+              <h2 class="text-xl font-extrabold text-slate-900 tracking-tight">Les 10 disciplines de la classe COIP</h2>
+              <p class="text-sm text-slate-600">Sélectionnez une discipline pour accéder à sa présentation et à ses fiches de compétences.</p>
+            </div>
+            <span class="text-xs font-semibold text-slate-500 bg-white border border-slate-200 px-3 py-1.5 rounded-full self-start sm:self-auto">
+              10 disciplines au programme
+            </span>
+          </div>
+
+          <!-- Cartes générées dynamiquement depuis COIP_DATA -->
+          <div id="cards-container" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            <!-- Rempli par renderDisciplineCards() -->
+          </div>
+        </section>
+
+        <!-- 3. ENCART « COMMENT NAVIGUER SUR LE SITE ? » -->
+        <section class="print-card bg-white rounded-2xl border border-slate-200 shadow-xs p-6">
+          <h2 class="text-lg font-extrabold text-slate-900 tracking-tight mb-4">
+            Comment naviguer sur le site ?
+          </h2>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <!-- Étape 1 -->
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/80 space-y-2">
+              <div class="w-8 h-8 rounded-lg bg-slate-900 text-white font-extrabold text-sm flex items-center justify-center">
+                1
+              </div>
+              <h3 class="font-bold text-sm text-slate-900">Choisir une discipline</h3>
+              <p class="text-xs text-slate-600 leading-relaxed">
+                Cliquez sur une discipline dans le menu latéral à gauche ou directement sur l'une des cartes ci-dessus pour ouvrir sa page de présentation.
+              </p>
+            </div>
+            <!-- Étape 2 -->
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/80 space-y-2">
+              <div class="w-8 h-8 rounded-lg bg-blue-600 text-white font-extrabold text-sm flex items-center justify-center">
+                2
+              </div>
+              <h3 class="font-bold text-sm text-slate-900">Ouvrir ses compétences</h3>
+              <p class="text-xs text-slate-600 leading-relaxed">
+                Utilisez la flèche (chevron) dans le menu à gauche pour déplier la liste des compétences classées par niveau (<strong>BA</strong>, <strong>EL</strong>, <strong>AV</strong>).
+              </p>
+            </div>
+            <!-- Étape 3 -->
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/80 space-y-2">
+              <div class="w-8 h-8 rounded-lg bg-emerald-600 text-white font-extrabold text-sm flex items-center justify-center">
+                3
+              </div>
+              <h3 class="font-bold text-sm text-slate-900">Étudier et s'entraîner</h3>
+              <p class="text-xs text-slate-600 leading-relaxed">
+                Consultez la fiche explicative, entraînez-vous avec les exercices interactifs et validez chaque compétence : votre progression est sauvegardée automatiquement.
+              </p>
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </main>
+  </div>
+
+  <!-- =====================================================================
+       LOGIQUE JAVASCRIPT CENTRALISÉE (PRÊTE À ÊTRE EXTRAITE EN nav.js)
+  ====================================================================== -->
+  <script>
+    /**
+     * DONNÉES CENTRALISÉES DU PORTAIL COIP
+     * Modifiez facilement les intitulés, descriptions ou compétences ici.
+     * Cette structure est conçue pour être partagée entre toutes les pages (ex. via nav.js).
+     */
+    const COIP_DATA = {
+      storageKeys: {
+        calip: 'calip_coip_validated_v2',
+      },
+      levels: {
+        BA: {
+          label: 'BA — Base (Obligatoire)',
+          badgeClass: 'bg-blue-100 text-blue-800 border-blue-200',
+          dotClass: 'bg-blue-600',
+        },
+        EL: {
+          label: 'EL — Élémentaire',
+          badgeClass: 'bg-amber-100 text-amber-800 border-amber-200',
+          dotClass: 'bg-amber-500',
+        },
+        AV: {
+          label: 'AV — Avancé',
+          badgeClass: 'bg-red-100 text-red-800 border-red-200',
+          dotClass: 'bg-red-600',
+        },
+      },
+      disciplines: [
+        {
+          id: 'camip',
+          code: 'CAMIP',
+          title: 'Discipline COIP',
+          description: 'Cours et compétences du module CAMIP en classe COIP.',
+          href: 'camip/index.html',
+          status: 'En préparation',
+          available: false,
+          competencies: [],
+        },
+        {
+          id: 'calip',
+          code: 'CALIP',
+          title: 'Calcul / Mathématiques',
+          description: 'Opérations, durées, grandeurs, géométrie, graphiques, fractions et résolution de problèmes.',
+          href: 'calip/index.html',
+          status: 'Disponible',
+          available: true,
+          competencies: [
+            // BA — Base (Obligatoire)
+            { id: 'BA1', level: 'BA', title: 'Opérations fondamentales', href: 'calip/ba1.html' },
+            { id: 'BA2', level: 'BA', title: 'Se situer dans le temps', href: 'calip/ba2.html' },
+            { id: 'BA3', level: 'BA', title: 'Unités de grandeurs', href: 'calip/ba3.html' },
+            { id: 'BA4', level: 'BA', title: 'Plan et géométrie simple', href: 'calip/ba4.html' },
+            { id: 'BA5', level: 'BA', title: 'Périmètre et aire', href: 'calip/ba5.html' },
+            { id: 'BA6', level: 'BA', title: 'Lire des graphiques', href: 'calip/ba6.html' },
+            { id: 'BA7', level: 'BA', title: 'Problèmes simples', href: 'calip/ba7.html' },
+            { id: 'BA8', level: 'BA', title: 'Fractions simples', href: 'calip/ba8.html' },
+            // EL — Élémentaire
+            { id: 'EL1', level: 'EL', title: 'Comparer les nombres', href: 'calip/el1.html' },
+            { id: 'EL2', level: 'EL', title: 'Calcul mental', href: 'calip/el2.html' },
+            { id: 'EL3', level: 'EL', title: 'Comparer des grandeurs', href: 'calip/el3.html' },
+            { id: 'EL4', level: 'EL', title: 'Fractions et décimaux', href: 'calip/el4.html' },
+            { id: 'EL5', level: 'EL', title: 'Proportionnalité', href: 'calip/el5.html' },
+            { id: 'EL6', level: 'EL', title: 'Équation à une inconnue', href: 'calip/el6.html' },
+            { id: 'EL7', level: 'EL', title: 'Connaître les angles', href: 'calip/el7.html' },
+            { id: 'EL8', level: 'EL', title: 'Figures à l’équerre et compas', href: 'calip/el8.html' },
+            { id: 'EL9', level: 'EL', title: 'Volume des solides simples', href: 'calip/el9.html' },
+            { id: 'EL10', level: 'EL', title: 'Interpréter des graphiques', href: 'calip/el10.html' },
+            // AV — Avancé
+            { id: 'AV1', level: 'AV', title: 'Construire des graphiques', href: 'calip/av1.html' },
+            { id: 'AV2', level: 'AV', title: 'Problèmes complexes', href: 'calip/av2.html' },
+          ],
+        },
+        {
+          id: 'ticip',
+          code: 'TICIP',
+          title: 'Technologies de l’information',
+          description: 'Outils numériques, bureautique, recherche d’information et usage responsable du numérique.',
+          href: 'ticip/index.html',
+          status: 'En préparation',
+          available: false,
+          competencies: [],
+        },
+        {
+          id: 'ecsip',
+          code: 'ECSIP',
+          title: 'Éducation civique et sociale',
+          description: 'Vie citoyenne, institutions, droits et devoirs, vivre-ensemble et monde du travail.',
+          href: 'ecsip/index.html',
+          status: 'En préparation',
+          available: false,
+          competencies: [],
+        },
+        {
+          id: 'luxem',
+          code: 'LUXEM',
+          title: 'Luxembourgeois',
+          description: 'Compréhension et expression en langue luxembourgeoise dans la vie quotidienne et professionnelle.',
+          href: 'luxem/index.html',
+          status: 'En préparation',
+          available: false,
+          competencies: [],
+        },
+        {
+          id: 'opact',
+          code: 'OPACT',
+          title: 'Discipline COIP',
+          description: 'Cours et compétences du module OPACT en classe COIP.',
+          href: 'opact/index.html',
+          status: 'En préparation',
+          available: false,
+          competencies: [],
+        },
+        {
+          id: 'tupre',
+          code: 'TUPRE',
+          title: 'Discipline COIP',
+          description: 'Cours et compétences du module TUPRE en classe COIP.',
+          href: 'tupre/index.html',
+          status: 'En préparation',
+          available: false,
+          competencies: [],
+        },
+        {
+          id: 'apmet',
+          code: 'APMET',
+          title: 'Discipline COIP',
+          description: 'Atelier pratique et compétences du module APMET en classe COIP.',
+          href: 'apmet/index.html',
+          status: 'En préparation',
+          available: false,
+          competencies: [],
+        },
+        {
+          id: 'apeco',
+          code: 'APECO',
+          title: 'Discipline COIP',
+          description: 'Atelier pratique et compétences du module APECO en classe COIP.',
+          href: 'apeco/index.html',
+          status: 'En préparation',
+          available: false,
+          competencies: [],
+        },
+        {
+          id: 'apcou',
+          code: 'APCOU',
+          title: 'Discipline COIP',
+          description: 'Atelier pratique et compétences du module APCOU en classe COIP.',
+          href: 'apcou/index.html',
+          status: 'En préparation',
+          available: false,
+          competencies: [],
+        },
+      ],
+    };
+
+    /**
+     * Lit la liste des compétences CALIP validées depuis localStorage
+     * de manière sécurisée (gère tableau JSON ou objet clé/booléen).
+     * @returns {Set<string>}
+     */
+    function getCalipValidatedSet() {
+      const validated = new Set();
+      try {
+        const raw = localStorage.getItem(COIP_DATA.storageKeys.calip);
+        if (!raw) return validated;
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) {
+          parsed.forEach((id) => {
+            if (typeof id === 'string') validated.add(id.toUpperCase());
+          });
+        } else if (parsed && typeof parsed === 'object') {
+          Object.keys(parsed).forEach((key) => {
+            if (parsed[key]) validated.add(key.toUpperCase());
+          });
+        }
+      } catch (err) {
+        // En cas de localStorage indisponible ou JSON invalide, on retourne un ensemble vide
+      }
+      return validated;
+    }
+
+    /**
+     * Calcule les statistiques de progression CALIP (BA et global).
+     */
+    function getCalipStats(validatedSet) {
+      const calip = COIP_DATA.disciplines.find((d) => d.id === 'calip');
+      const allComps = calip ? calip.competencies : [];
+      const baComps = allComps.filter((c) => c.level === 'BA');
+
+      const baDone = baComps.filter((c) => validatedSet.has(c.id)).length;
+      const totalDone = allComps.filter((c) => validatedSet.has(c.id)).length;
+      const baTotal = baComps.length || 8;
+      const globalTotal = allComps.length || 20;
+      const baPercent = Math.round((baDone / baTotal) * 100);
+
+      return { baDone, baTotal, totalDone, globalTotal, baPercent };
+    }
+
+    /**
+     * Met à jour l'encart de progression CALIP dans l'en-tête de la sidebar.
+     */
+    function updateSidebarProgress(stats) {
+      const badge = document.getElementById('sidebar-ba-badge');
+      const bar = document.getElementById('sidebar-ba-bar');
+      const globalText = document.getElementById('sidebar-global-text');
+
+      if (badge) {
+        badge.textContent = `${stats.baDone} / ${stats.baTotal} BA`;
+        if (stats.baDone === stats.baTotal && stats.baTotal > 0) {
+          badge.className = 'px-2 py-0.5 rounded-full font-bold bg-emerald-500/30 text-emerald-200';
+        }
+      }
+      if (bar) {
+        bar.style.width = `${stats.baPercent}%`;
+        if (stats.baDone === stats.baTotal && stats.baTotal > 0) {
+          bar.classList.remove('bg-blue-500');
+          bar.classList.add('bg-emerald-500');
+        }
+      }
+      if (globalText) {
+        globalText.textContent = `${stats.totalDone} / ${stats.globalTotal}`;
+      }
+    }
+
+    /**
+     * Génère la navigation latérale sémantique <ul><li> avec accordéons repliés par défaut.
+     */
+    function renderSidebarNav(validatedSet) {
+      const nav = document.getElementById('coip-nav');
+      if (!nav) return;
+
+      const rootUl = document.createElement('ul');
+      rootUl.className = 'space-y-1';
+
+      // 1. Lien actif : Accueil COIP
+      const homeLi = document.createElement('li');
+      homeLi.innerHTML = `
+        <a href="index.html" aria-current="page" class="flex items-center gap-2.5 px-3 py-2.5 rounded-xl bg-slate-900 text-white font-bold text-sm shadow-xs">
+          <svg class="w-4 h-4 text-blue-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+          </svg>
+          <span>Accueil COIP</span>
+        </a>
+      `;
+      rootUl.appendChild(homeLi);
+
+      // Séparateur de section
+      const labelLi = document.createElement('li');
+      labelLi.className = 'pt-3 pb-1 px-3 text-[11px] font-bold uppercase tracking-wider text-slate-400';
+      labelLi.textContent = 'Disciplines (10)';
+      rootUl.appendChild(labelLi);
+
+      // 2. Les 10 disciplines avec bouton chevron accordéon
+      COIP_DATA.disciplines.forEach((disc) => {
+        const li = document.createElement('li');
+        li.className = 'rounded-xl';
+
+        const submenuId = `submenu-${disc.id}`;
+
+        // Ligne principale : lien vers la discipline + bouton chevron pour déplier
+        const row = document.createElement('div');
+        row.className = 'flex items-center justify-between gap-1 rounded-xl hover:bg-slate-100 transition';
+
+        const link = document.createElement('a');
+        link.href = disc.href;
+        link.className = 'flex-1 flex items-center justify-between gap-2 px-3 py-2 text-sm font-semibold text-slate-700 hover:text-slate-900 min-w-0';
+        link.innerHTML = `
+          <span class="flex items-center gap-2 truncate">
+            <span class="w-2 h-2 rounded-full ${disc.available ? 'bg-emerald-500' : 'bg-slate-300'} shrink-0"></span>
+            <span class="font-bold tracking-tight">${disc.code}</span>
+          </span>
+          ${disc.available ? '<span class="text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-blue-50 text-blue-700 border border-blue-200/70">20</span>' : ''}
+        `;
+
+        const toggleBtn = document.createElement('button');
+        toggleBtn.type = 'button';
+        toggleBtn.setAttribute('aria-expanded', 'false');
+        toggleBtn.setAttribute('aria-controls', submenuId);
+        toggleBtn.setAttribute('aria-label', `Afficher les compétences de ${disc.code}`);
+        toggleBtn.className = 'p-2 mr-1 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-200/70 transition shrink-0';
+        toggleBtn.innerHTML = `
+          <svg class="w-4 h-4 chevron-icon" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+          </svg>
+        `;
+
+        row.appendChild(link);
+        row.appendChild(toggleBtn);
+        li.appendChild(row);
+
+        // Sous-menu des compétences (replié par défaut sur index.html)
+        const subUl = document.createElement('ul');
+        subUl.id = submenuId;
+        subUl.className = 'hidden mt-1 ml-3 pl-3 border-l-2 border-slate-200 space-y-2 pb-2';
+
+        if (disc.competencies && disc.competencies.length > 0) {
+          ['BA', 'EL', 'AV'].forEach((lvlKey) => {
+            const items = disc.competencies.filter((c) => c.level === lvlKey);
+            if (items.length === 0) return;
+
+            const lvlMeta = COIP_DATA.levels[lvlKey];
+            const groupLi = document.createElement('li');
+            groupLi.className = 'space-y-1';
+
+            const groupTitle = document.createElement('div');
+            groupTitle.className = 'pt-1 text-[10px] font-extrabold uppercase tracking-wider text-slate-500 flex items-center gap-1.5';
+            groupTitle.innerHTML = `
+              <span class="w-1.5 h-1.5 rounded-full ${lvlMeta.dotClass}"></span>
+              <span>${lvlMeta.label}</span>
+            `;
+            groupLi.appendChild(groupTitle);
+
+            const innerUl = document.createElement('ul');
+            innerUl.className = 'space-y-0.5';
+
+            items.forEach((comp) => {
+              const isDone = disc.id === 'calip' && validatedSet.has(comp.id);
+              const compLi = document.createElement('li');
+              compLi.innerHTML = `
+                <a href="${comp.href}" class="flex items-center justify-between gap-2 px-2 py-1.5 rounded-lg text-xs text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition">
+                  <span class="flex items-center gap-1.5 min-w-0">
+                    <span class="px-1.5 py-0.5 rounded text-[10px] font-bold border ${lvlMeta.badgeClass} shrink-0">${comp.id}</span>
+                    <span class="truncate">${comp.title}</span>
+                  </span>
+                  ${isDone ? '<span class="text-emerald-600 font-bold shrink-0" title="Compétence validée">✓</span>' : ''}
+                </a>
+              `;
+              innerUl.appendChild(compLi);
+            });
+
+            groupLi.appendChild(innerUl);
+            subUl.appendChild(groupLi);
+          });
+        } else {
+          const emptyLi = document.createElement('li');
+          emptyLi.className = 'px-2 py-1.5 text-xs italic text-slate-400';
+          emptyLi.textContent = 'Compétences à venir';
+          subUl.appendChild(emptyLi);
+        }
+
+        // Gestion du clic sur le chevron (accordéon)
+        toggleBtn.addEventListener('click', () => {
+          const isHidden = subUl.classList.contains('hidden');
+          subUl.classList.toggle('hidden', !isHidden);
+          toggleBtn.setAttribute('aria-expanded', String(isHidden));
+          const icon = toggleBtn.querySelector('.chevron-icon');
+          if (icon) icon.classList.toggle('is-open', isHidden);
+        });
+
+        li.appendChild(subUl);
+        rootUl.appendChild(li);
+      });
+
+      nav.innerHTML = '';
+      nav.appendChild(rootUl);
+    }
+
+    /**
+     * Génère les 10 cartes de disciplines dans la grille principale.
+     */
+    function renderDisciplineCards(stats) {
+      const container = document.getElementById('cards-container');
+      if (!container) return;
+
+      container.innerHTML = '';
+
+      COIP_DATA.disciplines.forEach((disc) => {
+        const card = document.createElement('article');
+        card.className = `print-card bg-white rounded-2xl border ${
+          disc.available ? 'border-blue-200 ring-1 ring-blue-100' : 'border-slate-200'
+        } shadow-xs hover:shadow-md transition p-5 flex flex-col justify-between gap-4`;
+
+        const statusBadge = disc.available
+          ? '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">Disponible</span>'
+          : '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-500 border border-slate-200">En préparation</span>';
+
+        // Bloc progression spécifique à CALIP
+        const calipProgressHtml =
+          disc.id === 'calip'
+            ? `
+              <div class="mt-3 p-3 rounded-xl bg-slate-50 border border-slate-200/80 space-y-1.5">
+                <div class="flex items-center justify-between text-xs">
+                  <span class="font-semibold text-slate-600">Progression BA</span>
+                  <span class="font-bold text-blue-700">${stats.baDone} / ${stats.baTotal} BA</span>
+                </div>
+                <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
+                  <div class="h-full ${stats.baDone === stats.baTotal ? 'bg-emerald-500' : 'bg-blue-600'} transition-all duration-300" style="width: ${stats.baPercent}%"></div>
+                </div>
+                <div class="text-[11px] text-slate-500 flex justify-between">
+                  <span>Total validé</span>
+                  <span class="font-bold text-slate-700">${stats.totalDone} / ${stats.globalTotal} compétences</span>
+                </div>
+              </div>
+            `
+            : '';
+
+        const btnClass = disc.available
+          ? 'bg-slate-900 hover:bg-blue-600 text-white'
+          : 'bg-slate-100 hover:bg-slate-200 text-slate-700';
+
+        card.innerHTML = `
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <span class="px-3 py-1 rounded-xl font-extrabold text-sm tracking-tight ${
+                disc.available ? 'bg-blue-600 text-white' : 'bg-slate-900 text-white'
+              }">
+                ${disc.code}
+              </span>
+              ${statusBadge}
+            </div>
+            <h3 class="font-bold text-base text-slate-900">${disc.title}</h3>
+            <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">${disc.description}</p>
+            ${calipProgressHtml}
+          </div>
+          <div class="pt-1">
+            <a href="${disc.href}" class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold transition ${btnClass}">
+              <span>Ouvrir ${disc.code}</span>
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+              </svg>
+            </a>
+          </div>
+        `;
+
+        container.appendChild(card);
+      });
+    }
+
+    /**
+     * Gestion du tiroir mobile (hamburger + overlay).
+     */
+    function initMobileDrawer() {
+      const sidebar = document.getElementById('sidebar');
+      const overlay = document.getElementById('mobile-overlay');
+      const openBtn = document.getElementById('open-sidebar-btn');
+      const closeBtn = document.getElementById('close-sidebar-btn');
+
+      if (!sidebar || !overlay) return;
+
+      const openDrawer = () => {
+        sidebar.classList.remove('-translate-x-full');
+        overlay.classList.remove('hidden');
+      };
+
+      const closeDrawer = () => {
+        sidebar.classList.add('-translate-x-full');
+        overlay.classList.add('hidden');
+      };
+
+      if (openBtn) openBtn.addEventListener('click', openDrawer);
+      if (closeBtn) closeBtn.addEventListener('click', closeDrawer);
+      overlay.addEventListener('click', closeDrawer);
+    }
+
+    // Initialisation au chargement du DOM
+    document.addEventListener('DOMContentLoaded', () => {
+      const validatedSet = getCalipValidatedSet();
+      const calipStats = getCalipStats(validatedSet);
+
+      updateSidebarProgress(calipStats);
+      renderSidebarNav(validatedSet);
+      renderDisciplineCards(calipStats);
+      initMobileDrawer();
+    });
+  </script>
+</body>
+</html>
